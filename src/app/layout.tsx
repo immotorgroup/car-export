@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { absoluteUrl, site } from "@/lib/site";
+import { absoluteUrl, site, telHref } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 import "./globals.css";
 
@@ -32,7 +32,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             "@context": "https://schema.org",
             "@type": "AutoDealer",
             name: site.name,
+            legalName: site.legalName,
+            alternateName: site.localName,
+            foundingDate: String(site.foundingYear),
             url: site.url,
+            sameAs: site.social,
             email: site.contact.email,
             telephone: site.contact.phone,
             address: {
@@ -67,9 +71,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <p>{site.tagline}</p>
             </div>
             <address>
+              {site.legalName}<br />
               {site.contact.address.street}, {site.contact.address.city}, South Korea<br />
-              Tel <a href={`tel:${site.contact.phone.replace(/[^+\d]/g, "")}`}>{site.contact.phone}</a><br />
-              WhatsApp <a href={`https://wa.me/${site.contact.whatsapp.replace(/\D/g, "")}`} rel="noopener">{site.contact.whatsapp}</a><br />
+              Tel <a href={telHref(site.contact.phone)}>{site.contact.phone}</a> ({site.contact.person})<br />
               <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
             </address>
             <nav aria-label="Footer">
@@ -78,7 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </ul>
             </nav>
           </div>
-          <p className="container site-footer__copy">© {new Date().getFullYear()} {site.name}</p>
+          <p className="container site-footer__copy">© {new Date().getFullYear()} {site.legalName}</p>
         </footer>
       </body>
     </html>

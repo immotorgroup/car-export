@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { site } from "@/lib/site";
+import { site, telHref } from "@/lib/site";
 import { InquiryForm } from "@/components/InquiryForm";
 import { issueFormToken } from "@/lib/form-token";
 
@@ -19,8 +19,9 @@ export default function ContactPage() {
         <p>Looking for a specific car or need a shipping quote? Send us a message and we will reply within 24 hours.</p>
         <ul>
           <li>Email: <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>
-          <li>Phone: {site.contact.phone}</li>
-          <li>WhatsApp: {site.contact.whatsapp}</li>
+          <li>Phone: <a href={telHref(site.contact.phone)}>{site.contact.phone}</a> ({site.contact.person})</li>
+          {site.offices.map((o) => <li key={o.label}>{o.label}: {o.address}</li>)}
+          <li>Facebook: <a href="https://www.facebook.com/immotors" rel="noopener">facebook.com/immotors</a></li>
         </ul>
       </div>
       <InquiryForm token={issueFormToken()} defaultSubject="" />

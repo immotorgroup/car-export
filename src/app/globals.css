@@ -170,3 +170,9 @@ abbr[title] { text-decoration: none; color: var(--c-error); }
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 6px; margin-top: 8px; }
 .gallery a { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 4px; background: var(--c-surface); }
 .gallery img { width: 100%; height: 100%; object-fit: cover; }
+
+.profile { margin: 16px 0 24px; }
+.profile div { display: grid; grid-template-columns: 180px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--c-border); }
+.profile dt { color: var(--c-muted); }
+.profile dd { margin: 0; font-weight: 600; }
+@media (max-width: 480px) { .profile div { grid-template-columns: 1fr; gap: 2px; } }
