@@ -18,8 +18,6 @@ export const site = {
   locale: "en_US",
   contact: {
     email: "im.motorgroup@gmail.com",
-    phone: "+82-10-3207-3214",
-    person: "Ted Chung",
     whatsapp: "+82-10-5597-0608",
     address: {
       street: "6F Semyung Bldg, 230 Yeoksam-ro, Gangnam-gu",
@@ -29,7 +27,6 @@ export const site = {
   },
   offices: [
     { label: "Korea (Head office)", address: "6F Semyung Bldg, 230 Yeoksam-ro, Gangnam-gu, Seoul, South Korea" },
-    { label: "Japan", address: "3611-3 Arinocho Karato, Kita-ku, Kobe, Hyogo, Japan" },
   ],
   social: [
     "https://www.facebook.com/immotors",
@@ -40,10 +37,6 @@ export const site = {
 
 export function absoluteUrl(path = "/"): string {
   return `${site.url}${path.startsWith("/") ? path : `/${path}`}`;
-}
-
-export function telHref(phone: string): string {
-  return `tel:${phone.replace(/[^+\d]/g, "")}`;
 }
 
 export function whatsappHref(phone: string): string {

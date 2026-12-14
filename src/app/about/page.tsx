@@ -4,7 +4,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About us",
-  description: `${site.legalName} has exported Korean used cars, new cars and auto parts since ${site.foundingYear}. Offices in Seoul and Kobe, buyers across Africa and the Middle East.`,
+  description: `${site.legalName} has exported Korean used cars, new cars and auto parts since ${site.foundingYear}. Head office in Seoul, buyers across Africa and the Middle East.`,
   alternates: { canonical: "/about" },
 };
 
