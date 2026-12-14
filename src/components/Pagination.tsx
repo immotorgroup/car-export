@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { SearchFilters } from "@/lib/inventory";
+import type { SearchFilters } from "@/lib/inventory/types";
 import { buildSearchUrl } from "@/lib/search-url";
 
 export function Pagination({ f, page, pageCount }: { f: SearchFilters; page: number; pageCount: number }) {

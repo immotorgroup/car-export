@@ -22,7 +22,7 @@ const schema = z.object({
   port: z.string().trim().max(60).optional().or(z.literal("")),
   subject: z.string().trim().min(3, "Please add a subject").max(150),
   message: z.string().trim().min(10, "Please write at least 10 characters").max(3000),
-  vehicleId: z.string().regex(/^KA\d{5}$/).optional().or(z.literal("")),
+  vehicleId: z.string().regex(/^(KA|E|K)\d{4,12}$/).optional().or(z.literal("")),
 });
 
 // 간단한 메모리 기반 IP 제한 (서버 1대 기준). 여러 대로 늘리면 Redis 등으로 옮긴다.

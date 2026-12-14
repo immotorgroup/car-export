@@ -1,8 +1,7 @@
 import { z } from "zod";
-import { BODY_TYPES, FUEL_TYPES, SORTS, TRANSMISSIONS, findMake, findModel } from "./catalog";
-import type { SearchFilters } from "./inventory";
+import { SORTS, type InventoryCatalog, type ModelOption, type SearchFilters } from "./inventory/types";
 
-type RawParams = Record<string, string | string[] | undefined>;
+export type RawParams = Record<string, string | string[] | undefined>;
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const optInt = (min: number, max: number) =>
@@ -10,19 +9,21 @@ const optInt = (min: number, max: number) =>
     (v) => (v === "" || v == null ? undefined : Number(String(v).replace(/[,\s]/g, ""))),
     z.number().int().min(min).max(max).optional().catch(undefined),
   );
-const optEnum = <T extends readonly [string, ...string[]]>(values: T) =>
-  z.preprocess((v) => (v === "" ? undefined : v), z.enum(values).optional().catch(undefined));
+const optStr = z.preprocess(
+  (v) => (typeof v === "string" ? v.trim().toLowerCase().slice(0, 80) || undefined : undefined),
+  z.string().optional(),
+);
 
 const schema = z.object({
   q: z.preprocess(
     (v) => (typeof v === "string" ? v.trim().slice(0, 60) || undefined : undefined),
     z.string().optional(),
   ),
-  make: z.string().optional(),
-  model: z.string().optional(),
-  body: optEnum(BODY_TYPES),
-  fuel: optEnum(FUEL_TYPES),
-  trans: optEnum(TRANSMISSIONS),
+  make: optStr,
+  model: optStr,
+  body: optStr,
+  fuel: optStr,
+  trans: optStr,
   yearMin: optInt(1990, 2100),
   yearMax: optInt(1990, 2100),
   priceMin: optInt(0, 10_000_000),
@@ -32,13 +33,39 @@ const schema = z.object({
   page: optInt(1, 10_000).transform((p) => p ?? 1),
 });
 
-/** 쿼리스트링을 검증된 필터로 바꾼다. 잘못된 값은 조용히 버린다. */
-export function parseFilters(raw: RawParams, fixed: { make?: string; model?: string } = {}): SearchFilters {
+const oneOf = (value: string | undefined, options: { value: string }[]) =>
+  value && options.some((o) => o.value === value) ? value : undefined;
+
+/**
+ * 쿼리스트링 → 검증된 필터. 데이터 소스가 지원하지 않는 값은 조용히 버린다.
+ * `models`는 선택된 제조사의 모델 목록(모델 값 검증용).
+ */
+export function parseFilters(
+  raw: RawParams,
+  catalog: InventoryCatalog,
+  models: (makeSlug: string) => ModelOption[] | undefined,
+  fixed: { make?: string; model?: string } = {},
+): SearchFilters {
   const flat = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, first(v)]));
-  const parsed = schema.parse({ ...flat, ...fixed });
-  const make = findMake(parsed.make);
-  const model = findModel(make, parsed.model);
-  return { ...parsed, make: make?.slug, model: model?.slug };
+  const p = schema.parse({ ...flat, ...fixed });
+  const make = catalog.makes.some((m) => m.slug === p.make) ? p.make : undefined;
+  const model = make && p.model && models(make)?.some((m) => m.slug === p.model) ? p.model : undefined;
+
+  return {
+    q: catalog.keyword ? p.q : undefined,
+    make,
+    model,
+    body: oneOf(p.body, catalog.bodyTypes),
+    fuel: oneOf(p.fuel, catalog.fuels),
+    trans: oneOf(p.trans, catalog.transmissions),
+    yearMin: p.yearMin,
+    yearMax: p.yearMax,
+    priceMin: p.priceMin,
+    priceMax: p.priceMax,
+    kmMax: p.kmMax,
+    sort: catalog.sorts.includes(p.sort) ? p.sort : "newest",
+    page: p.page,
+  };
 }
 
 /** 필터에서 make/model 외의 조건(정렬, 페이지 제외)이 있는지 */

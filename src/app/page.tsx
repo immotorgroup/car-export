@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { BODY_TYPES, LABELS, MAKES } from "@/lib/catalog";
-import { countBy, searchVehicles } from "@/lib/inventory";
+import { getCatalog, inventory, searchVehicles, type InventoryCatalog, type SearchResult } from "@/lib/inventory";
 import { formatNumber } from "@/lib/format";
 import { site } from "@/lib/site";
 import { SearchForm } from "@/components/SearchForm";
 import { VehicleCard } from "@/components/VehicleCard";
+
+// 재고가 바뀌므로 10분마다 다시 만든다
+export const revalidate = 600;
 
 const BUDGETS = [
   { label: "Under $5,000", href: "/cars?priceMax=5000" },
@@ -13,11 +15,15 @@ const BUDGETS = [
   { label: "Over $20,000", href: "/cars?priceMin=20000" },
 ];
 
-export default function HomePage() {
-  const total = searchVehicles({ sort: "newest", page: 1 }).total;
-  const latest = searchVehicles({ sort: "newest", page: 1 }).items.slice(0, 8);
-  const byMake = countBy("makeSlug");
-  const byBody = countBy("body");
+const EMPTY_CATALOG: InventoryCatalog = { makes: [], bodyTypes: [], fuels: [], transmissions: [], sorts: ["newest"], keyword: false };
+
+export default async function HomePage() {
+  const [catalog, latest, counts] = await Promise.all([
+    getCatalog().catch(() => EMPTY_CATALOG),
+    searchVehicles({ sort: "newest", page: 1 }).catch((): SearchResult | null => null),
+    inventory().makeCounts?.().catch(() => undefined),
+  ]);
+  const total = latest?.total ?? 0;
 
   return (
     <>
@@ -25,41 +31,40 @@ export default function HomePage() {
         <div className="container">
           <h1>Korean used cars, inspected and shipped to your port</h1>
           <p className="hero__lead">
-            {formatNumber(total)} vehicles in stock today. We buy on your behalf, inspect every car on site and handle
-            export documents and shipping.
+            {total > 0 && `${formatNumber(total)} vehicles available today. `}
+            We buy on your behalf, inspect every car on site and handle export documents and shipping.
           </p>
-          <SearchForm compact />
+          <SearchForm compact catalog={catalog} />
         </div>
       </section>
 
-      <section className="container section" aria-labelledby="makes-heading">
-        <h2 id="makes-heading">Browse by make</h2>
-        <ul className="tiles">
-          {MAKES.map((m) => (
-            <li key={m.slug}>
-              <Link href={`/cars/${m.slug}`} className="tile">
-                <span>{m.name}</span>
-                <small>{formatNumber(byMake.get(m.slug) ?? 0)} cars</small>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="container section section--split">
-        <div>
-          <h2>Browse by body type</h2>
-          <ul className="tiles tiles--small">
-            {BODY_TYPES.map((b) => (
-              <li key={b}>
-                <Link href={`/cars?body=${b}`} className="tile">
-                  <span>{LABELS.body[b]}</span>
-                  <small>{formatNumber(byBody.get(b) ?? 0)}</small>
+      {catalog.makes.length > 0 && (
+        <section className="container section" aria-labelledby="makes-heading">
+          <h2 id="makes-heading">Browse by make</h2>
+          <ul className="tiles">
+            {catalog.makes.map((m) => (
+              <li key={m.slug}>
+                <Link href={`/cars/${m.slug}`} className="tile">
+                  <span>{m.name}</span>
+                  {counts?.has(m.slug) && <small>{formatNumber(counts.get(m.slug)!)} cars</small>}
                 </Link>
               </li>
             ))}
           </ul>
-        </div>
+        </section>
+      )}
+
+      <section className="container section section--split">
+        {catalog.bodyTypes.length > 0 && (
+          <div>
+            <h2>Browse by body type</h2>
+            <ul className="tiles tiles--small">
+              {catalog.bodyTypes.map((b) => (
+                <li key={b.value}><Link href={`/cars?body=${b.value}`} className="tile"><span>{b.label}</span></Link></li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div>
           <h2>Browse by budget</h2>
           <ul className="tiles tiles--small">
@@ -70,15 +75,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="container section" aria-labelledby="latest-heading">
-        <div className="section__head">
-          <h2 id="latest-heading">Latest arrivals</h2>
-          <Link href="/cars">View all {formatNumber(total)} cars →</Link>
-        </div>
-        <div className="grid">
-          {latest.map((v) => <VehicleCard key={v.id} v={v} />)}
-        </div>
-      </section>
+      {latest && latest.items.length > 0 && (
+        <section className="container section" aria-labelledby="latest-heading">
+          <div className="section__head">
+            <h2 id="latest-heading">Latest arrivals</h2>
+            <Link href="/cars">View all {formatNumber(total)} cars →</Link>
+          </div>
+          <div className="grid">{latest.items.slice(0, 8).map((v) => <VehicleCard key={v.id} v={v} />)}</div>
+        </section>
+      )}
 
       <section className="container section" aria-labelledby="steps-heading">
         <h2 id="steps-heading">How buying from {site.name} works</h2>

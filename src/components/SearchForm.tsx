@@ -1,5 +1,4 @@
-import { BODY_TYPES, FUEL_TYPES, LABELS, SORTS, TRANSMISSIONS } from "@/lib/catalog";
-import type { SearchFilters } from "@/lib/inventory";
+import { SORT_LABELS, type InventoryCatalog, type ModelOption, type Option, type SearchFilters } from "@/lib/inventory/types";
 import { MakeModelSelect } from "./MakeModelSelect";
 
 const YEARS = Array.from({ length: 2026 - 2010 + 1 }, (_, i) => 2026 - i);
@@ -10,19 +9,32 @@ const KMS = [30000, 50000, 80000, 100000, 150000, 200000];
  * 검색 폼. 일반 GET 폼이라 자바스크립트 없이도 동작하고,
  * 결과 URL을 그대로 공유·북마크할 수 있다.
  */
-export function SearchForm({ f, compact = false }: { f?: Partial<SearchFilters>; compact?: boolean }) {
+interface Props {
+  f?: Partial<SearchFilters>;
+  catalog: InventoryCatalog;
+  /** 선택된 제조사의 모델 목록 */
+  models?: ModelOption[];
+  compact?: boolean;
+}
+
+const OptionList = ({ options }: { options: Option[] }) =>
+  options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>);
+
+export function SearchForm({ f, catalog, models = [], compact = false }: Props) {
   return (
     <form action="/cars" method="get" className={compact ? "search search--compact" : "search"} role="search">
-      <label className="field field--wide">
-        <span>Keyword</span>
-        <input type="search" name="q" defaultValue={f?.q} placeholder="e.g. Palisade 2021, Stock #" maxLength={60} />
-      </label>
-      <MakeModelSelect make={f?.make} model={f?.model} />
+      {catalog.keyword && (
+        <label className="field field--wide">
+          <span>Keyword</span>
+          <input type="search" name="q" defaultValue={f?.q} placeholder="e.g. Palisade 2021, Stock #" maxLength={60} />
+        </label>
+      )}
+      <MakeModelSelect makes={catalog.makes} make={f?.make} model={f?.model} initialModels={models} />
       <label className="field">
         <span>Body type</span>
         <select name="body" defaultValue={f?.body ?? ""}>
           <option value="">Any</option>
-          {BODY_TYPES.map((b) => <option key={b} value={b}>{LABELS.body[b]}</option>)}
+          <OptionList options={catalog.bodyTypes} />
         </select>
       </label>
       {!compact && (
@@ -31,14 +43,14 @@ export function SearchForm({ f, compact = false }: { f?: Partial<SearchFilters>;
             <span>Fuel</span>
             <select name="fuel" defaultValue={f?.fuel ?? ""}>
               <option value="">Any</option>
-              {FUEL_TYPES.map((x) => <option key={x} value={x}>{LABELS.fuel[x]}</option>)}
+              <OptionList options={catalog.fuels} />
             </select>
           </label>
           <label className="field">
             <span>Transmission</span>
             <select name="trans" defaultValue={f?.trans ?? ""}>
               <option value="">Any</option>
-              {TRANSMISSIONS.map((x) => <option key={x} value={x}>{LABELS.transmission[x]}</option>)}
+              <OptionList options={catalog.transmissions} />
             </select>
           </label>
           <fieldset className="field field--range">
@@ -73,7 +85,7 @@ export function SearchForm({ f, compact = false }: { f?: Partial<SearchFilters>;
           <label className="field">
             <span>Sort by</span>
             <select name="sort" defaultValue={f?.sort ?? "newest"}>
-              {SORTS.map((s) => <option key={s} value={s}>{LABELS.sort[s]}</option>)}
+              {catalog.sorts.map((s) => <option key={s} value={s}>{SORT_LABELS[s]}</option>)}
             </select>
           </label>
         </>

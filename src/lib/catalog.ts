@@ -1,15 +1,13 @@
-// 제조사/모델 카탈로그와 필터용 열거값.
-// 실제 운영에서는 DB 또는 재고 API의 마스터 데이터로 교체한다.
+// 시드(샘플) 재고용 제조사/모델 카탈로그와 열거값.
+// 외부 재고 API를 쓸 때는 provider가 API에서 받은 카탈로그를 쓴다.
 
 export const BODY_TYPES = ["sedan", "suv", "hatchback", "van", "truck", "coupe"] as const;
 export const FUEL_TYPES = ["gasoline", "diesel", "lpg", "hybrid", "electric"] as const;
 export const TRANSMISSIONS = ["automatic", "manual"] as const;
-export const SORTS = ["newest", "price_asc", "price_desc", "year_desc", "km_asc"] as const;
 
 export type BodyType = (typeof BODY_TYPES)[number];
 export type FuelType = (typeof FUEL_TYPES)[number];
 export type Transmission = (typeof TRANSMISSIONS)[number];
-export type SortKey = (typeof SORTS)[number];
 
 export const LABELS = {
   body: {
@@ -31,13 +29,6 @@ export const LABELS = {
     automatic: "Automatic",
     manual: "Manual",
   } satisfies Record<Transmission, string>,
-  sort: {
-    newest: "Newest listings",
-    price_asc: "Price: low to high",
-    price_desc: "Price: high to low",
-    year_desc: "Year: newest first",
-    km_asc: "Mileage: lowest first",
-  } satisfies Record<SortKey, string>,
 };
 
 export interface ModelDef {

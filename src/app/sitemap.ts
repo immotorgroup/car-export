@@ -1,23 +1,28 @@
 import type { MetadataRoute } from "next";
-import { MAKES } from "@/lib/catalog";
-import { loadInventory } from "@/lib/inventory";
+import { getCatalog, getModels, inventory } from "@/lib/inventory";
 import { absoluteUrl } from "@/lib/site";
 
-// 색인 대상만 넣는다: 고정 페이지, 제조사/모델 랜딩, 차량 상세.
-// 필터 조합 URL은 넣지 않는다. 재고가 5만 대를 넘으면 generateSitemaps로 분할한다.
-export default function sitemap(): MetadataRoute.Sitemap {
-  const inventory = loadInventory();
-  const withStock = new Set(inventory.map((v) => `${v.makeSlug}/${v.modelSlug}`));
-  const fixed = ["/", "/cars", "/how-it-works", "/about", "/contact"];
+export const revalidate = 86_400;
 
-  return [
-    ...fixed.map((p) => ({ url: absoluteUrl(p) })),
-    ...MAKES.map((m) => ({ url: absoluteUrl(`/cars/${m.slug}`) })),
-    ...MAKES.flatMap((m) =>
-      m.models
-        .filter((md) => withStock.has(`${m.slug}/${md.slug}`))
-        .map((md) => ({ url: absoluteUrl(`/cars/${m.slug}/${md.slug}`) })),
-    ),
-    ...inventory.map((v) => ({ url: absoluteUrl(`/vehicle/${v.slug}`), lastModified: v.listedAt })),
-  ];
+// 색인 대상만 넣는다: 고정 페이지, 제조사/모델 랜딩, 차량 상세(최신 일부).
+// 필터 조합 URL은 넣지 않는다.
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const fixed = ["/", "/cars", "/how-it-works", "/about", "/contact"].map((p) => ({ url: absoluteUrl(p) }));
+  try {
+    const catalog = await getCatalog();
+    const modelPages = (
+      await Promise.all(
+        catalog.makes.map(async (m) => (await getModels(m.slug).catch(() => [])).map((md) => ({ url: absoluteUrl(`/cars/${m.slug}/${md.slug}`) }))),
+      )
+    ).flat();
+    const vehicles = await inventory().sitemapVehicles(Number(process.env.SITEMAP_VEHICLE_LIMIT ?? 500)).catch(() => []);
+    return [
+      ...fixed,
+      ...catalog.makes.map((m) => ({ url: absoluteUrl(`/cars/${m.slug}`) })),
+      ...modelPages,
+      ...vehicles.map((v) => ({ url: absoluteUrl(`/vehicle/${v.slug}`), ...(v.listedAt && { lastModified: v.listedAt }) })),
+    ];
+  } catch {
+    return fixed;
+  }
 }

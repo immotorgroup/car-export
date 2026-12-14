@@ -9,14 +9,32 @@ interface Props {
 }
 
 /**
- * 차량 사진. 사진이 없으면 가벼운 SVG 플레이스홀더를 그린다.
- * 실제 사진이 들어오면 next/image가 리사이즈·WebP/AVIF 변환·지연 로딩을 처리한다.
+ * 차량 사진.
+ * - 내부 경로(/...)의 사진: next/image가 리사이즈·WebP/AVIF 변환
+ * - 외부 재고 API의 사진: 지연 로딩되는 일반 img (원본 서버에서 바로 받음)
+ * - 사진 없음: 가벼운 SVG 플레이스홀더
  */
 export function VehiclePhoto({ src, alt, label, priority, sizes = "(max-width: 640px) 100vw, 300px" }: Props) {
-  if (src) {
+  if (src?.startsWith("/")) {
     return (
       <div className="photo">
         <Image src={src} alt={alt} fill sizes={sizes} priority={priority} style={{ objectFit: "cover" }} />
+      </div>
+    );
+  }
+  if (src && /^https:\/\//.test(src)) {
+    return (
+      <div className="photo">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt={alt}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="photo__img"
+        />
       </div>
     );
   }

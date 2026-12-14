@@ -1,54 +1,65 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { LABELS } from "@/lib/catalog";
 import { formatEngine, formatKm, formatUsd } from "@/lib/format";
-import { getVehicleBySlug, similarVehicles, vehicleTitle } from "@/lib/inventory";
+import { getVehicle, idFromSlug, inventory, vehicleTitle, type Vehicle } from "@/lib/inventory";
 import { absoluteUrl, site } from "@/lib/site";
+import { issueFormToken } from "@/lib/form-token";
 import { JsonLd } from "@/components/JsonLd";
 import { VehiclePhoto } from "@/components/VehiclePhoto";
 import { VehicleCard } from "@/components/VehicleCard";
 import { InquiryForm } from "@/components/InquiryForm";
-import { issueFormToken } from "@/lib/form-token";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export const dynamic = "force-dynamic"; // 문의 폼 토큰을 요청마다 발급
 
+const load = async (slug: string) => getVehicle(idFromSlug(slug));
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const v = getVehicleBySlug((await params).slug);
+  const v = await load((await params).slug);
   if (!v) return { title: "Vehicle not found", robots: { index: false } };
   const title = vehicleTitle(v);
-  const description = `${title} · ${formatKm(v.mileageKm)} · ${LABELS.fuel[v.fuel]} · ${LABELS.transmission[v.transmission]} · ${formatUsd(v.priceUsd)} FOB Korea. Stock #${v.id}. Inspected and ready for export.`;
+  const price = v.priceUsd ? `${formatUsd(v.priceUsd)} FOB Korea` : "Price on request";
+  const description = [title, formatKm(v.mileageKm), v.fuel, v.transmission, price, `Stock #${v.id}`]
+    .filter(Boolean)
+    .join(" · ") + ". Inspected and ready for export.";
   return {
     title,
     description,
     alternates: { canonical: `/vehicle/${v.slug}` },
+    robots: v.status === "sold" ? { index: false, follow: true } : undefined,
     openGraph: { type: "website", title, description, url: absoluteUrl(`/vehicle/${v.slug}`), images: v.photos.slice(0, 1) },
   };
 }
 
+function specsOf(v: Vehicle): [string, string][] {
+  const rows: [string, string | undefined][] = [
+    ["Stock #", v.id],
+    ["Year", v.year ? String(v.year) : undefined],
+    ["Mileage", formatKm(v.mileageKm)],
+    ["Fuel", v.fuel],
+    ["Transmission", v.transmission],
+    ["Engine", v.engineCc ? formatEngine(v.engineCc) : undefined],
+    ["Body type", v.body],
+    ["Drive", v.drive],
+    ["Seats", v.seats ? String(v.seats) : undefined],
+    ["Color", v.color],
+    ["Accident history", v.accidentFree === true ? "None reported" : v.accidentFree === false ? "Repaired – ask for report" : undefined],
+    ["Inspection report", v.inspectionAvailable ? "Available on request" : undefined],
+    ["Location", v.location ? `${v.location}, South Korea` : undefined],
+  ];
+  return rows.filter((r): r is [string, string] => Boolean(r[1]));
+}
+
 export default async function VehiclePage({ params }: Props) {
   const { slug } = await params;
-  const v = getVehicleBySlug(slug);
+  const v = await load(slug);
   if (!v) notFound();
   if (slug !== v.slug) permanentRedirect(`/vehicle/${v.slug}`);
 
   const title = vehicleTitle(v);
-  const specs: [string, string][] = [
-    ["Stock #", v.id],
-    ["Year", String(v.year)],
-    ["Mileage", formatKm(v.mileageKm)],
-    ["Fuel", LABELS.fuel[v.fuel]],
-    ["Transmission", LABELS.transmission[v.transmission]],
-    ["Engine", formatEngine(v.engineCc)],
-    ["Body type", LABELS.body[v.body]],
-    ["Drive", v.drive],
-    ["Seats", String(v.seats)],
-    ["Color", v.color],
-    ["Accident history", v.accidentFree ? "None reported" : "Repaired – ask for report"],
-    ["Location", `${v.location}, South Korea`],
-  ];
+  const similar = await inventory().similar(v, 4).catch(() => []);
 
   return (
     <div className="container">
@@ -61,27 +72,29 @@ export default async function VehiclePage({ params }: Props) {
           url: absoluteUrl(`/vehicle/${v.slug}`),
           brand: { "@type": "Brand", name: v.make },
           model: v.model,
-          vehicleConfiguration: v.trim,
-          vehicleModelDate: String(v.year),
-          bodyType: LABELS.body[v.body],
-          fuelType: LABELS.fuel[v.fuel],
-          vehicleTransmission: LABELS.transmission[v.transmission],
-          driveWheelConfiguration: v.drive,
-          color: v.color,
-          seatingCapacity: v.seats,
+          ...(v.trim && { vehicleConfiguration: v.trim }),
+          ...(v.year && { vehicleModelDate: String(v.year) }),
+          ...(v.body && { bodyType: v.body }),
+          ...(v.fuel && { fuelType: v.fuel }),
+          ...(v.transmission && { vehicleTransmission: v.transmission }),
+          ...(v.drive && { driveWheelConfiguration: v.drive }),
+          ...(v.color && { color: v.color }),
+          ...(v.seats && { seatingCapacity: v.seats }),
           itemCondition: "https://schema.org/UsedCondition",
           mileageFromOdometer: { "@type": "QuantitativeValue", value: v.mileageKm, unitCode: "KMT" },
-          ...(v.engineCc > 0 && {
+          ...(v.engineCc && {
             vehicleEngine: { "@type": "EngineSpecification", engineDisplacement: { "@type": "QuantitativeValue", value: v.engineCc, unitCode: "CMQ" } },
           }),
-          ...(v.photos.length && { image: v.photos }),
-          offers: {
-            "@type": "Offer",
-            price: v.priceUsd,
-            priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
-            seller: { "@type": "AutoDealer", name: site.name, url: site.url },
-          },
+          ...(v.photos.length && { image: v.photos.slice(0, 5) }),
+          ...(v.priceUsd && {
+            offers: {
+              "@type": "Offer",
+              price: v.priceUsd,
+              priceCurrency: "USD",
+              availability: v.status === "available" ? "https://schema.org/InStock" : v.status === "reserved" ? "https://schema.org/LimitedAvailability" : "https://schema.org/SoldOut",
+              seller: { "@type": "AutoDealer", name: site.name, url: site.url },
+            },
+          }),
         }}
       />
       <nav aria-label="Breadcrumb" className="breadcrumb">
@@ -94,40 +107,40 @@ export default async function VehiclePage({ params }: Props) {
         </ol>
       </nav>
 
+      {v.status === "sold" && <p className="notice notice--warn" role="status">This car has been sold. See similar vehicles below or send us a request.</p>}
+      {v.status === "reserved" && <p className="notice notice--warn" role="status">This car is under contract. Ask us – we can find you a similar one.</p>}
+
       <div className="detail">
         <div className="detail__media">
-          <VehiclePhoto
-            src={v.photos[0]}
-            alt={`${title} – front view`}
-            label={`${v.make} ${v.model}`}
-            priority
-            sizes="(max-width: 900px) 100vw, 60vw"
-          />
+          <VehiclePhoto src={v.photos[0]} alt={`${title} – photo 1`} label={`${v.make} ${v.model}`} priority sizes="(max-width: 900px) 100vw, 60vw" />
+          {v.photos.length > 1 && (
+            <div className="gallery">
+              {v.photos.slice(1, 20).map((p, i) => (
+                <a key={p} href={p} target="_blank" rel="noopener noreferrer">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p} alt={`${title} – photo ${i + 2}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+                </a>
+              ))}
+            </div>
+          )}
           <p className="muted">Full photo set and inspection report available on request.</p>
         </div>
 
         <div className="detail__summary">
           <h1>{title}</h1>
           <p className="detail__price">
-            {formatUsd(v.priceUsd)} <small>FOB Korea</small>
+            {v.priceUsd ? <>{formatUsd(v.priceUsd)} <small>FOB Korea</small></> : "Price on request"}
           </p>
-          <p className="muted">
-            Shipping (RoRo / container) to your port is quoted separately. Ask us for a CIF price.
-          </p>
+          <p className="muted">Shipping (RoRo / container) to your port is quoted separately. Ask us for a CIF price.</p>
           <dl className="specs">
-            {specs.map(([k, val]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{val}</dd>
-              </div>
+            {specsOf(v).map(([k, val]) => (
+              <div key={k}><dt>{k}</dt><dd>{val}</dd></div>
             ))}
           </dl>
           {v.options.length > 0 && (
             <>
               <h2>Options</h2>
-              <ul className="options">
-                {v.options.map((o) => <li key={o}>{o}</li>)}
-              </ul>
+              <ul className="options">{v.options.map((o) => <li key={o}>{o}</li>)}</ul>
             </>
           )}
         </div>
@@ -138,12 +151,12 @@ export default async function VehiclePage({ params }: Props) {
         </section>
       </div>
 
-      <section aria-labelledby="similar-heading" className="section">
-        <h2 id="similar-heading">Similar vehicles</h2>
-        <div className="grid">
-          {similarVehicles(v).map((s) => <VehicleCard key={s.id} v={s} />)}
-        </div>
-      </section>
+      {similar.length > 0 && (
+        <section aria-labelledby="similar-heading" className="section">
+          <h2 id="similar-heading">Similar vehicles</h2>
+          <div className="grid">{similar.map((s) => <VehicleCard key={s.id} v={s} />)}</div>
+        </section>
+      )}
     </div>
   );
 }
