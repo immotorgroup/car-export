@@ -5,7 +5,12 @@ export const site = {
   tagline: "Quality used cars from South Korea, inspected and shipped worldwide",
   description:
     "Search thousands of inspected Korean used cars, SUVs, vans and trucks. We buy on your behalf, inspect on site and handle export paperwork and shipping.",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  // 우선순위: 직접 지정한 주소 → Vercel 프로덕션 주소(자동 제공) → 로컬
+  url: (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
+    "http://localhost:3000"
+  ).replace(/\/$/, ""),
   locale: "en_US",
   contact: {
     email: "sales@example.com",

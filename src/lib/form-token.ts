@@ -1,10 +1,18 @@
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
+let warned = false;
 const secret = () => {
   const s = process.env.INQUIRY_SECRET;
-  if (!s && process.env.NODE_ENV === "production") throw new Error("INQUIRY_SECRET is not set");
-  return s ?? "dev-only-secret";
+  if (s) return s;
+  if (process.env.NODE_ENV === "production" && !warned) {
+    warned = true;
+    console.warn("[form-token] INQUIRY_SECRET is not set – using a derived fallback. Set it in production.");
+  }
+  // 비밀값이 없어도 페이지가 깨지지 않도록 배포 환경 정보로 대체값을 만든다 (스팸 방지 강도는 낮아짐)
+  return createHash("sha256")
+    .update(`inquiry:${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "local"}`)
+    .digest("hex");
 };
 
 const sign = (ts: string) => createHmac("sha256", secret()).update(ts).digest("base64url");

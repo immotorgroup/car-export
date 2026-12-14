@@ -1,8 +1,7 @@
 "use server";
 
-import { appendFile, mkdir } from "node:fs/promises";
-import path from "node:path";
 import { headers } from "next/headers";
+import { deliverInquiry } from "@/lib/inquiry-delivery";
 import { z } from "zod";
 import { verifyFormToken } from "@/lib/form-token";
 
@@ -62,14 +61,12 @@ export async function submitInquiry(_prev: InquiryState, formData: FormData): Pr
     return { status: "error", message: "Please check the highlighted fields.", fieldErrors, values };
   }
 
-  // 5) 저장. 지금은 파일(JSON Lines)이며, 나중에 DB·이메일·CRM 연동으로 교체한다.
-  const dir = path.join(process.cwd(), "data");
-  await mkdir(dir, { recursive: true });
-  await appendFile(
-    path.join(dir, "inquiries.jsonl"),
-    JSON.stringify({ ...parsed.data, receivedAt: new Date().toISOString(), ip }) + "\n",
-    "utf8",
-  );
+  // 5) 전달·저장
+  const record = { ...parsed.data, receivedAt: new Date().toISOString(), ip };
+  const delivered = await deliverInquiry(record);
+  if (!delivered) {
+    return { status: "error", message: "Sorry, we could not send your message. Please email us directly.", values };
+  }
 
   return { status: "ok", message: "Thank you! We will reply within 24 hours." };
 }
