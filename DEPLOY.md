@@ -24,11 +24,11 @@
 
 환경변수를 바꾼 뒤에는 Vercel → Deployments → 최신 배포 → **Redeploy** 해야 적용된다.
 
-## 3. 문의 알림 (이메일 + 카카오톡)
+## 3. 문의 알림 (이메일)
 
 문의가 들어오면 응답 직후 백그라운드로 알림을 보낸다. 설정한 채널만 동작한다.
 알림이 실패해도 문의 내용은 Vercel → 프로젝트 → **Logs**에서 `[inquiry]`로 검색하면 남아 있다.
-발송 결과도 Logs에 `[notify:email] sent` / `[notify:kakao] FAILED` 처럼 남는다.
+발송 결과도 Logs에 `[notify:email] sent` 또는 `[notify:email] FAILED`로 남는다.
 
 ### 3-1. 이메일 – Resend (무료: 하루 100통)
 
@@ -41,33 +41,7 @@
    `INQUIRY_EMAIL_FROM` = `Korea Auto Export <inquiry@내도메인.com>`
 4. 받은 메일에서 **답장**하면 고객에게 바로 간다 (Reply-To = 고객 이메일).
 
-### 3-2. 카카오톡 – 알림톡 (솔라피 경유, 건당 약 10원 안팎)
-
-알림톡은 카카오 정책상 **카카오톡 채널 + 검수 받은 템플릿**이 있어야 보낼 수 있다 (검수 보통 1~3영업일).
-
-1. **카카오톡 채널** 만들기: https://center-pf.kakao.com → 새 채널 → **비즈니스 채널 인증**(사업자등록증)
-2. **솔라피** 가입: https://solapi.com → 충전(선불)
-   - **발신번호 등록** (회사 전화/휴대폰, 본인인증) → `SOLAPI_SENDER`
-   - **카카오 채널 연동**: 카카오 알림톡 → 채널 연동 → 검색용 아이디(@채널) 입력 → 발급된 `pfId` → `KAKAO_PF_ID`
-   - **API Key 발급**: 개발/연동 → API Key → `SOLAPI_API_KEY`, `SOLAPI_API_SECRET`
-3. **템플릿 등록 → 검수 요청** (솔라피 → 알림톡 템플릿). 아래 문구를 그대로 쓰면 코드와 변수가 맞는다:
-
-   ```
-   [Korea Auto Export] 새 문의 접수
-
-   고객: #{name} (#{country})
-   차량: #{vehicle}
-   제목: #{subject}
-   연락처: #{contact}
-
-   관리자 이메일에서 상세 내용을 확인하세요.
-   ```
-   - 카테고리: 기타 / 알림 성격(정보성) 
-   - 승인되면 템플릿 ID → `KAKAO_TEMPLATE_ID`
-4. `KAKAO_NOTIFY_TO` = 알림 받을 휴대폰 번호 (여러 명은 쉼표로, 예: `010-1234-5678,010-9876-5432`)
-5. 알림톡이 실패하면(카카오톡 미사용 번호 등) 같은 내용이 **문자(SMS/LMS)로 자동 대체 발송**된다.
-
-### 3-3. 기타 웹훅 (선택)
+### 3-2. 기타 웹훅 (선택)
 
 `INQUIRY_WEBHOOK_URL`에 Make·Zapier·n8n·Slack 웹훅 주소를 넣으면 JSON으로도 전달된다.
 
