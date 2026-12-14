@@ -4,7 +4,7 @@ export const site = {
   legalName: "IM MOTOR GROUP Co., Ltd.",
   localName: "㈜아이엠모터그룹",
   shortName: "IM",
-  president: "Ray Chung",
+  president: "Naewon Chung",
   foundingYear: 2005,
   tagline: "Korean used cars, new cars and auto parts, exported worldwide since 2005",
   description:
