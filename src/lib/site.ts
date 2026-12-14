@@ -20,13 +20,13 @@ export const site = {
     email: "im.motorgroup@gmail.com",
     whatsapp: "+82-10-5597-0608",
     address: {
-      street: "6F Semyung Bldg, 230 Yeoksam-ro, Gangnam-gu",
+      street: "2F Hyundai Tower, 423 Teheran-ro, Gangnam-gu",
       city: "Seoul",
       country: "KR",
     },
   },
   offices: [
-    { label: "Korea (Head office)", address: "6F Semyung Bldg, 230 Yeoksam-ro, Gangnam-gu, Seoul, South Korea" },
+    { label: "Korea (Head office)", address: "2F Hyundai Tower, 423 Teheran-ro, Gangnam-gu, Seoul, South Korea" },
   ],
   social: [
     "https://www.facebook.com/immotors",
