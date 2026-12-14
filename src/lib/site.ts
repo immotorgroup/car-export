@@ -20,6 +20,7 @@ export const site = {
     email: "im.motorgroup@gmail.com",
     phone: "+82-10-3207-3214",
     person: "Ted Chung",
+    whatsapp: "+82-10-5597-0608",
     address: {
       street: "6F Semyung Bldg, 230 Yeoksam-ro, Gangnam-gu",
       city: "Seoul",
@@ -43,4 +44,8 @@ export function absoluteUrl(path = "/"): string {
 
 export function telHref(phone: string): string {
   return `tel:${phone.replace(/[^+\d]/g, "")}`;
+}
+
+export function whatsappHref(phone: string): string {
+  return `https://wa.me/${phone.replace(/\D/g, "")}`;
 }

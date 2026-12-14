@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { absoluteUrl, site, telHref } from "@/lib/site";
+import { absoluteUrl, site, telHref, whatsappHref } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 import "./globals.css";
 
@@ -74,6 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {site.legalName}<br />
               {site.contact.address.street}, {site.contact.address.city}, South Korea<br />
               Tel <a href={telHref(site.contact.phone)}>{site.contact.phone}</a> ({site.contact.person})<br />
+              WhatsApp <a href={whatsappHref(site.contact.whatsapp)} rel="noopener">{site.contact.whatsapp}</a><br />
               <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
             </address>
             <nav aria-label="Footer">
