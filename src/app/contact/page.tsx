@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import { site } from "@/lib/site";
+import { InquiryForm } from "@/components/InquiryForm";
+import { issueFormToken } from "@/lib/form-token";
+
+export const metadata: Metadata = {
+  title: "Contact us",
+  description: `Send ${site.name} a request for a car, a shipping quote or any question. We reply within 24 hours.`,
+  alternates: { canonical: "/contact" },
+};
+
+export const dynamic = "force-dynamic"; // 폼 토큰을 요청마다 새로 발급
+
+export default function ContactPage() {
+  return (
+    <div className="container contact">
+      <div className="prose">
+        <h1>Contact us</h1>
+        <p>Looking for a specific car or need a shipping quote? Send us a message and we will reply within 24 hours.</p>
+        <ul>
+          <li>Email: <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>
+          <li>Phone: {site.contact.phone}</li>
+          <li>WhatsApp: {site.contact.whatsapp}</li>
+        </ul>
+      </div>
+      <InquiryForm token={issueFormToken()} defaultSubject="" />
+    </div>
+  );
+}

@@ -1,0 +1,86 @@
+import { z } from "zod";
+import { BODY_TYPES, FUEL_TYPES, SORTS, TRANSMISSIONS, findMake, findModel } from "./catalog";
+import type { SearchFilters } from "./inventory";
+
+type RawParams = Record<string, string | string[] | undefined>;
+
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+const optInt = (min: number, max: number) =>
+  z.preprocess(
+    (v) => (v === "" || v == null ? undefined : Number(String(v).replace(/[,\s]/g, ""))),
+    z.number().int().min(min).max(max).optional().catch(undefined),
+  );
+const optEnum = <T extends readonly [string, ...string[]]>(values: T) =>
+  z.preprocess((v) => (v === "" ? undefined : v), z.enum(values).optional().catch(undefined));
+
+const schema = z.object({
+  q: z.preprocess(
+    (v) => (typeof v === "string" ? v.trim().slice(0, 60) || undefined : undefined),
+    z.string().optional(),
+  ),
+  make: z.string().optional(),
+  model: z.string().optional(),
+  body: optEnum(BODY_TYPES),
+  fuel: optEnum(FUEL_TYPES),
+  trans: optEnum(TRANSMISSIONS),
+  yearMin: optInt(1990, 2100),
+  yearMax: optInt(1990, 2100),
+  priceMin: optInt(0, 10_000_000),
+  priceMax: optInt(0, 10_000_000),
+  kmMax: optInt(0, 2_000_000),
+  sort: z.enum(SORTS).catch("newest"),
+  page: optInt(1, 10_000).transform((p) => p ?? 1),
+});
+
+/** 쿼리스트링을 검증된 필터로 바꾼다. 잘못된 값은 조용히 버린다. */
+export function parseFilters(raw: RawParams, fixed: { make?: string; model?: string } = {}): SearchFilters {
+  const flat = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, first(v)]));
+  const parsed = schema.parse({ ...flat, ...fixed });
+  const make = findMake(parsed.make);
+  const model = findModel(make, parsed.model);
+  return { ...parsed, make: make?.slug, model: model?.slug };
+}
+
+/** 필터에서 make/model 외의 조건(정렬, 페이지 제외)이 있는지 */
+export function hasExtraFilters(f: SearchFilters): boolean {
+  return Boolean(
+    f.q || f.body || f.fuel || f.trans || f.yearMin || f.yearMax || f.priceMin || f.priceMax || f.kmMax,
+  );
+}
+
+/**
+ * 필터 → 정규화된 URL.
+ * make/model 만 있으면 검색엔진용 랜딩 경로(/cars/hyundai/palisade)를 쓰고,
+ * 나머지 조건은 항상 같은 순서의 쿼리스트링으로 만들어 중복 URL을 막는다.
+ */
+export function buildSearchUrl(f: Partial<SearchFilters>, overrides: Partial<SearchFilters> = {}): string {
+  const g = { ...f, ...overrides };
+  let path = "/cars";
+  if (g.make) path += `/${g.make}`;
+  if (g.make && g.model) path += `/${g.model}`;
+
+  const qs = new URLSearchParams();
+  const order = ["q", "body", "fuel", "trans", "yearMin", "yearMax", "priceMin", "priceMax", "kmMax"] as const;
+  for (const key of order) {
+    const val = g[key];
+    if (val !== undefined && val !== "") qs.set(key, String(val));
+  }
+  if (g.sort && g.sort !== "newest") qs.set("sort", g.sort);
+  if (g.page && g.page > 1) qs.set("page", String(g.page));
+  const s = qs.toString();
+  return s ? `${path}?${s}` : path;
+}
+
+const TRACKING = /^(utm_|gclid$|fbclid$|msclkid$)/;
+
+/** 요청 URL이 정규화된 URL과 다르면 정규화된 URL을 돌려준다 (빈 값·잘못된 값·순서 정리). */
+export function nonCanonicalTarget(pathname: string, raw: RawParams, f: SearchFilters): string | null {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(raw)) {
+    if (TRACKING.test(k)) continue; // 광고 추적 파라미터는 리다이렉트로 지우지 않는다
+    for (const item of Array.isArray(v) ? v : v === undefined ? [] : [v]) qs.append(k, item);
+  }
+  const current = qs.toString() ? `${pathname}?${qs}` : pathname;
+  const target = buildSearchUrl(f);
+  return current === target ? null : target;
+}
