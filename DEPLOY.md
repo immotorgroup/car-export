@@ -18,11 +18,27 @@
 | `INQUIRY_SECRET` | 권장 | 아무 긴 무작위 문자열 (예: 비밀번호 생성기로 40자) – 문의 폼 스팸 방지 |
 | `INQUIRY_WEBHOOK_URL` | 권장 | 문의를 받을 웹훅 주소 (아래 3번) |
 | `NEXT_PUBLIC_SITE_URL` | 도메인 연결 후 | `https://www.내도메인.com` – 비워 두면 Vercel 기본 주소를 자동 사용 |
-| `INVENTORY_PROVIDER` | 실매물 쓸 때 | `xapi` (기본값 `seed` = 샘플 600대) |
+| `ADMIN_PASSWORD` | 매물 등록 쓸 때 | 관리자 비밀번호 10자 이상 (아래 2-1) |
+| `INVENTORY_PROVIDER` | XAPI 쓸 때 | `xapi` (기본값 `seed` = 자체 등록 매물, 없으면 샘플 600대) |
 | `XAPI_KOREA_API_KEY` | 실매물 쓸 때 | XAPI Korea 키 |
 | `PRICE_KRW_PER_USD` / `PRICE_MARKUP_PCT` / `PRICE_FIXED_FEE_KRW` | 실매물 쓸 때 | 수출가 계산 규칙 |
 
 환경변수를 바꾼 뒤에는 Vercel → Deployments → 최신 배포 → **Redeploy** 해야 적용된다.
+
+## 2-1. 실제 매물 등록 켜기 (`/admin`, 딜러 링크)
+
+1. Vercel → `car-export` 프로젝트 → **Storage** → **Create** → **Blob** → 접근 방식 **Private** → 이 프로젝트에 연결
+   - 만든 뒤에는 Private/Public을 바꿀 수 없다. Public으로 만들었으면 새로 만든다.
+2. Settings → **Environment Variables** → `ADMIN_PASSWORD` = 관리자 비밀번호 (10자 이상)
+3. Deployments → 최신 배포 → **Redeploy**
+4. `/admin` 접속 → 로그인 → "딜러 링크 만들기" → 링크를 딜러에게 전송
+
+- 딜러가 올린 차는 **승인 대기**로 들어온다. 관리자가 수출가(FOB USD)를 정하고 승인해야 사이트에 나온다.
+- 1대라도 게시되면 예시 차량은 모두 사라진다. 모두 팔리면 예시로 돌아간다.
+- 희망가·차량번호·딜러 연락처·메모는 손님 화면에 나오지 않는다 (`toPublicVehicle`).
+- 매물 목록은 저장소의 `stock/db.json`, 사진은 `photos/`에 있다.
+- 무료(Hobby) 플랜의 저장소 한도는 월 1GB·쓰기 2,000회다. 사진 1장이 쓰기 1회이고, 한도를 넘으면 30일 동안 멈춘다. Hobby는 비상업용 플랜이다.
+- 관리자 비밀번호를 바꾸면 기존 로그인은 모두 풀린다.
 
 ## 3. 문의 알림 (이메일)
 
@@ -68,7 +84,7 @@ Vercel → 프로젝트 → Settings → **Domains** → 도메인 입력 → �
 | `AUCTION_DEPOSIT_USD` | 경매 대행 보증금 (USD) | 5000 |
 | `FX_API_URL` | 실시간 USD/KRW 환율 API. `PRICE_KRW_PER_USD`를 설정하면 실시간 대신 고정 환율을 쓰고, 상단 표시·가격 계산 모두 같은 환율 | open.er-api.com |
 
-- 예시 재고(`INVENTORY_PROVIDER` 미설정)일 때는 차량마다 "Example" 표시가 붙고 차량 페이지가 검색엔진에서 빠집니다. 실재고를 연결하면 자동으로 원래대로 돌아옵니다.
+- 실제 매물이 없어 예시 재고가 나올 때는 차량마다 "Example" 표시가 붙고 차량 페이지가 검색엔진에서 빠집니다. 실재고를 연결하면 자동으로 원래대로 돌아옵니다.
 - 개인정보 안내문: `src/app/privacy/page.tsx`
 - 목적지별 예상 운임·검사비·보험료율: `src/lib/shipping.ts` 의 표를 실제 선사 견적으로 수정하세요.
 - 회원가입·딜 알림 신청은 문의와 같은 이메일(INQUIRY_EMAIL_TO)로 전달됩니다.

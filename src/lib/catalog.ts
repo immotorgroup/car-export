@@ -180,6 +180,9 @@ export const MAKES: MakeDef[] = [
   },
 ];
 
+/** "Avante (Elantra)" → "Avante" */
+export const baseName = (s: string) => s.replace(/\s*\(.*\)$/, "");
+
 export function findMake(slug: string | undefined): MakeDef | undefined {
   return slug ? MAKES.find((mk) => mk.slug === slug) : undefined;
 }

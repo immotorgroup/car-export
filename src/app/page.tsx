@@ -41,11 +41,11 @@ export default async function HomePage() {
     getCatalog().catch(() => EMPTY_CATALOG),
     searchVehicles({ sort: "newest", page: 1 }).catch((): SearchResult | null => null),
     searchVehicles({ sort: "price_asc", yearMin: 2016, page: 1 }).catch((): SearchResult | null => null),
-    inventory().makeCounts?.().catch(() => undefined),
+    inventory().then((i) => i.makeCounts?.()).catch(() => undefined),
     latestPosts(3),
   ]);
   const total = latest?.total ?? 0;
-  const sample = isSampleInventory();
+  const sample = await isSampleInventory();
 
   return (
     <>
@@ -55,7 +55,7 @@ export default async function HomePage() {
             <p className="hero__kicker">Korean used cars · Direct from Seoul since {site.foundingYear}</p>
             <h1>Buy quality Korean cars at dealer prices – delivered to your port</h1>
             <p className="hero__lead">
-              {!sample && total > 0 && <><strong>{formatNumber(total)}</strong> cars ready to ship. </>}
+              {!sample && total > 0 && <><strong>{formatNumber(total)}</strong> {total === 1 ? "car" : "cars"} available in Korea now. </>}
               See the total price to your port, approve detailed photos before shipping, and pay only 70% up front.
             </p>
             <div className="hero__actions">
@@ -86,8 +86,8 @@ export default async function HomePage() {
             </div>
             <Link href="/hot-deals">See all deals →</Link>
           </div>
-          <SampleNotice />
-          <div className="grid">{deals.items.slice(0, 8).map((v) => <VehicleCard key={v.id} v={v} sample={sample} />)}</div>
+          {sample && <SampleNotice />}
+          <div className="grid">{deals.items.slice(0, 8).map((v) => <VehicleCard key={v.id} v={v} />)}</div>
         </section>
       )}
 
@@ -161,7 +161,7 @@ export default async function HomePage() {
             <div><p className="eyebrow">{sample ? "Examples" : "Just listed"}</p><h2 id="latest-heading">{sample ? "Popular models" : "New arrivals"}</h2></div>
             <Link href="/cars">{sample ? "Browse all models →" : `View all ${formatNumber(total)} cars →`}</Link>
           </div>
-          <div className="grid">{latest.items.slice(0, 8).map((v) => <VehicleCard key={v.id} v={v} sample={sample} />)}</div>
+          <div className="grid">{latest.items.slice(0, 8).map((v) => <VehicleCard key={v.id} v={v} />)}</div>
         </section>
       )}
 

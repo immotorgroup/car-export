@@ -22,6 +22,7 @@ export default function PrivacyPage() {
         <li><strong>Inquiries:</strong> name, email, phone or WhatsApp number, country, destination port, coupon code and your message.</li>
         <li><strong>Free sign-up:</strong> name, email, WhatsApp number, country, buyer type and the car you are looking for.</li>
         <li><strong>Deal alerts:</strong> email, country and the car you are looking for.</li>
+        <li><strong>Partner dealers in Korea:</strong> name, phone number, and the registration number and asking price of the cars they offer. We do not show these on the website.</li>
         <li><strong>Technical data:</strong> your IP address when you send a form, used to stop spam.</li>
       </ul>
 
@@ -35,7 +36,7 @@ export default function PrivacyPage() {
 
       <h2>Services that process it for us</h2>
       <ul>
-        <li><strong>Vercel</strong> hosts this website and keeps server logs.</li>
+        <li><strong>Vercel</strong> hosts this website, stores our car listings and photos, and keeps server logs.</li>
         <li><strong>Resend</strong> delivers form messages to our email inbox.</li>
         <li><strong>Google Translate</strong> receives the page text when you choose a language other than English.</li>
         <li><strong>WhatsApp</strong> handles your chat if you contact us there.</li>

@@ -36,6 +36,9 @@ const nav = [
   { href: "/contact", label: "Contact" },
 ];
 
+/** 딜러·관리자용 한국어 화면: 손님용 상단·하단 메뉴를 숨긴다 */
+const STAFF_PAGES = ["/admin", "/dealer"];
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [catalog, fx] = await Promise.all([getCatalog().catch(() => null), usdKrw()]);
   return (
@@ -67,6 +70,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           }}
         />
         <a href="#main" className="skip-link">Skip to content</a>
+        <HideOn prefixes={STAFF_PAGES}>
         <PromoBar amount={PROMO_AMOUNT_USD} />
         <div className="topbar">
           <div className="container topbar__inner">
@@ -103,7 +107,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </HideOn>
           )}
         </header>
+        </HideOn>
         <main id="main">{children}</main>
+        <HideOn prefixes={STAFF_PAGES}>
         <footer className="site-footer">
           <div className="container footer-cta">
             <div>
@@ -138,6 +144,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <p className="container site-footer__copy">© {new Date().getFullYear()} {site.legalName}</p>
         </footer>
         <WhatsAppButton variant="float" />
+        </HideOn>
         <ScrollEffects />
       </body>
     </html>

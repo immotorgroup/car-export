@@ -312,10 +312,10 @@ export const xapiProvider: InventoryProvider = {
   },
 
   async sitemapVehicles(limit) {
-    const out: Pick<Vehicle, "slug" | "listedAt">[] = [];
+    const out: Pick<Vehicle, "slug" | "makeSlug" | "modelSlug">[] = [];
     for (let page = 1; out.length < limit && page <= 10; page++) {
       const res = await this.search({ sort: "newest", page }, 50);
-      out.push(...res.items.map(({ slug }) => ({ slug })));
+      out.push(...res.items.map(({ slug, makeSlug, modelSlug }) => ({ slug, makeSlug, modelSlug })));
       if (page >= res.pageCount) break;
     }
     return out.slice(0, limit);

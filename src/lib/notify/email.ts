@@ -14,7 +14,6 @@ export const emailConfigured = () => Boolean(process.env.RESEND_API_KEY && proce
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export async function sendInquiryEmail(r: InquiryRecord): Promise<boolean> {
-  const to = process.env.INQUIRY_EMAIL_TO!.split(",").map((s) => s.trim()).filter(Boolean);
   const vehicleUrl = r.vehicleId ? `${site.url}/vehicle/${r.vehicleId.toLowerCase()}` : undefined;
   const rows: [string, string | undefined][] = [
     ["Type", r.type],
@@ -40,16 +39,33 @@ export async function sendInquiryEmail(r: InquiryRecord): Promise<boolean> {
     <p style="color:#5b6270;font-size:12px">Reply to this email to answer the customer directly.</p>`;
   const text = [...filled.map(([k, v]) => `${k}: ${v}`), vehicleUrl ?? "", "", r.message ?? ""].join("\n");
 
+  return sendEmail({ subject: `[Inquiry] ${r.subject ?? ""} – ${r.name ?? ""} (${r.country ?? ""})`, html, text, replyTo: r.email });
+}
+
+/** 딜러가 매물을 올리면 회사에 알린다. */
+export async function sendStockEmail(title: string, rows: [string, string][]): Promise<boolean> {
+  const admin = `${site.url}/admin`;
+  const html = `
+    <h2 style="margin:0 0 12px">새 매물 승인 요청 – ${esc(title)}</h2>
+    <table cellpadding="6" style="border-collapse:collapse;font-size:14px">
+      ${rows.map(([k, v]) => `<tr><td style="color:#5b6270">${esc(k)}</td><td><strong>${esc(v)}</strong></td></tr>`).join("")}
+    </table>
+    <p><a href="${esc(admin)}">관리 페이지에서 확인하고 승인하기</a></p>`;
+  return sendEmail({ subject: `[매물 등록] ${title}`, html, text: [...rows.map(([k, v]) => `${k}: ${v}`), "", admin].join("\n") });
+}
+
+async function sendEmail(mail: { subject: string; html: string; text: string; replyTo?: string }): Promise<boolean> {
+  const to = process.env.INQUIRY_EMAIL_TO!.split(",").map((s) => s.trim()).filter(Boolean);
   const res = await fetch(`${BASE}/emails`, {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: process.env.INQUIRY_EMAIL_FROM || `${site.name} <onboarding@resend.dev>`,
       to,
-      reply_to: r.email,
-      subject: `[Inquiry] ${r.subject ?? ""} – ${r.name ?? ""} (${r.country ?? ""})`.slice(0, 200),
-      html,
-      text,
+      ...(mail.replyTo && { reply_to: mail.replyTo }),
+      subject: mail.subject.slice(0, 200),
+      html: mail.html,
+      text: mail.text,
     }),
     signal: AbortSignal.timeout(10_000),
   });

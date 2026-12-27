@@ -6,5 +6,5 @@ export async function GET(req: Request) {
   const catalog = await getCatalog().catch(() => null);
   if (!catalog?.makes.some((m) => m.slug === make)) return Response.json([], { status: 404 });
   const models = await getModels(make).catch(() => []);
-  return Response.json(models, { headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400" } });
+  return Response.json(models, { headers: { "Cache-Control": "public, max-age=300, s-maxage=600" } });
 }

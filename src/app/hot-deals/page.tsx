@@ -8,19 +8,19 @@ import { WhatsAppButton } from "@/components/WhatsAppButton";
 
 export const revalidate = 600;
 
-export function generateMetadata(): Metadata {
+export async function generateMetadata(): Promise<Metadata> {
   return {
   title: "Hot deals – best-value Korean used cars",
   description: "Best-value Korean used cars from 2016 or newer. See the delivered price to your port and get a quote in 24 hours.",
   alternates: { canonical: "/hot-deals" },
-  robots: isSampleInventory() ? { index: false, follow: true } : undefined,
+  robots: (await isSampleInventory()) ? { index: false, follow: true } : undefined,
   };
 }
 
 export default async function HotDealsPage() {
   const result = await searchVehicles({ sort: "price_asc", yearMin: 2016, page: 1 }).catch((): SearchResult | null => null);
 
-  const sample = isSampleInventory();
+  const sample = await isSampleInventory();
 
   return (
     <div className="container">
@@ -35,9 +35,9 @@ export default async function HotDealsPage() {
         </div>
         <DestinationPicker compact />
       </section>
-      <SampleNotice />
+      {sample && <SampleNotice />}
       {result && result.items.length > 0 ? (
-        <div className="grid">{result.items.map((v, i) => <VehicleCard key={v.id} v={v} priority={i < 4} sample={sample} />)}</div>
+        <div className="grid">{result.items.map((v, i) => <VehicleCard key={v.id} v={v} priority={i < 4} />)}</div>
       ) : (
         <p className="empty">Deals are being updated. Please check back shortly or contact us.</p>
       )}

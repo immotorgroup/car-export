@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import { dealerClose } from "@/app/actions/stock";
+import { StockForm } from "@/components/StockForm";
+import { site } from "@/lib/site";
+import { dealerFromKey } from "@/lib/stock/auth";
+import { STATUS_KO, photoUrl } from "@/lib/stock/fields";
+import { readDb } from "@/lib/stock/listings";
+import { storageReady } from "@/lib/stock/store";
+
+export const metadata: Metadata = { title: "딜러 매물 등록", description: "딜러 전용 매물 등록 페이지", robots: { index: false, follow: false }, referrer: "same-origin", alternates: {} };
+export const dynamic = "force-dynamic";
+
+/** 딜러 전용 링크. 관리자가 만들어 준 키가 있어야 열린다. */
+export default async function DealerPage({ params }: { params: Promise<{ key: string }> }) {
+  const { key } = await params;
+  const dealer = storageReady() ? await dealerFromKey(key) : null;
+  if (!dealer) {
+    return (
+      <div className="container stock-page notranslate" translate="no" lang="ko">
+        <h1>링크를 확인해 주세요</h1>
+        <p>사용할 수 없는 링크입니다. {site.localName}에 새 링크를 요청해 주세요.</p>
+      </div>
+    );
+  }
+  const mine = (await readDb()).listings.filter((l) => l.dealerId === dealer.id);
+
+  return (
+    <div className="container stock-page notranslate" translate="no" lang="ko">
+      <h1>매물 등록</h1>
+      <p className="muted">{dealer.name}님 전용 페이지입니다. 이 주소를 다른 사람에게 보내지 마세요.</p>
+
+      <StockForm dealerKey={key} />
+
+      <section className="section" aria-labelledby="mine">
+        <h2 id="mine">내가 올린 차 ({mine.length})</h2>
+        {mine.length === 0 && <p className="muted">아직 올린 차가 없습니다.</p>}
+        <ul className="stock-list">
+          {mine.map((l) => (
+            <li key={l.id} className="stock-row">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photoUrl(l.photos[0])} alt="" loading="lazy" width={96} height={72} />
+              <div>
+                <strong>{l.year} {l.make} {l.model} {l.trim}</strong>
+                <span className="muted">{l.id} · {l.plate} · {l.dealerPriceManwon.toLocaleString("ko-KR")}만원</span>
+                <span className={`badge badge--${l.status}`}>{STATUS_KO[l.status]}</span>
+              </div>
+              {(l.status === "pending" || l.status === "available" || l.status === "reserved") && (
+                <form action={dealerClose}>
+                  <input type="hidden" name="dealerKey" value={key} />
+                  <input type="hidden" name="id" value={l.id} />
+                  <button className="btn btn--ghost btn--sm">{l.status === "pending" ? "등록 취소" : "팔렸어요"}</button>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p className="muted">차가 다른 곳에서 팔리면 바로 &quot;팔렸어요&quot;를 눌러 주세요. 해외 손님이 없는 차를 주문하는 일을 막을 수 있습니다.</p>
+      </section>
+
+      <p className="muted">
+        이름, 전화번호, 차량번호, 희망가는 매물 확인과 거래 연락에만 쓰고 사이트에 공개하지 않습니다. 삭제를 원하면 {site.contact.email}로 알려 주세요.
+      </p>
+    </div>
+  );
+}

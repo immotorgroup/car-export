@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { formatEngine, formatKm, formatUsd } from "@/lib/format";
-import { getVehicle, idFromSlug, inventory, isSampleInventory, vehicleTitle, type Vehicle } from "@/lib/inventory";
+import { getVehicle, idFromSlug, inventory, vehicleTitle, type Vehicle } from "@/lib/inventory";
 import { absoluteUrl, site } from "@/lib/site";
 import { issueFormToken } from "@/lib/form-token";
 import { JsonLd } from "@/components/JsonLd";
@@ -22,7 +23,7 @@ const load = async (slug: string) => getVehicle(idFromSlug(slug));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const v = await load((await params).slug);
   if (!v) return { title: "Vehicle not found", robots: { index: false } };
-  const sample = isSampleInventory();
+  const sample = Boolean(v.sample);
   const title = vehicleTitle(v);
   const price = v.priceUsd ? `${formatUsd(v.priceUsd)} FOB Korea` : "Price on request";
   const description = [title, formatKm(v.mileageKm), v.fuel, v.transmission, price, `Stock #${v.id}`]
@@ -63,8 +64,8 @@ export default async function VehiclePage({ params }: Props) {
   if (slug !== v.slug) permanentRedirect(`/vehicle/${v.slug}`);
 
   const title = vehicleTitle(v);
-  const sample = isSampleInventory();
-  const similar = await inventory().similar(v, 4).catch(() => []);
+  const sample = Boolean(v.sample);
+  const similar = await inventory().then((i) => i.similar(v, 4)).catch(() => []);
 
   return (
     <div className="container">
@@ -90,7 +91,7 @@ export default async function VehiclePage({ params }: Props) {
           ...(v.engineCc && {
             vehicleEngine: { "@type": "EngineSpecification", engineDisplacement: { "@type": "QuantitativeValue", value: v.engineCc, unitCode: "CMQ" } },
           }),
-          ...(v.photos.length && { image: v.photos.slice(0, 5) }),
+          ...(v.photos.length && { image: v.photos.slice(0, 5).map((p) => (p.startsWith("/") ? absoluteUrl(p) : p)) }),
           ...(v.priceUsd && {
             offers: {
               "@type": "Offer",
@@ -112,7 +113,7 @@ export default async function VehiclePage({ params }: Props) {
         </ol>
       </nav>
 
-      <SampleNotice />
+      {sample && <SampleNotice />}
       {!sample && v.status === "sold" && <p className="notice notice--warn" role="status">This car has been sold. See similar vehicles below or send us a request.</p>}
       {!sample && v.status === "reserved" && <p className="notice notice--warn" role="status">This car is under contract. Ask us – we can find you a similar one.</p>}
 
@@ -124,13 +125,17 @@ export default async function VehiclePage({ params }: Props) {
             <div className="gallery">
               {v.photos.slice(1, 20).map((p, i) => (
                 <a key={p} href={p} target="_blank" rel="noopener noreferrer">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {p.startsWith("/") ? (
+                    <Image src={p} alt={`${title} – photo ${i + 2}`} width={160} height={120} />
+                  ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={p} alt={`${title} – photo ${i + 2}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+                  )}
                 </a>
               ))}
             </div>
           )}
-          {!sample && <p className="muted">Full photo set and inspection report available on request.</p>}
+          {!sample && <p className="muted">{v.inspectionAvailable ? "More photos and the inspection report are available on request." : "More photos are available on request."}</p>}
         </div>
 
         <div className="detail__summary">
@@ -172,7 +177,7 @@ export default async function VehiclePage({ params }: Props) {
       {similar.length > 0 && (
         <section aria-labelledby="similar-heading" className="section">
           <h2 id="similar-heading">Similar vehicles</h2>
-          <div className="grid">{similar.map((s) => <VehicleCard key={s.id} v={s} sample={sample} />)}</div>
+          <div className="grid">{similar.map((s) => <VehicleCard key={s.id} v={s} />)}</div>
         </section>
       )}
     </div>

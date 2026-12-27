@@ -4,8 +4,9 @@ import { CardPrice } from "./CardPrice";
 import { vehicleTitle, type Vehicle } from "@/lib/inventory/types";
 import { VehiclePhoto } from "./VehiclePhoto";
 
-export function VehicleCard({ v, priority, sample }: { v: Vehicle; priority?: boolean; sample?: boolean }) {
+export function VehicleCard({ v, priority }: { v: Vehicle; priority?: boolean }) {
   const title = vehicleTitle(v);
+  const sample = v.sample;
   return (
     <article className="card">
       <Link href={`/vehicle/${v.slug}`} className="card__link">

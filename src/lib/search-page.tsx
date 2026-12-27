@@ -90,7 +90,7 @@ export async function searchMetadata(ctx: SearchContext): Promise<Metadata> {
   const total = result?.total ?? 0;
   const heading = searchHeading(ctx);
   const landing = buildSearchUrl({ make: f.make, model: f.model });
-  const sample = isSampleInventory();
+  const sample = await isSampleInventory();
   const indexable = !sample && !hasExtraFilters(f) && f.sort === "newest" && total > 0;
   const canonical = indexable ? buildSearchUrl({ make: f.make, model: f.model, page: f.page }) : landing;
   const pageSuffix = f.page > 1 ? ` – Page ${f.page}` : "";
@@ -118,7 +118,7 @@ export async function SearchView({ ctx }: { ctx: SearchContext }) {
     ...(make ? [{ name: make.name, url: `/cars/${make.slug}` }] : []),
     ...(make && model ? [{ name: model.name, url: `/cars/${make.slug}/${model.slug}` }] : []),
   ];
-  const sample = isSampleInventory();
+  const sample = await isSampleInventory();
   const activeCount = (["q", "make", "model", "body", "fuel", "trans", "yearMin", "yearMax", "priceMin", "priceMax", "kmMax"] as const)
     .filter((k) => f[k] !== undefined).length;
 
@@ -157,7 +157,7 @@ export async function SearchView({ ctx }: { ctx: SearchContext }) {
               </p>
             )}
           </header>
-          <SampleNotice />
+          {sample && <SampleNotice />}
           <DestinationPicker compact />
 
           {make && !model && models.length > 0 && (
@@ -175,7 +175,7 @@ export async function SearchView({ ctx }: { ctx: SearchContext }) {
             </div>
           ) : result.items.length ? (
             <div className="grid">
-              {result.items.map((v, i) => <VehicleCard key={v.id} v={v} priority={i < 3} sample={sample} />)}
+              {result.items.map((v, i) => <VehicleCard key={v.id} v={v} priority={i < 3} />)}
             </div>
           ) : (
             <div className="empty">

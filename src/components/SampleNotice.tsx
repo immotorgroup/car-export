@@ -1,12 +1,10 @@
 import Link from "next/link";
-import { isSampleInventory } from "@/lib/inventory";
 
 /**
- * 예시 재고(seed)일 때만 보이는 안내.
- * 실재고(INVENTORY_PROVIDER)를 연결하면 자동으로 사라진다.
+ * 예시 재고 안내. 예시 차량을 보여주는 화면에서만 쓴다.
+ * 실제 매물이 등록되면 자동으로 사라진다.
  */
 export function SampleNotice() {
-  if (!isSampleInventory()) return null;
   return (
     <p className="notice notice--info sample-notice" role="note">
       <strong>Example listings</strong>

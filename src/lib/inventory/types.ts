@@ -42,7 +42,7 @@ export interface InventoryCatalog {
 export type VehicleStatus = "available" | "reserved" | "sold";
 
 export interface Vehicle {
-  /** 화면에 보이는 재고번호 겸 내부 id. 접두어로 출처를 구분 (KA=시드, E=엔카, K=KB차차차) */
+  /** 화면에 보이는 재고번호 겸 내부 id. 접두어로 출처를 구분 (KA=예시, IM=자체 등록, E=엔카, K=KB차차차) */
   id: string;
   /** URL 경로: /vehicle/{slug} */
   slug: string;
@@ -70,6 +70,8 @@ export interface Vehicle {
   listedAt?: string;
   photos: string[];
   status: VehicleStatus;
+  /** 예시 차량 (실제 재고 아님) */
+  sample?: boolean;
 }
 
 export interface SearchFilters {
@@ -105,7 +107,7 @@ export interface InventoryProvider {
   /** 제조사별 매물 수 (지원하지 않으면 undefined) */
   makeCounts?(): Promise<Map<string, number>>;
   /** 사이트맵에 넣을 차량 (최신순, 최대 limit) */
-  sitemapVehicles(limit: number): Promise<Pick<Vehicle, "slug" | "listedAt">[]>;
+  sitemapVehicles(limit: number): Promise<Pick<Vehicle, "slug" | "listedAt" | "makeSlug" | "modelSlug">[]>;
 }
 
 export class InventoryUnavailableError extends Error {
