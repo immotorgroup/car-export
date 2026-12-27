@@ -57,6 +57,29 @@ function specsOf(v: Vehicle, sample: boolean): [string, string][] {
   return rows.filter((r): r is [string, string] => Boolean(r[1]));
 }
 
+/** 처음에 보이는 사진 수. 나머지는 펼칠 때 불러와 느린 통신에서도 페이지가 빨리 열린다. */
+const GALLERY_FIRST = 13;
+
+function Gallery({ photos, from, to, title }: { photos: string[]; from: number; to: number; title: string }) {
+  return (
+    <div className="gallery">
+      {photos.slice(from, to).map((p, i) => {
+        const alt = `${title} – photo ${from + i + 1}`;
+        return (
+          <a key={p} href={p} target="_blank" rel="noopener noreferrer">
+            {p.startsWith("/") ? (
+              <Image src={p} alt={alt} width={160} height={120} sizes="110px" />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={p} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+            )}
+          </a>
+        );
+      })}
+    </div>
+  );
+}
+
 export default async function VehiclePage({ params }: Props) {
   const { slug } = await params;
   const v = await load(slug);
@@ -121,19 +144,12 @@ export default async function VehiclePage({ params }: Props) {
       <div className="detail">
         <div className="detail__media">
           <VehiclePhoto src={v.photos[0]} alt={`${title} – photo 1`} label={`${v.make} ${v.model}`} priority sizes="(max-width: 900px) 100vw, 60vw" />
-          {v.photos.length > 1 && (
-            <div className="gallery">
-              {v.photos.slice(1, 20).map((p, i) => (
-                <a key={p} href={p} target="_blank" rel="noopener noreferrer">
-                  {p.startsWith("/") ? (
-                    <Image src={p} alt={`${title} – photo ${i + 2}`} width={160} height={120} />
-                  ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p} alt={`${title} – photo ${i + 2}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
-                  )}
-                </a>
-              ))}
-            </div>
+          {v.photos.length > 1 && <Gallery photos={v.photos} from={1} to={GALLERY_FIRST} title={title} />}
+          {v.photos.length > GALLERY_FIRST && (
+            <details className="gallery-more">
+              <summary>{`Show all ${v.photos.length} photos`}</summary>
+              <Gallery photos={v.photos} from={GALLERY_FIRST} to={v.photos.length} title={title} />
+            </details>
           )}
           {!sample && <p className="muted">{v.inspectionAvailable ? "More photos and the inspection report are available on request." : "More photos are available on request."}</p>}
         </div>

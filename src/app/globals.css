@@ -512,6 +512,7 @@ h1, h2 { overflow-wrap: break-word; }
 .stock-photos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
 .stock-photos li { position: relative; border-radius: 8px; overflow: hidden; background: var(--c-surface); }
 .stock-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.stock-photos__blank { display: block; aspect-ratio: 4 / 3; background: var(--c-border); }
 .stock-photos .is-loading img { opacity: .45; }
 .stock-photos .is-failed { outline: 2px solid var(--c-error); }
 .stock-photos__state:not(:empty) { position: absolute; top: 6px; left: 6px; background: var(--c-navy); color: #fff; font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
@@ -543,3 +544,5 @@ h1, h2 { overflow-wrap: break-word; }
 .admin-login { display: grid; gap: 14px; max-width: 340px; }
 .badge--pending, .badge--reserved { background: #fff4e0; color: #9a5b00; }
 .badge--sold, .badge--rejected { background: var(--c-surface); color: var(--c-muted); }
+.gallery-more { margin-top: 10px; }
+.gallery-more summary { cursor: pointer; font-weight: 600; color: var(--c-primary); min-height: 44px; display: flex; align-items: center; }

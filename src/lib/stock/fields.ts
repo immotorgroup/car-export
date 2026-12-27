@@ -49,7 +49,7 @@ export const OPTION_KO: Choice[] = [
 
 export const ko = (choices: readonly Choice[], value: string | undefined) => choices.find(([v]) => v === value)?.[1] ?? value ?? "";
 
-export const MAX_PHOTOS = 20;
+export const MAX_PHOTOS = 60;
 export const PHOTO_NAME = /^[0-9a-f]{32}\.jpg$/;
 export const photoUrl = (name: string) => `/stock-photo/${name}`;
 

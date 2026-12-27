@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   if (!key && req.headers.get("x-stock-upload") !== "1") return new Response(null, { status: 403 });
   const dealer = key ? await dealerFromKey(key) : null;
   if (!dealer && (key || !(await isAdmin()))) return new Response(null, { status: 403 });
-  if (tooMany(`photo:${dealer?.id ?? "admin"}`, 300)) return new Response(null, { status: 429 });
+  if (tooMany(`photo:${dealer?.id ?? "admin"}`, 1200)) return new Response(null, { status: 429 });
   if (Number(req.headers.get("content-length") ?? 0) > MAX_BYTES) return new Response(null, { status: 413 });
 
   const body = Buffer.from(await req.arrayBuffer());

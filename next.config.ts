@@ -21,6 +21,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // 사진은 내용이 바뀌지 않으므로 변환본을 오래 두고, 크기 종류를 줄여 변환 횟수(무료 플랜 월 5,000회)를 아낀다.
+  images: { minimumCacheTTL: 31 * 24 * 60 * 60, imageSizes: [256], deviceSizes: [640, 1080, 1600] },
   async headers() {
     return [
       {

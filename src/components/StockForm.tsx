@@ -9,23 +9,46 @@ import {
 
 interface Photo {
   id: number;
-  preview: string;
+  file: File;
+  /** 화면에 보일 작은 미리보기 (원본 60장을 그대로 띄우면 휴대폰 메모리가 부족해진다) */
+  preview?: string;
   name?: string;
   failed?: boolean;
 }
 
 const OTHER = "__other";
 
-/** 휴대폰 사진을 1600px JPEG로 줄인다. 다시 그리므로 사진 속 위치정보(EXIF)도 빠진다. */
-async function shrink(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+function toJpeg(bitmap: ImageBitmap, maxSide: number): Promise<Blob> {
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
   return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error("encode"))), "image/jpeg", 0.8));
+}
+
+/** 휴대폰 사진을 1600px JPEG로 줄인다. 다시 그리므로 사진 속 위치정보(EXIF)도 빠진다. */
+async function shrink(file: File): Promise<{ full: Blob; small: Blob }> {
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  try {
+    return { full: await toJpeg(bitmap, 1600), small: await toJpeg(bitmap, 320) };
+  } finally {
+    bitmap.close();
+  }
+}
+
+/** 이동 중 통신이 끊겨도 이어지도록 두 번 더 시도한다. */
+async function send(body: Blob, dealerKey?: string): Promise<string> {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch("/api/stock-photo", {
+      method: "POST",
+      headers: { "Content-Type": "image/jpeg", ...(dealerKey ? { "x-dealer-key": dealerKey } : { "x-stock-upload": "1" }) },
+      body,
+    }).catch(() => null);
+    if (res?.ok) return ((await res.json()) as { name: string }).name;
+    if (attempt === 2 || (res && res.status < 500)) throw new Error(String(res?.status ?? "network"));
+    await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+  }
 }
 
 /** 매물 등록 양식. dealerKey가 없으면 관리자 로그인으로 등록한다. */
@@ -40,6 +63,7 @@ function FormBody({ dealerKey, onNext }: { dealerKey?: string; onNext: () => voi
   const [model, setModel] = useState("");
   const [body, setBody] = useState("");
   const [photos, setPhotos] = useState<Photo[]>([]);
+  const [skipped, setSkipped] = useState(0);
   const nextId = useRef(0);
   const top = useRef<HTMLDivElement>(null);
   // 오류가 난 뒤 고친 칸은 빨간 표시를 바로 지운다
@@ -54,29 +78,36 @@ function FormBody({ dealerKey, onNext }: { dealerKey?: string; onNext: () => voi
   const makeDef = MAKES.find((m) => baseName(m.name) === make);
   const uploading = photos.some((p) => !p.name && !p.failed);
 
-  async function addPhotos(files: FileList | null) {
-    const picked = [...(files ?? [])].slice(0, MAX_PHOTOS - photos.length)
-      .map((file) => ({ file, id: nextId.current++, preview: URL.createObjectURL(file) }));
-    setPhotos((all) => [...all, ...picked.map(({ id, preview }) => ({ id, preview }))]);
-    const queue = [...picked];
+  const update = (id: number, change: Partial<Photo>) => setPhotos((all) => all.map((p) => (p.id === id ? { ...p, ...change } : p)));
+
+  async function uploadAll(queue: Photo[]) {
     const worker = async () => {
       for (let job = queue.shift(); job; job = queue.shift()) {
         const { id, file } = job;
-        const result = await upload(file).then((name) => ({ name }), () => ({ failed: true }));
-        setPhotos((all) => all.map((p) => (p.id === id ? { ...p, ...result } : p)));
+        try {
+          const { full, small } = await shrink(file);
+          update(id, { preview: URL.createObjectURL(small) });
+          update(id, { name: await send(full, dealerKey) });
+        } catch {
+          update(id, { failed: true });
+        }
       }
     };
     await Promise.all([worker(), worker(), worker()]);
   }
 
-  async function upload(file: File): Promise<string> {
-    const res = await fetch("/api/stock-photo", {
-      method: "POST",
-      headers: { "Content-Type": "image/jpeg", ...(dealerKey ? { "x-dealer-key": dealerKey } : { "x-stock-upload": "1" }) },
-      body: await shrink(file),
-    });
-    if (!res.ok) throw new Error(String(res.status));
-    return ((await res.json()) as { name: string }).name;
+  function addPhotos(files: FileList | null) {
+    const all = [...(files ?? [])];
+    const picked = all.slice(0, MAX_PHOTOS - photos.length).map((file): Photo => ({ file, id: nextId.current++ }));
+    setSkipped(all.length - picked.length);
+    setPhotos((now) => [...now, ...picked]);
+    void uploadAll([...picked]);
+  }
+
+  function retryFailed() {
+    const failed = photos.filter((p) => p.failed);
+    setPhotos((all) => all.map((p) => (p.failed ? { ...p, failed: false } : p)));
+    void uploadAll(failed);
   }
 
   if (state.status === "ok") {
@@ -126,12 +157,12 @@ function FormBody({ dealerKey, onNext }: { dealerKey?: string; onNext: () => voi
 
       <fieldset className="stock-form__group">
         <legend>1. 사진 ({photos.length}/{MAX_PHOTOS})</legend>
-        <p className="muted">앞·뒤·옆·실내·계기판·엔진룸 순서로 10장 정도가 좋습니다. 첫 사진이 대표 사진이 됩니다. 번호판은 가리고 찍어 주세요.</p>
+        <p className="muted">한 번에 여러 장을 고를 수 있습니다. 앞·뒤·옆·실내·계기판·엔진룸·하부를 골고루 올려 주세요. 첫 사진이 대표 사진이 됩니다. 번호판은 가리고 찍어 주세요.</p>
         <ul className="stock-photos">
           {photos.map((p, i) => (
             <li key={p.id} className={p.failed ? "is-failed" : p.name ? "" : "is-loading"}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.preview} alt={`사진 ${i + 1}`} />
+              {p.preview ? <img src={p.preview} alt={`사진 ${i + 1}`} /> : <span className="stock-photos__blank" />}
               {p.name && <input type="hidden" name="photos" value={p.name} />}
               <span className="stock-photos__state">{p.failed ? "실패" : !p.name ? "올리는 중" : i === 0 ? "대표" : ""}</span>
               <span className="stock-photos__actions">
@@ -149,7 +180,7 @@ function FormBody({ dealerKey, onNext }: { dealerKey?: string; onNext: () => voi
                   accept="image/jpeg,image/png,image/webp"
                   multiple
                   onChange={(e) => {
-                    void addPhotos(e.target.files);
+                    addPhotos(e.target.files);
                     e.target.value = "";
                   }}
                 />
@@ -157,7 +188,13 @@ function FormBody({ dealerKey, onNext }: { dealerKey?: string; onNext: () => voi
             </li>
           )}
         </ul>
-        {photos.some((p) => p.failed) && <p className="field__error">올리지 못한 사진이 있습니다. 삭제하고 다시 추가해 주세요.</p>}
+        {skipped > 0 && <p className="field__error">{MAX_PHOTOS}장까지만 올릴 수 있어서 {skipped}장은 뺐습니다.</p>}
+        {!uploading && photos.some((p) => p.failed) && (
+          <p className="field__error">
+            {photos.filter((p) => p.failed).length}장을 올리지 못했습니다.{" "}
+            <button type="button" className="btn btn--ghost btn--sm" onClick={retryFailed}>다시 올리기</button>
+          </p>
+        )}
         {errors.photos && <p className="field__error">{errors.photos}</p>}
       </fieldset>
 
@@ -239,7 +276,7 @@ function FormBody({ dealerKey, onNext }: { dealerKey?: string; onNext: () => voi
       {errors.consent && <p className="field__error">{errors.consent}</p>}
 
       <button type="submit" className="btn btn--accent btn--lg btn--block" disabled={pending || uploading}>
-        {uploading ? "사진을 올리는 중…" : pending ? "등록하는 중…" : "매물 등록하기"}
+        {uploading ? `사진을 올리는 중… (${photos.filter((p) => p.name).length}/${photos.length})` : pending ? "등록하는 중…" : "매물 등록하기"}
       </button>
     </form>
   );
