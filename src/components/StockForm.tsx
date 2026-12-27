@@ -1,15 +1,19 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
-import { submitListing, type FormState } from "@/app/actions/stock";
+import { submitListing, type FormState, type VinSpec } from "@/app/actions/stock";
+import { VinLookupStep, type VinPick } from "@/components/VinLookupStep";
 import { MAKES, baseName } from "@/lib/catalog";
 import {
-  ACCIDENT_KO, BODY_KO, COLOR_KO, DRIVE_KO, FUEL_KO, MAKE_KO, MAX_PHOTOS, MODEL_KO, OPTION_KO, REGION_KO, TRANS_KO, type Choice,
+  ACCIDENT_KO, BODY_KO, COLOR_KO, DRIVE_KO, FUEL_KO, HISTORY_KO, MAKE_KO, MAX_PHOTOS, OPTION_KO, REGION_KO, SALE_KO, TRANS_KO, photoUrl, type Choice,
 } from "@/lib/stock/fields";
+import type { Listing } from "@/lib/stock/listings";
+import { stockModels } from "@/lib/stock/models";
 
 interface Photo {
   id: number;
-  file: File;
+  /** 수정할 때 이미 올라가 있던 사진이면 없다 */
+  file?: File;
   /** 화면에 보일 작은 미리보기 (원본 60장을 그대로 띄우면 휴대폰 메모리가 부족해진다) */
   preview?: string;
   name?: string;
@@ -51,18 +55,41 @@ async function send(body: Blob, dealerKey?: string): Promise<string> {
   }
 }
 
-/** 매물 등록 양식. dealerKey가 없으면 관리자 로그인으로 등록한다. */
-export function StockForm({ dealerKey }: { dealerKey?: string }) {
-  const [round, setRound] = useState(0);
-  return <FormBody key={round} dealerKey={dealerKey} onNext={() => setRound((r) => r + 1)} />;
+interface Props {
+  /** 없으면 관리자 로그인으로 등록한다 */
+  dealerKey?: string;
+  /** 고칠 매물. 없으면 새로 등록 */
+  initial?: Listing;
+  /** 수정을 마치고 돌아갈 주소 */
+  backTo?: string;
 }
 
-function FormBody({ dealerKey, onNext }: { dealerKey?: string; onNext: () => void }) {
+/** 매물 등록·수정 양식 */
+export function StockForm(props: Props) {
+  const [round, setRound] = useState(0);
+  return <FormBody key={round} {...props} onNext={() => setRound((r) => r + 1)} />;
+}
+
+const makeKo = (name: string) => MAKE_KO[MAKES.find((m) => baseName(m.name) === name)?.slug ?? ""] ?? name;
+
+function FormBody({ dealerKey, initial, backTo, onNext }: Props & { onNext: () => void }) {
   const [state, action, pending] = useActionState<FormState, FormData>(submitListing, { status: "idle" });
-  const [make, setMake] = useState("");
-  const [model, setModel] = useState("");
-  const [body, setBody] = useState("");
-  const [photos, setPhotos] = useState<Photo[]>([]);
+  const form = useRef<HTMLFormElement>(null);
+  const known = (makeName: string) => MAKES.some((m) => baseName(m.name) === makeName);
+  const knownModel = (makeName: string, modelName: string) => stockModels(makeName).some((m) => m.name === modelName);
+  // 고른 값(목록에 없으면 OTHER)과 직접 적은 이름을 함께 둔다
+  const [car, setCar] = useState(() => carState(initial?.make ?? "", initial?.model ?? ""));
+  function carState(makeName: string, modelName: string) {
+    return {
+      make: !makeName || known(makeName) ? makeName : OTHER,
+      model: (makeName && !known(makeName)) || (modelName && !knownModel(makeName, modelName)) ? OTHER : modelName,
+      makeText: known(makeName) ? "" : makeName,
+      modelText: knownModel(makeName, modelName) ? "" : modelName,
+    };
+  }
+  const { make, model } = car;
+  const [body, setBody] = useState<string>(initial?.body ?? "");
+  const [photos, setPhotos] = useState<Photo[]>(() => (initial?.photos ?? []).map((name, i) => ({ id: -1 - i, name, preview: photoUrl(name) })));
   const [skipped, setSkipped] = useState(0);
   const nextId = useRef(0);
   const top = useRef<HTMLDivElement>(null);
@@ -75,7 +102,6 @@ function FormBody({ dealerKey, onNext }: { dealerKey?: string; onNext: () => voi
     if (state.status !== "idle") top.current?.scrollIntoView({ block: "center" });
   }, [state]);
 
-  const makeDef = MAKES.find((m) => baseName(m.name) === make);
   const uploading = photos.some((p) => !p.name && !p.failed);
 
   const update = (id: number, change: Partial<Photo>) => setPhotos((all) => all.map((p) => (p.id === id ? { ...p, ...change } : p)));
@@ -84,6 +110,7 @@ function FormBody({ dealerKey, onNext }: { dealerKey?: string; onNext: () => voi
     const worker = async () => {
       for (let job = queue.shift(); job; job = queue.shift()) {
         const { id, file } = job;
+        if (!file) continue;
         try {
           const { full, small } = await shrink(file);
           update(id, { preview: URL.createObjectURL(small) });
@@ -113,9 +140,9 @@ function FormBody({ dealerKey, onNext }: { dealerKey?: string; onNext: () => voi
   if (state.status === "ok") {
     return (
       <div className="notice notice--ok stock-done" role="status" ref={top}>
-        <strong>등록했습니다. (번호 {state.message})</strong>
-        <span>회사에서 확인한 뒤 사이트에 올립니다.</span>
-        <button type="button" className="btn btn--primary" onClick={onNext}>다음 차 등록하기</button>
+        <strong>{initial ? "수정했습니다." : "등록했습니다."} (번호 {state.message})</strong>
+        {!initial && <span>회사에서 확인한 뒤 사이트에 올립니다.</span>}
+        {initial ? <a className="btn btn--primary" href={backTo}>목록으로</a> : <button type="button" className="btn btn--primary" onClick={onNext}>다음 차 등록하기</button>}
       </div>
     );
   }
@@ -128,18 +155,48 @@ function FormBody({ dealerKey, onNext }: { dealerKey?: string; onNext: () => voi
     </label>
   );
   const invalid = (name: string) => (errors[name] ? true : undefined);
+  const start = (name: string) => String((initial as unknown as Record<string, unknown> | undefined)?.[name] ?? "");
   const select = (name: string, choices: readonly Choice[], placeholder = "선택") => (
-    <select name={name} defaultValue="" aria-invalid={invalid(name)}>
+    <select name={name} defaultValue={start(name)} aria-invalid={invalid(name)}>
       <option value="">{placeholder}</option>
       {choices.map(([v, ko]) => <option key={v} value={v}>{ko}</option>)}
     </select>
   );
   const number = (name: string, placeholder: string) => (
-    <input name={name} inputMode="numeric" autoComplete="off" placeholder={placeholder} aria-invalid={invalid(name)} />
+    <input name={name} defaultValue={start(name)} inputMode="numeric" autoComplete="off" placeholder={placeholder} aria-invalid={invalid(name)} />
   );
+
+  /** 차대번호로 알아낸 내용을 채운다. 이미 적은 칸은 전에 등록한 차의 값으로 덮어쓰지 않는다. */
+  function fill({ make, model, year, spec }: VinPick) {
+    const names: string[] = ["vin"];
+    const put = (name: string, value: string | number | undefined, overwrite = false) => {
+      const el = form.current?.elements.namedItem(name);
+      if (value === undefined || !(el instanceof HTMLInputElement || el instanceof HTMLSelectElement) || (el.value && !overwrite)) return;
+      el.value = String(value);
+      names.push(name);
+    };
+    if (make) {
+      setCar(carState(make, model ?? ""));
+      setBody((model && stockModels(make).find((m) => m.name === model)?.body) || spec?.body || "");
+      names.push("make", ...(model ? ["model", "body"] : []));
+    }
+    put("year", year, true);
+    for (const k of ["fuel", "transmission", "drive", "engineCc", "seats"] satisfies (keyof VinSpec)[]) put(k, spec?.[k]);
+    if (state.status === "error") setTouched({ state, names: [...fixed, ...names] });
+    form.current?.querySelector("#car-info")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /** "모두 해당 없음"과 나머지 항목은 함께 고를 수 없다 */
+  function historyChange(e: React.ChangeEvent<HTMLInputElement>) {
+    if (!e.target.checked) return;
+    for (const box of form.current?.querySelectorAll<HTMLInputElement>("input[name=history]") ?? []) {
+      if ((box.value === "none") !== (e.target.value === "none")) box.checked = false;
+    }
+  }
 
   return (
     <form
+      ref={form}
       className="stock-form"
       onChange={(e) => {
         const { name } = e.target as unknown as HTMLInputElement;
@@ -154,9 +211,91 @@ function FormBody({ dealerKey, onNext }: { dealerKey?: string; onNext: () => voi
     >
       <div ref={top}>{state.status === "error" && <p className="notice notice--error" role="alert">{state.message}</p>}</div>
       {dealerKey && <input type="hidden" name="dealerKey" value={dealerKey} />}
+      {initial && <input type="hidden" name="id" value={initial.id} />}
+
+      <VinLookupStep dealerKey={dealerKey} defaultValue={initial?.vin} error={errors.vin} makeKo={makeKo} onPick={fill} />
+
+      <fieldset className="stock-form__group stock-form__grid">
+        <legend id="car-info">2. 차량 정보</legend>
+        {field("make", "제조사 *", (
+          <select
+            name={make === OTHER ? undefined : "make"}
+            value={make}
+            aria-invalid={invalid("make")}
+            onChange={(e) => setCar({ ...carState("", ""), make: e.target.value, model: e.target.value === OTHER ? OTHER : "" })}
+          >
+            <option value="">선택</option>
+            {MAKES.map((m) => <option key={m.slug} value={baseName(m.name)}>{MAKE_KO[m.slug] ?? m.name}</option>)}
+            <option value={OTHER}>기타 (직접 입력)</option>
+          </select>
+        ))}
+        {make === OTHER && field("make", "제조사 이름 (영어) *", (
+          <input name="make" value={car.makeText} onChange={(e) => setCar({ ...car, makeText: e.target.value })} placeholder="예: Volvo" aria-invalid={invalid("make")} />
+        ))}
+        {make !== OTHER && field("model", "모델 *", (
+          <select
+            name={model === OTHER ? undefined : "model"}
+            value={model}
+            disabled={!make}
+            aria-invalid={invalid("model")}
+            onChange={(e) => {
+              setCar({ ...car, model: e.target.value });
+              const def = stockModels(make).find((m) => m.name === e.target.value);
+              if (def) setBody(def.body);
+            }}
+          >
+            <option value="">{make ? "선택" : "제조사를 먼저 고르세요"}</option>
+            {stockModels(make).map((m) => <option key={m.name} value={m.name}>{m.ko}</option>)}
+            <option value={OTHER}>기타 (직접 입력)</option>
+          </select>
+        ))}
+        {model === OTHER && field("model", "모델 이름 (영어) *", (
+          <input name="model" value={car.modelText} onChange={(e) => setCar({ ...car, modelText: e.target.value })} placeholder="예: XC60" aria-invalid={invalid("model")} />
+        ))}
+        {field("trim", "세부모델 · 등급", <input name="trim" defaultValue={start("trim")} placeholder="예: 2.2 디젤 프레스티지" aria-invalid={invalid("trim")} />)}
+        {field("year", "연식 *", number("year", "예: 2019"))}
+        {field("firstRegistered", "최초 등록일 *", (
+          <input name="firstRegistered" defaultValue={start("firstRegistered")} inputMode="numeric" autoComplete="off" maxLength={12} placeholder="예: 20190315" aria-invalid={invalid("firstRegistered")} />
+        ))}
+        {field("mileageKm", "실주행거리 (km) *", number("mileageKm", "예: 84000"))}
+        {field("body", "차종 *", (
+          <select name="body" value={body} onChange={(e) => setBody(e.target.value)} aria-invalid={invalid("body")}>
+            <option value="">선택</option>
+            {BODY_KO.map(([v, ko]) => <option key={v} value={v}>{ko}</option>)}
+          </select>
+        ))}
+        {field("fuel", "연료 *", select("fuel", FUEL_KO))}
+        {field("transmission", "변속기 *", select("transmission", TRANS_KO))}
+        {field("drive", "구동", select("drive", DRIVE_KO, "모름"))}
+        {field("color", "색상 *", select("color", COLOR_KO))}
+        {field("engineCc", "배기량 (cc)", number("engineCc", "예: 2199"))}
+        {field("seats", "인승", number("seats", "예: 7"))}
+        {field("accident", "사고 이력 *", select("accident", ACCIDENT_KO))}
+        {field("region", "차량 위치 *", select("region", REGION_KO))}
+        <label className="check field--wide"><input type="checkbox" name="inspection" defaultChecked={initial?.inspection} /> 성능·상태 점검기록부가 있습니다</label>
+      </fieldset>
 
       <fieldset className="stock-form__group">
-        <legend>1. 사진 ({photos.length}/{MAX_PHOTOS})</legend>
+        <legend>3. 특이정보 *</legend>
+        <p className="muted">해당하는 항목에 모두 체크해 주세요. 사이트에서 손님에게 그대로 알립니다.</p>
+        <div className="stock-options">
+          {HISTORY_KO.map(([v, ko]) => (
+            <label key={v} className="check"><input type="checkbox" name="history" value={v} defaultChecked={initial?.history?.includes(v)} onChange={historyChange} /> {ko}</label>
+          ))}
+        </div>
+        <label className="check stock-none"><input type="checkbox" name="history" value="none" defaultChecked={initial?.history?.length === 0} onChange={historyChange} /> 모두 해당 없음</label>
+        {errors.history && <p className="field__error">{errors.history}</p>}
+      </fieldset>
+
+      <fieldset className="stock-form__group">
+        <legend>4. 옵션</legend>
+        <div className="stock-options">
+          {OPTION_KO.map(([v, ko]) => <label key={v} className="check"><input type="checkbox" name="options" value={v} defaultChecked={initial?.options.includes(v)} /> {ko}</label>)}
+        </div>
+      </fieldset>
+
+      <fieldset className="stock-form__group">
+        <legend>5. 사진 ({photos.length}/{MAX_PHOTOS})</legend>
         <p className="muted">한 번에 여러 장을 고를 수 있습니다. 앞·뒤·옆·실내·계기판·엔진룸·하부를 골고루 올려 주세요. 첫 사진이 대표 사진이 됩니다. 번호판은 가리고 찍어 주세요.</p>
         <ul className="stock-photos">
           {photos.map((p, i) => (
@@ -199,84 +338,23 @@ function FormBody({ dealerKey, onNext }: { dealerKey?: string; onNext: () => voi
       </fieldset>
 
       <fieldset className="stock-form__group stock-form__grid">
-        <legend>2. 차량</legend>
-        {field("make", "제조사 *", (
-          <select
-            name={make === OTHER ? undefined : "make"}
-            value={make}
-            aria-invalid={invalid("make")}
-            onChange={(e) => {
-              setMake(e.target.value);
-              setModel(e.target.value === OTHER ? OTHER : "");
-            }}
-          >
-            <option value="">선택</option>
-            {MAKES.map((m) => <option key={m.slug} value={baseName(m.name)}>{MAKE_KO[m.slug] ?? m.name}</option>)}
-            <option value={OTHER}>기타 (직접 입력)</option>
-          </select>
-        ))}
-        {make === OTHER && field("make", "제조사 이름 *", <input name="make" placeholder="예: Volvo" aria-invalid={invalid("make")} />)}
-        {make !== OTHER && field("model", "모델 *", (
-          <select
-            name={model === OTHER ? undefined : "model"}
-            value={model}
-            disabled={!make}
-            aria-invalid={invalid("model")}
-            onChange={(e) => {
-              setModel(e.target.value);
-              const def = makeDef?.models.find((m) => baseName(m.name) === e.target.value);
-              if (def) setBody(def.body);
-            }}
-          >
-            <option value="">{make ? "선택" : "제조사를 먼저 고르세요"}</option>
-            {makeDef?.models.map((m) => <option key={m.slug} value={baseName(m.name)}>{MODEL_KO[m.slug] ?? m.name}</option>)}
-            <option value={OTHER}>기타 (직접 입력)</option>
-          </select>
-        ))}
-        {model === OTHER && field("model", "모델 이름 *", <input name="model" placeholder="예: Ray" aria-invalid={invalid("model")} />)}
-        {field("trim", "등급", <input name="trim" placeholder="예: 2.2 디젤 프레스티지" aria-invalid={invalid("trim")} />)}
-        {field("year", "연식 *", number("year", "예: 2019"))}
-        {field("mileageKm", "주행거리 (km) *", number("mileageKm", "예: 84000"))}
-        {field("body", "차종 *", (
-          <select name="body" value={body} onChange={(e) => setBody(e.target.value)} aria-invalid={invalid("body")}>
-            <option value="">선택</option>
-            {BODY_KO.map(([v, ko]) => <option key={v} value={v}>{ko}</option>)}
-          </select>
-        ))}
-        {field("fuel", "연료 *", select("fuel", FUEL_KO))}
-        {field("transmission", "변속기 *", select("transmission", TRANS_KO))}
-        {field("drive", "구동", select("drive", DRIVE_KO, "모름"))}
-        {field("color", "색상 *", select("color", COLOR_KO))}
-        {field("engineCc", "배기량 (cc)", number("engineCc", "예: 2199"))}
-        {field("seats", "인승", number("seats", "예: 7"))}
-        {field("accident", "사고 이력 *", select("accident", ACCIDENT_KO))}
-        {field("region", "차량 위치 *", select("region", REGION_KO))}
-        <label className="check field--wide"><input type="checkbox" name="inspection" /> 성능·상태 점검기록부가 있습니다</label>
-      </fieldset>
-
-      <fieldset className="stock-form__group">
-        <legend>3. 옵션</legend>
-        <div className="stock-options">
-          {OPTION_KO.map(([v, ko]) => <label key={v} className="check"><input type="checkbox" name="options" value={v} /> {ko}</label>)}
-        </div>
-      </fieldset>
-
-      <fieldset className="stock-form__group stock-form__grid">
-        <legend>4. 회사에만 보이는 정보</legend>
+        <legend>6. 회사에만 보이는 정보</legend>
         <p className="muted field--wide">아래 내용은 사이트에 공개하지 않습니다.</p>
         {field("dealerPriceManwon", "희망가 (만원) *", number("dealerPriceManwon", "예: 1250"))}
-        {field("plate", "차량번호 또는 차대번호 *", <input name="plate" autoComplete="off" placeholder="예: 12가3456" aria-invalid={invalid("plate")} />)}
-        {field("memo", "메모", <textarea name="memo" rows={3} placeholder="사고 부위, 압류·저당, 스마트키 개수 등" aria-invalid={invalid("memo")} />, true)}
+        {field("discountManwon", "최대 할인 가능액 (만원)", number("discountManwon", "예: 50"))}
+        {field("saleType", "매매유형 *", select("saleType", SALE_KO))}
+        {field("plate", "차량번호", <input name="plate" defaultValue={start("plate")} autoComplete="off" placeholder="예: 12가3456" aria-invalid={invalid("plate")} />)}
+        {field("memo", "메모", <textarea name="memo" defaultValue={start("memo")} rows={3} placeholder="사고 부위, 압류·저당, 스마트키 개수 등" aria-invalid={invalid("memo")} />, true)}
       </fieldset>
 
-      <label className="check stock-consent">
+      {!initial && <label className="check stock-consent">
         <input type="checkbox" name="consent" aria-invalid={invalid("consent")} />
         <span>이 차를 팔 권한이 있고 내용이 사실입니다. 사진과 차량 정보를 IM MOTOR GROUP 사이트에 올리는 데 동의합니다. *</span>
-      </label>
+      </label>}
       {errors.consent && <p className="field__error">{errors.consent}</p>}
 
       <button type="submit" className="btn btn--accent btn--lg btn--block" disabled={pending || uploading}>
-        {uploading ? `사진을 올리는 중… (${photos.filter((p) => p.name).length}/${photos.length})` : pending ? "등록하는 중…" : "매물 등록하기"}
+        {uploading ? `사진을 올리는 중… (${photos.filter((p) => p.name).length}/${photos.length})` : pending ? "저장하는 중…" : initial ? "수정 저장하기" : "매물 등록하기"}
       </button>
     </form>
   );

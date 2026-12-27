@@ -8,8 +8,9 @@ import { BODY_TYPES, FUEL_TYPES, MAKES, TRANSMISSIONS, baseName } from "@/lib/ca
 import { slugify } from "@/lib/inventory/types";
 import { emailConfigured, sendStockEmail } from "@/lib/notify/email";
 import { dealerFromKey, endAdminSession, isAdmin, passwordMatches, requireAdmin, startAdminSession, tooMany } from "@/lib/stock/auth";
-import { COLOR_KO, DRIVE_KO, MAX_PHOTOS, OPTION_KO, PHOTO_NAME, REGION_KO } from "@/lib/stock/fields";
-import { STOCK_TAG, deleteListing, mutateDb, newDealerKey, newListingId, type Listing } from "@/lib/stock/listings";
+import { COLOR_KO, DRIVE_KO, HISTORY_KO, MAX_PHOTOS, OPTION_KO, PHOTO_NAME, REGION_KO } from "@/lib/stock/fields";
+import { STOCK_TAG, deleteListing, dropPhotos, mutateDb, newDealerKey, newListingId, readDb, type Dealer, type Listing } from "@/lib/stock/listings";
+import { decodeVin, isVin, normalizeVin, type VinInfo } from "@/lib/stock/vin";
 
 export interface FormState {
   status: "idle" | "ok" | "error";
@@ -38,6 +39,9 @@ function resolveNames(makeName: string, modelName: string) {
   };
 }
 
+/** 손님에게 보이는 이름은 영어만 쓴다 */
+const ENGLISH = /^[\x20-\x7e]*$/;
+
 // ── 관리자 로그인 ─────────────────────────────
 
 export async function loginAdmin(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -62,7 +66,25 @@ const int = (min: number, max: number, message: string) =>
   z.string().transform((v) => Number(v.replace(/[,\s]/g, "") || NaN)).pipe(z.number(message).int(message).min(min, message).max(max, message));
 const optional = <T extends z.ZodType>(schema: T) => z.preprocess((v) => (v === "" ? undefined : v), schema.optional());
 
+/** "2008-10-01", "20081001", "2008.10.1" → "2008-10-01". 없는 날짜나 미래면 undefined */
+function parseDay(v: string): string | undefined {
+  const m = /^(\d{4})\D?(\d{1,2})\D?(\d{1,2})\D?$/.exec(v.trim());
+  if (!m) return undefined;
+  const day = `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+  const t = new Date(`${day}T00:00:00Z`);
+  const valid = !Number.isNaN(t.getTime()) && t.toISOString().startsWith(day) && Number(m[1]) >= 1980 && t.getTime() < Date.now() + 86_400_000;
+  return valid ? day : undefined;
+}
+
 const listingSchema = z.object({
+  vin: optional(z.string().transform(normalizeVin).refine(isVin, "차대번호 17자리를 확인해 주세요")),
+  firstRegistered: z.string().transform((v, ctx) => {
+    const day = parseDay(v);
+    if (!day) ctx.addIssue({ code: "custom", message: "최초 등록일을 8자리로 적어 주세요 (예: 20190315)" });
+    return day ?? "";
+  }),
+  saleType: z.enum(["own", "broker"], "매매유형을 골라 주세요"),
+  discountManwon: optional(int(0, 100_000, "할인 가능액을 만원 단위로 적어 주세요")),
   make: z.string().min(1, "제조사를 골라 주세요").max(40),
   model: z.string().min(1, "모델을 골라 주세요").max(60),
   trim: optional(z.string().max(60, "60자까지 쓸 수 있습니다")),
@@ -77,47 +99,105 @@ const listingSchema = z.object({
   seats: optional(int(1, 70, "인승을 숫자로 적어 주세요")),
   accident: z.enum(["none", "repaired", "unknown"], "사고 이력을 골라 주세요"),
   region: oneOf(REGION_KO, "차량이 있는 지역을 골라 주세요"),
-  plate: z.string().min(4, "차량번호나 차대번호를 적어 주세요").max(20, "20자까지 쓸 수 있습니다"),
+  plate: z.string().max(20, "20자까지 쓸 수 있습니다"),
   dealerPriceManwon: int(10, 100_000, "희망가를 만원 단위로 적어 주세요 (예: 1250)"),
   memo: optional(z.string().max(500, "500자까지 쓸 수 있습니다")),
   photos: z.array(z.string().regex(PHOTO_NAME)).min(1, "사진을 1장 이상 올려 주세요").max(MAX_PHOTOS, `사진은 ${MAX_PHOTOS}장까지 올릴 수 있습니다`),
+  history: z.array(z.string()).min(1, "해당하는 항목을 고르거나 \"모두 해당 없음\"에 체크해 주세요"),
   consent: z.literal("on", "게시 동의에 체크해 주세요"),
 });
 
+/** 여러 칸을 함께 봐야 아는 오류 */
+function crossErrors(d: z.infer<typeof listingSchema>): Record<string, string> {
+  const e: Record<string, string> = {};
+  if (!d.vin && d.plate.length < 4) e.plate = "차대번호를 모르면 차량번호를 적어 주세요";
+  if (d.accident === "none" && d.history.some((h) => h === "Insurance total loss" || h === "Flood damage")) e.accident = "전손·침수 이력이 있으면 무사고로 올릴 수 없습니다";
+  if ((d.discountManwon ?? 0) >= d.dealerPriceManwon) e.discountManwon = "할인 가능액은 희망가보다 작아야 합니다";
+  return e;
+}
+
+const OPEN: Listing["status"][] = ["pending", "available", "reserved"];
+/** 등록·수정·조회를 할 수 있는 사람인지 확인한다. 권한이 없으면 undefined, 관리자면 null */
+async function submitter(key: string): Promise<Dealer | null | undefined> {
+  if (key) return (await dealerFromKey(key)) ?? undefined;
+  return (await isAdmin()) ? null : undefined;
+}
+
+// ── 차대번호 조회 ───────────────────────────────
+
+/** 전에 승인한 같은 종류의 차에서 가져온 제원 */
+export type VinSpec = Partial<Pick<Listing, "body" | "fuel" | "transmission" | "drive" | "engineCc" | "seats">>;
+export type VinLookup = { error: string } | (VinInfo & { vin: string; spec?: VinSpec; duplicate?: string });
+
+export async function lookupVin(input: string, dealerKey?: string): Promise<VinLookup> {
+  const dealer = await submitter(String(dealerKey ?? ""));
+  if (dealer === undefined) return { error: "조회 권한이 없습니다. 링크를 다시 받거나 로그인해 주세요." };
+  if (tooMany(`vin:${dealer?.id ?? "admin"}`, 300)) return { error: "조회가 많습니다. 10분 뒤 다시 해 주세요." };
+  const vin = normalizeVin(String(input).slice(0, 40));
+  if (!isVin(vin)) return { error: vin.length === 17 ? "차대번호를 다시 확인해 주세요. 끝 4자리는 숫자입니다." : `차대번호는 17자리입니다. 지금 ${vin.length}자리를 적었습니다.` };
+
+  const info = decodeVin(vin);
+  // 저장소를 못 읽어도 번호 규칙으로 알아낸 내용은 보여 준다
+  const listings = await readDb().then((db) => db.listings, () => [] as Listing[]);
+  const same = listings.find((l) => l.vin === vin && OPEN.includes(l.status));
+  const duplicate = same && (!dealer || same.dealerId === dealer.id ? `이미 등록한 차입니다. (번호 ${same.id})` : "다른 곳에서 이미 등록한 차입니다. 회사에 문의해 주세요.");
+
+  // 관리자가 승인한 차 가운데 앞 8자리(차종·엔진)가 같은 차가 있으면 그 내용을 쓴다. 쌓일수록 정확해진다.
+  const near = (l: Listing) => l.vin && l.approvedAt && Math.abs(l.year - (info.year ?? l.year)) <= 4;
+  const twin = listings.find((l) => near(l) && l.vin!.slice(0, 8) === vin.slice(0, 8));
+  const cousin = twin ?? (info.models.length === 1 ? undefined : listings.find((l) => near(l) && l.vin!.slice(0, 5) === vin.slice(0, 5)));
+  if (cousin) Object.assign(info, { make: cousin.make, models: [cousin.model] });
+  const spec: VinSpec | undefined = twin && { body: twin.body, fuel: twin.fuel, transmission: twin.transmission, drive: twin.drive, engineCc: twin.engineCc, seats: twin.seats };
+  return { ...info, vin, spec, duplicate };
+}
+
+/** 새로 등록하거나(id 없음) 내용을 고친다(id 있음). 딜러는 승인 전인 자기 차만 고칠 수 있다. */
 export async function submitListing(_prev: FormState, fd: FormData): Promise<FormState> {
   const key = str(fd, "dealerKey");
-  const dealer = key ? await dealerFromKey(key) : null;
-  if (!dealer && (key || !(await isAdmin()))) {
-    return { status: "error", message: "등록 권한이 없습니다. 링크를 다시 받거나 로그인해 주세요." };
-  }
+  const id = str(fd, "id");
+  const dealer = await submitter(key);
+  if (dealer === undefined) return { status: "error", message: "등록 권한이 없습니다. 링크를 다시 받거나 로그인해 주세요." };
 
-  const names = Object.keys(listingSchema.shape).filter((k) => k !== "photos");
+  const names = Object.keys(listingSchema.shape).filter((k) => k !== "photos" && k !== "history");
   const parsed = listingSchema.safeParse({
     ...Object.fromEntries(names.map((k) => [k, str(fd, k)])),
     photos: [...new Set(fd.getAll("photos").map(String))],
+    history: fd.getAll("history").map(String),
+    ...(id && { consent: "on" }),
   });
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {};
-    for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] ??= issue.message;
+  const fieldErrors: Record<string, string> = {};
+  if (parsed.success) Object.assign(fieldErrors, crossErrors(parsed.data));
+  else for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] ??= issue.message;
+  if (!parsed.success || Object.keys(fieldErrors).length) {
     return { status: "error", message: "빨간색으로 표시된 항목을 확인해 주세요.", fieldErrors };
   }
 
-  const { consent: _consent, make, model, ...rest } = parsed.data;
+  const { consent: _consent, make, model, history, ...rest } = parsed.data;
   const now = new Date().toISOString();
-  const saved = await mutateDb((db): Listing => {
-    const l: Listing = {
-      ...rest,
-      ...resolveNames(make, model),
-      id: newListingId(db),
-      status: "pending",
-      createdAt: now,
-      updatedAt: now,
-      inspection: fd.get("inspection") === "on",
-      options: OPTION_KO.map(([v]) => v).filter((v) => fd.getAll("options").includes(v)),
-      priceUsd: null,
-      dealerId: dealer?.id ?? null,
-      consentAt: now,
-    };
+  const content = {
+    ...rest,
+    ...resolveNames(make, model),
+    history: HISTORY_KO.map(([v]) => v).filter((v) => history.includes(v)),
+    inspection: fd.get("inspection") === "on",
+    options: OPTION_KO.map(([v]) => v).filter((v) => fd.getAll("options").includes(v)),
+    updatedAt: now,
+  };
+  const dropped: string[] = [];
+  const saved = await mutateDb((db): Listing | FormState => {
+    dropped.length = 0;
+    const same = rest.vin && db.listings.find((l) => l.vin === rest.vin && l.id !== id && OPEN.includes(l.status));
+    if (same) return { status: "error", message: "이미 등록된 차입니다.", fieldErrors: { vin: "이미 등록된 차대번호입니다" } };
+    if (id) {
+      const l = db.listings.find((x) => x.id === id && (!dealer || (x.dealerId === dealer.id && x.status === "pending")));
+      if (!l) return { status: "error", message: "고칠 수 없는 매물입니다. 이미 승인됐다면 회사에 알려 주세요." };
+      const shown = [content.make, content.model, content.trim ?? ""];
+      if (l.status !== "pending" && l.status !== "rejected" && !shown.every((t) => ENGLISH.test(t))) {
+        return { status: "error", message: "사이트에 나온 차는 제조사, 모델, 등급을 영어로 적어 주세요.", fieldErrors: { trim: "영어로 적거나 비워 주세요" } };
+      }
+      dropped.push(...l.photos.filter((x) => !rest.photos.includes(x)));
+      return Object.assign(l, content);
+    }
+    const l: Listing = { ...content, id: newListingId(db), status: "pending", createdAt: now, priceUsd: null, dealerId: dealer?.id ?? null, consentAt: now };
     db.listings.unshift(l);
     return l;
   }).catch((e) => {
@@ -125,11 +205,17 @@ export async function submitListing(_prev: FormState, fd: FormData): Promise<For
     return null;
   });
   if (!saved) return { status: "error", message: "저장하지 못했습니다. 적은 내용은 그대로 있으니 잠시 후 다시 눌러 주세요." };
+  if (!("id" in saved)) return saved;
   const listing = saved;
+  if (id) {
+    // 사진 정리에 실패해도 수정한 내용은 이미 저장됐다
+    await dropPhotos(dropped).catch((e) => console.error("[stock] photo cleanup failed", (e as Error).message));
+    publish();
+  }
   revalidatePath("/admin");
   if (key) revalidatePath(`/dealer/${key}`);
 
-  if (dealer && emailConfigured()) {
+  if (dealer && !id && emailConfigured()) {
     const title = [listing.year, listing.make, listing.model, listing.trim].filter(Boolean).join(" ");
     after(() =>
       sendStockEmail(title, [
@@ -153,6 +239,7 @@ export async function dealerClose(fd: FormData) {
     const l = db.listings.find((x) => x.id === id && x.dealerId === dealer.id);
     if (!l || l.status === "sold" || l.status === "rejected") return;
     l.status = l.status === "pending" ? "rejected" : "sold";
+    if (l.status === "sold") l.soldAt = new Date().toISOString();
     l.updatedAt = new Date().toISOString();
   });
   publish();
@@ -161,7 +248,6 @@ export async function dealerClose(fd: FormData) {
 
 // ── 관리자: 매물 심사 ───────────────────────────
 
-const ENGLISH = /^[\x20-\x7e]*$/;
 const reviewSchema = z.object({
   make: z.string().min(1, "제조사를 영어로 적어 주세요").max(40).regex(ENGLISH, "제조사를 영어로 적어 주세요"),
   model: z.string().min(1, "모델을 영어로 적어 주세요").max(60).regex(ENGLISH, "모델을 영어로 적어 주세요"),
@@ -201,6 +287,8 @@ export async function reviewListing(_prev: FormState, fd: FormData): Promise<For
       if ((next === "reserved" || next === "sold") && l.priceUsd === null) return false;
       l.status = next;
       if (next === "available") l.approvedAt ??= now;
+      if (next === "sold") Object.assign(l, { soldAt: now, soldCountry: str(fd, "soldCountry").slice(0, 40) || undefined });
+      else Object.assign(l, { soldAt: undefined, soldCountry: undefined });
     }
     l.updatedAt = now;
     return true;
@@ -208,6 +296,18 @@ export async function reviewListing(_prev: FormState, fd: FormData): Promise<For
   if (!found) return { status: "error", message: "매물을 찾을 수 없거나 아직 가격이 없습니다. 화면을 새로 고쳐 주세요." };
   publish();
   return { status: "ok", message: op === "save" ? "저장했습니다." : "변경했습니다." };
+}
+
+/** 회사만 보는 관리 메모 */
+export async function saveMemo(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = str(fd, "id");
+  await mutateDb((db) => {
+    const l = db.listings.find((x) => x.id === id);
+    if (l) l.adminMemo = str(fd, "adminMemo").slice(0, 50) || undefined;
+  });
+  revalidatePath("/admin");
+  return { status: "ok", message: "저장했습니다" };
 }
 
 // ── 관리자: 딜러 링크 ───────────────────────────

@@ -34,14 +34,26 @@ export interface Listing {
   photos: string[];
   /** 승인할 때 회사가 정하는 수출가 (FOB, USD) */
   priceUsd: number | null;
+  /** 최초 등록일 (YYYY-MM-DD) */
+  firstRegistered?: string;
+  /** 특이정보 (HISTORY_KO의 값). 손님에게 알린다. */
+  history?: string[];
   // ── 비공개 ──
   /** null이면 회사가 직접 등록 */
   dealerId: string | null;
   dealerPriceManwon: number;
   plate: string;
+  vin?: string;
+  saleType?: "own" | "broker";
+  /** 최대 할인 가능액 (만원) */
+  discountManwon?: number;
   memo?: string;
   /** 게시 동의 시각 */
   consentAt: string;
+  /** 회사 관리 메모 */
+  adminMemo?: string;
+  soldAt?: string;
+  soldCountry?: string;
 }
 
 export interface Dealer {
@@ -99,6 +111,13 @@ export async function savePhoto(jpeg: Buffer): Promise<string> {
 }
 export const readPhoto = (name: string) => readStored(photoKey(name));
 
+/** 아무 매물도 쓰지 않게 된 사진을 지운다. */
+export async function dropPhotos(names: string[]): Promise<void> {
+  if (!names.length) return;
+  const inUse = new Set((await readDb()).listings.flatMap((l) => l.photos));
+  await removeStored(names.filter((n) => !inUse.has(n)).map(photoKey));
+}
+
 /** 매물을 지우고, 다른 매물이 쓰지 않는 사진도 함께 지운다. */
 export async function deleteListing(id: string): Promise<void> {
   const unused = await mutateDb((db) => {
@@ -125,6 +144,8 @@ function toPublicVehicle(l: Listing): Vehicle {
     color: l.color,
     engineCc: l.engineCc,
     seats: l.seats,
+    firstRegistered: l.firstRegistered?.slice(0, 7),
+    history: l.history,
     drive: l.drive,
     accidentFree: l.accident === "none" ? true : l.accident === "repaired" ? false : null,
     inspectionAvailable: l.inspection,
@@ -142,6 +163,6 @@ export const publicVehicles = unstable_cache(
     (await readDb()).listings
       .filter((l) => l.status === "available" || l.status === "reserved" || l.status === "sold")
       .map(toPublicVehicle),
-  ["stock-public-v1"],
+  ["stock-public-v2"],
   { tags: [STOCK_TAG], revalidate: 3600 },
 );

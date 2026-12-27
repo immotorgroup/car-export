@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { createDealer, loginAdmin, reviewListing, type FormState } from "@/app/actions/stock";
+import { createDealer, loginAdmin, reviewListing, saveMemo, type FormState } from "@/app/actions/stock";
 import type { ListingStatus } from "@/lib/stock/fields";
+import { useRouter } from "next/navigation";
 
 const idle: FormState = { status: "idle" };
 
@@ -57,11 +58,35 @@ export function CopyLink({ url }: { url: string }) {
   );
 }
 
+export const SORT_KO = { new: "매물 등록일 (최신순)", old: "매물 등록일 (오래된순)", high: "가격 (높은순)", low: "가격 (낮은순)" } as const;
+
+export function SortSelect({ value }: { value: string }) {
+  const router = useRouter();
+  return (
+    <div className="mg-sort">
+      <select aria-label="정렬" value={value} onChange={(e) => router.push(`/admin?sort=${e.target.value}`, { scroll: false })}>
+        {Object.entries(SORT_KO).map(([v, ko]) => <option key={v} value={v}>{ko}</option>)}
+      </select>
+    </div>
+  );
+}
+
+export function MemoForm({ id, memo }: { id: string; memo?: string }) {
+  const [state, action, pending] = useActionState(saveMemo, idle);
+  return (
+    <form action={action} className="mg-memo">
+      <input type="hidden" name="id" value={id} />
+      <input name="adminMemo" defaultValue={memo} maxLength={50} placeholder="관리 메모를 입력해 주세요. 최대 50자" aria-label="관리 메모" />
+      <button className="btn btn--ghost btn--sm" disabled={pending}>{state.status === "ok" && !pending ? "저장됨" : "저장"}</button>
+    </form>
+  );
+}
+
 type Op = "approve" | "save" | "reserve" | "sold" | "reject" | "delete";
 const OPS: Record<ListingStatus, [Op, string][]> = {
   pending: [["approve", "승인하고 게시"], ["reject", "게시 안 함"], ["delete", "삭제"]],
-  available: [["save", "수정 저장"], ["reserve", "예약 중으로"], ["sold", "판매 완료"], ["reject", "내리기"]],
-  reserved: [["approve", "다시 게시"], ["sold", "판매 완료"], ["reject", "내리기"]],
+  available: [["save", "가격·이름 저장"], ["sold", "판매완료"], ["reserve", "예약 중"], ["reject", "게시정지"]],
+  reserved: [["approve", "다시 게시"], ["sold", "판매완료"], ["reject", "게시정지"]],
   sold: [["approve", "다시 게시"], ["delete", "삭제"]],
   rejected: [["approve", "승인하고 게시"], ["delete", "삭제"]],
 };
@@ -75,12 +100,18 @@ interface ReviewProps {
   priceUsd: number | null;
   /** 마진을 뺀 희망가 환산액 */
   costUsd: number;
+  /** 차량정보 칸 */
+  info: React.ReactNode;
+  /** 등록정보 칸 */
+  dates: React.ReactNode;
 }
 
-export function ReviewForm({ id, status, make, model, trim, priceUsd, costUsd }: ReviewProps) {
+/** 매물 한 줄: 차량정보 | 등록정보 | 관리 */
+export function ReviewForm({ id, status, make, model, trim, priceUsd, costUsd, info, dates }: ReviewProps) {
   const [state, action, pending] = useActionState(reviewListing, idle);
   const [price, setPrice] = useState(priceUsd ? String(priceUsd) : "");
   const [names, setNames] = useState({ make, model, trim: trim ?? "" });
+  const [selling, setSelling] = useState(false);
   const margin = Number(price.replace(/[,\s]/g, "")) - costUsd;
   const text = (key: keyof typeof names, label: string) => (
     <label className="field"><span>{label}</span>
@@ -88,38 +119,57 @@ export function ReviewForm({ id, status, make, model, trim, priceUsd, costUsd }:
     </label>
   );
   return (
-    <form action={action} className="review">
+    <form action={action} className="mg">
       <input type="hidden" name="id" value={id} />
-      <div className="stock-form__grid">
-        <label className="field">
-          <span>수출가 FOB (USD) *</span>
-          <input name="priceUsd" inputMode="numeric" autoComplete="off" value={price} onChange={(e) => setPrice(e.target.value)} placeholder={`원가 ${costUsd.toLocaleString("en-US")} + 비용 + 마진`} />
-          <span className={price && margin < 0 ? "field__error" : "muted"}>
-            {price && Number.isFinite(margin)
-              ? `희망가와 차이: ${margin < 0 ? "-" : "+"}$${Math.abs(margin).toLocaleString("en-US")}`
-              : `희망가는 약 $${costUsd.toLocaleString("en-US")}입니다`}
-          </span>
-        </label>
-        {text("make", "제조사 (영어)")}
-        {text("model", "모델 (영어)")}
-        {text("trim", "등급 (영어)")}
+      <div className="mg__info">
+        {info}
+        <div className="mg__fields">
+          <label className="field">
+            <span>수출가 FOB (USD) *</span>
+            <input name="priceUsd" inputMode="numeric" autoComplete="off" value={price} onChange={(e) => setPrice(e.target.value)} placeholder={`원가 ${costUsd.toLocaleString("en-US")} + 비용 + 마진`} />
+            <span className={price && margin < 0 ? "field__error" : "muted"}>
+              {price && Number.isFinite(margin)
+                ? `희망가와 차이: ${margin < 0 ? "-" : "+"}$${Math.abs(margin).toLocaleString("en-US")}`
+                : `희망가는 약 $${costUsd.toLocaleString("en-US")}입니다`}
+            </span>
+          </label>
+          {text("make", "제조사 (영어)")}
+          {text("model", "모델 (영어)")}
+          {text("trim", "등급 (영어)")}
+        </div>
+        <Message state={state} />
       </div>
-      <Message state={state} />
-      <div className="review__actions">
-        {OPS[status].map(([op, label], i) => (
-          <button
-            key={op}
-            name="op"
-            value={op}
-            disabled={pending}
-            className={`btn btn--sm ${i === 0 ? "btn--primary" : "btn--ghost"}`}
-            onClick={(e) => {
-              if (op === "delete" && !confirm("이 매물과 사진을 완전히 삭제할까요?")) e.preventDefault();
-            }}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="mg__dates">{dates}</div>
+      <div className="mg__actions">
+        {selling ? (
+          <>
+            <label className="field"><span>판매 국가</span><input name="soldCountry" maxLength={40} placeholder="예: 알바니아" autoFocus /></label>
+            <button name="op" value="sold" disabled={pending} className="btn btn--sm btn--primary">판매완료로 바꾸기</button>
+            <button type="button" className="btn btn--sm btn--ghost" onClick={() => setSelling(false)}>취소</button>
+          </>
+        ) : (
+          <>
+            {OPS[status].map(([op, label], i) => (
+              <button
+                key={op}
+                name="op"
+                value={op}
+                disabled={pending}
+                className={`btn btn--sm ${i === 0 ? "btn--primary" : "btn--ghost"}`}
+                onClick={(e) => {
+                  if (op === "delete" && !confirm("이 매물과 사진을 완전히 삭제할까요?")) e.preventDefault();
+                  if (op === "sold") {
+                    e.preventDefault();
+                    setSelling(true);
+                  }
+                }}
+              >
+                {label}
+              </button>
+            ))}
+            <a className="btn btn--sm btn--ghost" href={`/admin?edit=${id}`}>내용 수정</a>
+          </>
+        )}
       </div>
     </form>
   );

@@ -42,6 +42,7 @@ function specsOf(v: Vehicle, sample: boolean): [string, string][] {
   const rows: [string, string | undefined][] = [
     ["Stock #", sample ? undefined : v.id],
     ["Year", v.year ? String(v.year) : undefined],
+    ["First registered", v.firstRegistered ? new Date(`${v.firstRegistered}-01T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", year: "numeric" }) : undefined],
     ["Mileage", formatKm(v.mileageKm)],
     ["Fuel", v.fuel],
     ["Transmission", v.transmission],
@@ -51,6 +52,7 @@ function specsOf(v: Vehicle, sample: boolean): [string, string][] {
     ["Seats", v.seats ? String(v.seats) : undefined],
     ["Color", v.color],
     ["Accident history", sample ? undefined : v.accidentFree === true ? "None reported" : v.accidentFree === false ? "Repaired – ask for report" : undefined],
+    ["Recorded history", v.history?.length ? v.history.join(", ") : undefined],
     ["Inspection report", !sample && v.inspectionAvailable ? "Available on request" : undefined],
     ["Location", v.location ? `${v.location}, South Korea` : undefined],
   ];

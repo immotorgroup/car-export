@@ -526,17 +526,10 @@ h1, h2 { overflow-wrap: break-word; }
 .stock-row > div { flex: 1; min-width: 180px; display: grid; gap: 2px; justify-items: start; }
 .stock-row img { object-fit: cover; border-radius: 6px; width: 96px; height: 72px; }
 .stock-card { border: 1px solid var(--c-border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-.stock-card header { display: flex; gap: 6px 10px; flex-wrap: wrap; align-items: center; }
 .stock-card p { margin: 8px 0; }
 .stock-card__photos { display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; }
 .stock-card__photos a { flex: none; }
 .stock-card__photos img { width: 120px; height: 90px; object-fit: cover; border-radius: 6px; display: block; }
-.stock-card__private { background: #fff8ec; border-radius: 8px; padding: 10px 14px; margin: 10px 0; font-size: .92rem; }
-.stock-card__private div { display: flex; gap: 10px; }
-.stock-card__private dt { color: var(--c-muted); flex: none; width: 5em; }
-.stock-card__private dd { margin: 0; overflow-wrap: anywhere; }
-.review { display: grid; gap: 12px; }
-.review__actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .stock-details { border: 1px solid var(--c-border); border-radius: 12px; padding: 0 16px; margin-block: 16px; }
 .stock-details summary { font-weight: 700; padding: 14px 0; cursor: pointer; }
 .stock-details[open] { padding-bottom: 16px; }
@@ -546,3 +539,53 @@ h1, h2 { overflow-wrap: break-word; }
 .badge--sold, .badge--rejected { background: var(--c-surface); color: var(--c-muted); }
 .gallery-more { margin-top: 10px; }
 .gallery-more summary { cursor: pointer; font-weight: 600; color: var(--c-primary); min-height: 44px; display: flex; align-items: center; }
+
+/* 차대번호 조회 */
+.vin-step__row { display: flex; gap: 8px; }
+.vin-step__row input { flex: 1; min-width: 0; min-height: 48px; padding: 0 12px; border: 1px solid var(--c-border); border-radius: 8px; font: inherit; text-transform: uppercase; }
+.vin-step__row input::placeholder { text-transform: none; }
+.vin-step__row .btn { flex: none; }
+.vin-step p { margin: 8px 0 0; }
+.vin-step > p.muted:first-of-type { margin: 0 0 12px; }
+.vin-step__note { color: var(--c-ok); font-weight: 600; }
+.vin-step__note:empty { display: none; }
+.vin-dialog { border: 0; border-radius: 16px; padding: 28px 22px 22px; width: min(92vw, 380px); text-align: center; box-shadow: 0 16px 60px rgb(0 0 0 / .3); }
+.vin-dialog::backdrop { background: rgb(10 20 40 / .55); }
+.vin-dialog p { margin: 0 0 20px; font-size: 1.1rem; line-height: 1.6; }
+.vin-dialog__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vin-dialog__actions--list { grid-template-columns: 1fr; }
+.stock-none { margin-top: 10px; font-weight: 600; }
+
+/* 매물 관리 목록: 차량정보 | 등록정보 | 관리 */
+.stock-page--wide { max-width: 1120px; }
+.mg-head, .mg { display: grid; grid-template-columns: minmax(0, 1fr) 170px 180px; }
+.mg-head { background: var(--c-surface); border-block: 1px solid var(--c-border); font-weight: 700; text-align: center; padding: 10px 16px; margin-bottom: 12px; }
+.mg > div + div { border-left: 1px solid var(--c-border); padding-left: 16px; margin-left: 16px; }
+.mg__top { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; }
+.mg__photo { display: grid; gap: 6px; align-content: start; }
+.mg__photo a { display: block; }
+.mg__photo img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; display: block; }
+.mg__photo .badge { text-align: center; padding: 5px; }
+.mg__title { font-size: 1.1rem; }
+.mg p { margin: 5px 0; font-size: .9rem; color: var(--c-muted); overflow-wrap: anywhere; }
+.mg p.mg__warn { color: var(--c-error); font-weight: 600; }
+.mg__prices { display: flex; gap: 6px 22px; flex-wrap: wrap; margin: 10px 0 0; }
+.mg dt { color: var(--c-muted); font-size: .82rem; }
+.mg dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.mg dd small { font-weight: 400; color: var(--c-muted); }
+.mg__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 14px; align-items: start; }
+.mg__more summary { cursor: pointer; padding: 10px 0 4px; font-size: .9rem; color: var(--c-primary); font-weight: 600; }
+.mg__dates dl { margin: 0; display: grid; gap: 10px; }
+.mg__actions { display: grid; gap: 8px; align-content: start; }
+.mg-memo { display: flex; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--c-border); }
+.mg-memo input { flex: 1; min-width: 0; min-height: 40px; padding: 0 12px; border: 1px solid var(--c-border); border-radius: 8px; font: inherit; }
+.mg-sort { display: flex; justify-content: flex-end; }
+.mg-sort select { min-height: 42px; padding: 0 10px; border: 1px solid var(--c-border); border-radius: 8px; font: inherit; background: #fff; }
+@media (max-width: 820px) {
+  .mg-head { display: none; }
+  .mg { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .mg > div + div { border-left: 0; padding-left: 0; margin-left: 0; }
+  .mg__dates dl { grid-template-columns: 1fr 1fr; }
+  .mg__actions { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) { .mg__top { grid-template-columns: 110px minmax(0, 1fr); gap: 12px; } }

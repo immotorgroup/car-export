@@ -40,6 +40,12 @@ export const REGION_KO: Choice[] = [
 export const ACCIDENT_KO: Choice<"none" | "repaired" | "unknown">[] = [
   ["none", "무사고"], ["repaired", "사고 · 수리 이력 있음"], ["unknown", "모름 (확인 필요)"],
 ];
+/** 특이정보. 손님 화면에도 그대로 알린다. */
+export const HISTORY_KO: Choice[] = [
+  ["Insurance total loss", "전손 보험사고"], ["Flood damage", "침수 보험사고"], ["Theft claim", "도난 보험사고"], ["Government use", "관용 사용"],
+  ["Commercial use", "영업용 (일반) 사용"], ["Rental use", "영업용 (대여) 사용"], ["Fuel system converted", "연료 개조"], ["Seats modified", "좌석 개조"],
+];
+export const SALE_KO: Choice<"own" | "broker">[] = [["own", "직접매매"], ["broker", "매매알선"]];
 export const OPTION_KO: Choice[] = [
   ["Navigation", "내비게이션"], ["Rear camera", "후방 카메라"], ["360° camera", "어라운드뷰"], ["Sunroof", "선루프"],
   ["Leather seats", "가죽 시트"], ["Heated seats", "열선 시트"], ["Ventilated seats", "통풍 시트"], ["Smart key", "스마트키"],

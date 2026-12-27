@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { logoutAdmin, toggleDealer } from "@/app/actions/stock";
-import { CopyLink, DealerForm, LoginForm, ReviewForm } from "@/components/AdminForms";
+import { CopyLink, DealerForm, LoginForm, MemoForm, ReviewForm, SortSelect } from "@/components/AdminForms";
 import { StockForm } from "@/components/StockForm";
 import { usdKrw } from "@/lib/fx";
 import { absoluteUrl } from "@/lib/site";
 import { MIN_PASSWORD, adminReady, dealerKey, isAdmin } from "@/lib/stock/auth";
-import { ACCIDENT_KO, BODY_KO, COLOR_KO, DRIVE_KO, FUEL_KO, OPTION_KO, REGION_KO, STATUS_KO, TRANS_KO, ko, photoUrl } from "@/lib/stock/fields";
+import { ACCIDENT_KO, BODY_KO, COLOR_KO, DRIVE_KO, FUEL_KO, HISTORY_KO, OPTION_KO, REGION_KO, SALE_KO, STATUS_KO, TRANS_KO, ko, photoUrl } from "@/lib/stock/fields";
 import { readDb, type Dealer, type Listing } from "@/lib/stock/listings";
 import { storageReady } from "@/lib/stock/store";
 
@@ -14,11 +14,12 @@ export const metadata: Metadata = { title: "매물 관리", description: "관리
 export const dynamic = "force-dynamic";
 
 const Page = ({ children }: { children: React.ReactNode }) => (
-  <div className="container stock-page notranslate" translate="no" lang="ko">{children}</div>
+  <div className="container stock-page stock-page--wide notranslate" translate="no" lang="ko">{children}</div>
 );
-const day = (iso: string) => new Date(iso).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric" });
+const day = (iso: string) => new Date(iso).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", year: "2-digit", month: "2-digit", day: "2-digit" }).replace(/\s/g, "").replace(/\.$/, "");
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ sort?: string; edit?: string }> }) {
+  const { sort = "new", edit } = await searchParams;
   if (!adminReady() || !storageReady()) {
     return (
       <Page>
@@ -36,6 +37,24 @@ export default async function AdminPage() {
   }
 
   const [db, fx] = await Promise.all([readDb(), usdKrw()]);
+  const editing = edit && db.listings.find((l) => l.id === edit);
+  if (editing) {
+    return (
+      <Page>
+        <h1>매물 수정</h1>
+        <p><Link href="/admin">← 목록으로</Link> · {editing.id} · {STATUS_KO[editing.status]}</p>
+        <StockForm initial={editing} backTo="/admin" />
+      </Page>
+    );
+  }
+
+  const price = (l: Listing) => l.priceUsd ?? Math.round((l.dealerPriceManwon * 10_000) / fx.rate);
+  const order: Record<string, (a: Listing, b: Listing) => number> = {
+    old: (a, b) => a.createdAt.localeCompare(b.createdAt),
+    high: (a, b) => price(b) - price(a),
+    low: (a, b) => price(a) - price(b),
+  };
+  db.listings.sort(order[sort] ?? ((a, b) => b.createdAt.localeCompare(a.createdAt)));
   const dealers = new Map(db.dealers.map((d) => [d.id, d]));
   const group = (...s: Listing["status"][]) => db.listings.filter((l) => s.includes(l.status));
   const pending = group("pending");
@@ -55,14 +74,15 @@ export default async function AdminPage() {
           : "지금은 사이트에 예시 차량이 나옵니다. 1대라도 승인하면 예시는 모두 사라지고 실제 매물만 나옵니다."}
       </p>
 
+      {db.listings.length > 1 && <SortSelect value={sort in order ? sort : "new"} />}
       <section className="section" aria-labelledby="a-pending">
         <h2 id="a-pending">승인 대기 ({pending.length})</h2>
-        {pending.length ? pending.map(card) : <p className="muted">확인할 매물이 없습니다.</p>}
+        {pending.length ? <List>{pending.map(card)}</List> : <p className="muted">확인할 매물이 없습니다.</p>}
       </section>
 
       <section className="section" aria-labelledby="a-live">
         <h2 id="a-live">사이트에 게시 중 ({live.length})</h2>
-        {live.length ? live.map(card) : <p className="muted">게시 중인 매물이 없습니다.</p>}
+        {live.length ? <List>{live.map(card)}</List> : <p className="muted">게시 중인 매물이 없습니다.</p>}
       </section>
 
       <details className="stock-details">
@@ -94,45 +114,81 @@ export default async function AdminPage() {
       {done.length > 0 && (
         <details className="stock-details">
           <summary>판매 완료·게시 안 함 ({done.length})</summary>
-          {done.map(card)}
+          <List>{done.map(card)}</List>
         </details>
       )}
     </Page>
   );
 }
 
+function List({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <div className="mg-head" aria-hidden="true"><span>차량정보</span><span>등록정보</span><span>관리</span></div>
+      {children}
+    </>
+  );
+}
+
 function ListingCard({ l, dealer, rate }: { l: Listing; dealer?: Dealer; rate: number }) {
   const costUsd = Math.round((l.dealerPriceManwon * 10_000) / rate);
+  const onSite = l.status === "available" || l.status === "reserved";
   const specs = [
-    `${l.mileageKm.toLocaleString("ko-KR")} km`, ko(FUEL_KO, l.fuel), ko(TRANS_KO, l.transmission), ko(BODY_KO, l.body), l.drive && ko(DRIVE_KO, l.drive),
-    ko(COLOR_KO, l.color), l.engineCc && `${l.engineCc.toLocaleString("ko-KR")} cc`, l.seats && `${l.seats}인승`, ko(ACCIDENT_KO, l.accident),
+    `${l.mileageKm.toLocaleString("ko-KR")}km`, ko(FUEL_KO, l.fuel), l.engineCc && `${l.engineCc.toLocaleString("ko-KR")}cc`, ko(TRANS_KO, l.transmission),
+    l.drive && ko(DRIVE_KO, l.drive), ko(BODY_KO, l.body), ko(COLOR_KO, l.color), l.seats && `${l.seats}인승`, ko(ACCIDENT_KO, l.accident),
     l.inspection && "점검기록부 있음", ko(REGION_KO, l.region),
   ].filter(Boolean);
+  const dates: [string, string | undefined][] = [
+    ["등록일", day(l.createdAt)],
+    ["게시 시작일", l.approvedAt && day(l.approvedAt)],
+    ["판매 완료일", l.soldAt && day(l.soldAt)],
+    ["판매 국가", l.soldCountry],
+    ["최초 등록일", l.firstRegistered],
+    ["매매유형", l.saleType && ko(SALE_KO, l.saleType)],
+    ["올린 사람", l.dealerId ? (dealer ? `${dealer.name} ${dealer.phone}` : "알 수 없는 딜러") : "본사"],
+  ];
+  const info = (
+    <>
+      <div className="mg__top">
+        <div className="mg__photo">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <a href={photoUrl(l.photos[0])} target="_blank" rel="noopener"><img src={photoUrl(l.photos[0])} alt="" loading="lazy" width={180} height={135} /></a>
+          <span className={`badge badge--${l.status}`}>{STATUS_KO[l.status]}</span>
+        </div>
+        <div>
+          <strong className="mg__title">{l.year} {l.make} {l.model} {l.trim}</strong>
+          <p>{specs.join(" | ")}</p>
+          <p>{[l.vin, l.plate, l.id].filter(Boolean).join(" | ")}</p>
+          {l.history?.length ? <p className="mg__warn">⚠ {l.history.map((h) => ko(HISTORY_KO, h)).join(", ")}</p> : null}
+          {onSite && <p><Link href={`/vehicle/${l.id.toLowerCase()}`} target="_blank">사이트에서 보기</Link></p>}
+          <dl className="mg__prices">
+            <div><dt>희망가</dt><dd>{l.dealerPriceManwon.toLocaleString("ko-KR")}만원 <small>약 ${costUsd.toLocaleString("en-US")}</small></dd></div>
+            {l.discountManwon ? <div><dt>최대 할인 가능액</dt><dd>{l.discountManwon.toLocaleString("ko-KR")}만원</dd></div> : null}
+          </dl>
+        </div>
+      </div>
+      <details className="mg__more">
+        <summary>사진 {l.photos.length}장{l.options.length ? ` · 옵션 ${l.options.length}개` : ""}{l.memo ? " · 메모" : ""}</summary>
+        {l.memo && <p>메모: {l.memo}</p>}
+        {l.options.length > 0 && <p>{l.options.map((o) => ko(OPTION_KO, o)).join(", ")}</p>}
+        <div className="stock-card__photos">
+          {l.photos.map((p) => (
+            <a key={p} href={photoUrl(p)} target="_blank" rel="noopener">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photoUrl(p)} alt="" loading="lazy" width={120} height={90} />
+            </a>
+          ))}
+        </div>
+      </details>
+    </>
+  );
   return (
     <article className="stock-card">
-      <header>
-        <strong>{l.year} {l.make} {l.model} {l.trim}</strong>
-        <span className={`badge badge--${l.status}`}>{STATUS_KO[l.status]}</span>
-        <span className="muted">{l.id} · {day(l.createdAt)} 등록</span>
-        {(l.status === "available" || l.status === "reserved") && <Link href={`/vehicle/${l.id.toLowerCase()}`} target="_blank">사이트에서 보기</Link>}
-      </header>
-      <div className="stock-card__photos">
-        {l.photos.map((p) => (
-          <a key={p} href={photoUrl(p)} target="_blank" rel="noopener">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photoUrl(p)} alt="" loading="lazy" width={120} height={90} />
-          </a>
-        ))}
-      </div>
-      <p>{specs.join(" · ")}</p>
-      {l.options.length > 0 && <p className="muted">{l.options.map((o) => ko(OPTION_KO, o)).join(", ")}</p>}
-      <dl className="stock-card__private">
-        <div><dt>등록</dt><dd>{l.dealerId ? (dealer ? `${dealer.name} ${dealer.phone}` : "알 수 없는 딜러") : "본사 직접 등록"}</dd></div>
-        <div><dt>차량번호</dt><dd>{l.plate}</dd></div>
-        <div><dt>희망가</dt><dd>{l.dealerPriceManwon.toLocaleString("ko-KR")}만원 (약 ${costUsd.toLocaleString("en-US")}, 환율 {rate.toLocaleString("ko-KR")})</dd></div>
-        {l.memo && <div><dt>메모</dt><dd>{l.memo}</dd></div>}
-      </dl>
-      <ReviewForm id={l.id} status={l.status} make={l.make} model={l.model} trim={l.trim} priceUsd={l.priceUsd} costUsd={costUsd} />
+      <ReviewForm
+        id={l.id} status={l.status} make={l.make} model={l.model} trim={l.trim} priceUsd={l.priceUsd} costUsd={costUsd} info={info}
+        dates={<dl>{dates.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+      />
+      <MemoForm id={l.id} memo={l.adminMemo} />
     </article>
   );
 }

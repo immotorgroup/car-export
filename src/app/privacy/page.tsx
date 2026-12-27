@@ -22,7 +22,7 @@ export default function PrivacyPage() {
         <li><strong>Inquiries:</strong> name, email, phone or WhatsApp number, country, destination port, coupon code and your message.</li>
         <li><strong>Free sign-up:</strong> name, email, WhatsApp number, country, buyer type and the car you are looking for.</li>
         <li><strong>Deal alerts:</strong> email, country and the car you are looking for.</li>
-        <li><strong>Partner dealers in Korea:</strong> name, phone number, and the registration number and asking price of the cars they offer. We do not show these on the website.</li>
+        <li><strong>Partner dealers in Korea:</strong> name, phone number, and the registration number, chassis number (VIN) and asking price of the cars they offer. We do not show these on the website.</li>
         <li><strong>Technical data:</strong> your IP address when you send a form, used to stop spam.</li>
       </ul>
 

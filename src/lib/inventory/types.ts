@@ -62,6 +62,10 @@ export interface Vehicle {
   engineCc?: number;
   seats?: number;
   drive?: string;
+  /** 최초 등록 연월 (YYYY-MM) */
+  firstRegistered?: string;
+  /** 전손·침수·영업용 등 알려야 할 이력 */
+  history?: string[];
   /** true=무사고, false=사고/수리 이력, null/undefined=미확인 */
   accidentFree?: boolean | null;
   inspectionAvailable?: boolean;

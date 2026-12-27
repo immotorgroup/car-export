@@ -11,8 +11,8 @@ export const metadata: Metadata = { title: "딜러 매물 등록", description: 
 export const dynamic = "force-dynamic";
 
 /** 딜러 전용 링크. 관리자가 만들어 준 키가 있어야 열린다. */
-export default async function DealerPage({ params }: { params: Promise<{ key: string }> }) {
-  const { key } = await params;
+export default async function DealerPage({ params, searchParams }: { params: Promise<{ key: string }>; searchParams: Promise<{ edit?: string }> }) {
+  const [{ key }, { edit }] = await Promise.all([params, searchParams]);
   const dealer = storageReady() ? await dealerFromKey(key) : null;
   if (!dealer) {
     return (
@@ -23,6 +23,17 @@ export default async function DealerPage({ params }: { params: Promise<{ key: st
     );
   }
   const mine = (await readDb()).listings.filter((l) => l.dealerId === dealer.id);
+
+  const editing = edit && mine.find((l) => l.id === edit && l.status === "pending");
+  if (editing) {
+    return (
+      <div className="container stock-page notranslate" translate="no" lang="ko">
+        <h1>매물 수정</h1>
+        <p><a href={`/dealer/${key}`}>← 목록으로</a> · {editing.id}</p>
+        <StockForm dealerKey={key} initial={editing} backTo={`/dealer/${key}`} />
+      </div>
+    );
+  }
 
   return (
     <div className="container stock-page notranslate" translate="no" lang="ko">
@@ -41,9 +52,10 @@ export default async function DealerPage({ params }: { params: Promise<{ key: st
               <img src={photoUrl(l.photos[0])} alt="" loading="lazy" width={96} height={72} />
               <div>
                 <strong>{l.year} {l.make} {l.model} {l.trim}</strong>
-                <span className="muted">{l.id} · {l.plate} · {l.dealerPriceManwon.toLocaleString("ko-KR")}만원</span>
+                <span className="muted">{l.id} · {l.vin || l.plate} · {l.dealerPriceManwon.toLocaleString("ko-KR")}만원</span>
                 <span className={`badge badge--${l.status}`}>{STATUS_KO[l.status]}</span>
               </div>
+              {l.status === "pending" && <a className="btn btn--ghost btn--sm" href={`/dealer/${key}?edit=${l.id}`}>수정</a>}
               {(l.status === "pending" || l.status === "available" || l.status === "reserved") && (
                 <form action={dealerClose}>
                   <input type="hidden" name="dealerKey" value={key} />
@@ -58,7 +70,7 @@ export default async function DealerPage({ params }: { params: Promise<{ key: st
       </section>
 
       <p className="muted">
-        이름, 전화번호, 차량번호, 희망가는 매물 확인과 거래 연락에만 쓰고 사이트에 공개하지 않습니다. 삭제를 원하면 {site.contact.email}로 알려 주세요.
+        이름, 전화번호, 차량번호, 차대번호, 희망가는 매물 확인과 거래 연락에만 쓰고 사이트에 공개하지 않습니다. 삭제를 원하면 {site.contact.email}로 알려 주세요.
       </p>
     </div>
   );
