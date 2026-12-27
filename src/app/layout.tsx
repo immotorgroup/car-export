@@ -3,6 +3,7 @@ import Link from "next/link";
 import { absoluteUrl, blogUrl, site, whatsappHref } from "@/lib/site";
 import { getCatalog } from "@/lib/inventory";
 import { KoreaClock } from "@/components/KoreaClock";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { QuickSearch } from "@/components/QuickSearch";
 import { HideOn } from "@/components/HideOn";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
@@ -77,6 +78,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <span className="topbar__label">USD/KRW</span>
               <strong>₩{fx.rate.toLocaleString("en-US", { maximumFractionDigits: 2 })}</strong>
             </span>
+            <LanguageSwitcher />
           </div>
         </div>
         <header className="site-header">
@@ -131,6 +133,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </ul>
             </nav>
           </div>
+          <div className="container"><LanguageSwitcher variant="footer" /></div>
           <p className="container site-footer__copy">© {new Date().getFullYear()} {site.legalName}</p>
         </footer>
         <WhatsAppButton variant="float" />
