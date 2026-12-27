@@ -5,9 +5,9 @@ export const site = {
   localName: "㈜아이엠모터그룹",
   shortName: "IM",
   president: "Naewon Chung",
-  foundingYear: 2005,
+  foundingYear: 2010,
   timeZone: "Asia/Seoul",
-  tagline: "Korean used cars, new cars and auto parts, exported worldwide since 2005",
+  tagline: "Korean used cars, new cars and auto parts, exported worldwide since 2010",
   description:
     "IM Motor Group exports inspected Korean used cars, new cars and auto parts worldwide. Search our stock, get a quotation and ship by Ro-Ro, container or bulk vessel.",
   // 우선순위: 직접 지정한 주소 → Vercel 프로덕션 주소(자동 제공) → 로컬

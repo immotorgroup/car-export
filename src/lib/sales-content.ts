@@ -9,7 +9,7 @@ export const BUY_STEPS = [
 ];
 
 export const TRUST_POINTS = [
-  { title: "Since 2005", body: "Two decades of exporting Korean vehicles and auto parts from Seoul." },
+  { title: "Since 2010", body: "More than 15 years of exporting Korean vehicles and auto parts from Seoul." },
   { title: "See it before it ships", body: "Detailed photos of your actual car before shipment – you make the final call." },
   { title: "Safe payment terms", body: "Only 70% up front. The 30% balance is paid after you receive the B/L copy." },
   { title: "Company account only", body: "We never ask you to pay a personal account. Bank details are on your proforma invoice." },
