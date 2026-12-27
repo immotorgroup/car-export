@@ -10,14 +10,16 @@ const COOKIE = "im_admin";
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 export const MIN_PASSWORD = 10;
 
-const password = () => process.env.ADMIN_PASSWORD ?? "";
+// 붙여 넣을 때 섞인 앞뒤 빈칸·줄바꿈과 한글 조합 방식 차이는 무시한다.
+const clean = (s: string) => s.normalize("NFC").trim();
+const password = () => clean(process.env.ADMIN_PASSWORD ?? "");
 export const adminReady = () => password().length >= MIN_PASSWORD;
 
 const sha = (s: string) => createHash("sha256").update(s).digest();
 const same = (a: string, b: string) => timingSafeEqual(sha(a), sha(b));
 const sign = (exp: string) => createHmac("sha256", sha(`im-admin:${password()}`)).update(exp).digest("base64url");
 
-export const passwordMatches = (given: string) => adminReady() && same(given, password());
+export const passwordMatches = (given: string) => adminReady() && same(clean(given), password());
 
 export async function startAdminSession() {
   const exp = String(Date.now() + SESSION_MS);

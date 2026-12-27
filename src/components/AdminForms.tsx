@@ -13,10 +13,12 @@ function Message({ state }: { state: FormState }) {
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(loginAdmin, idle);
+  const [show, setShow] = useState(false);
   return (
     <form action={action} className="admin-login">
       <Message state={state} />
-      <label className="field"><span>관리자 비밀번호</span><input type="password" name="password" autoComplete="current-password" required /></label>
+      <label className="field"><span>관리자 비밀번호</span><input type={show ? "text" : "password"} name="password" autoComplete="current-password" autoCapitalize="none" spellCheck={false} required /></label>
+      <label className="check"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> 입력한 글자 보기</label>
       <button className="btn btn--primary btn--block" disabled={pending}>로그인</button>
     </form>
   );
