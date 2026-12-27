@@ -21,6 +21,8 @@ const schema = z.object({
   port: z.string().trim().max(60).optional().or(z.literal("")),
   subject: z.string().trim().min(3, "Please add a subject").max(150),
   message: z.string().trim().min(10, "Please write at least 10 characters").max(3000),
+  coupon: z.string().trim().max(30).regex(/^[A-Za-z0-9-]*$/, "Letters, numbers and - only").optional().or(z.literal("")),
+  quote: z.string().trim().max(400).optional().or(z.literal("")),
   vehicleId: z.string().regex(/^(KA|E|K)\d{4,12}$/).optional().or(z.literal("")),
 });
 
@@ -36,7 +38,7 @@ function rateLimited(ip: string, limit = 5, windowMs = 10 * 60 * 1000) {
 
 export async function submitInquiry(_prev: InquiryState, formData: FormData): Promise<InquiryState> {
   const values: Record<string, string> = {};
-  for (const key of ["name", "email", "phone", "country", "port", "subject", "message"]) {
+  for (const key of ["name", "email", "phone", "country", "port", "coupon", "subject", "message"]) {
     values[key] = String(formData.get(key) ?? "").slice(0, 3000);
   }
 
@@ -54,7 +56,7 @@ export async function submitInquiry(_prev: InquiryState, formData: FormData): Pr
   if (rateLimited(ip)) return { status: "error", message: "Too many requests. Please try again later.", values };
 
   // 4) 서버측 입력 검증
-  const parsed = schema.safeParse({ ...values, vehicleId: formData.get("vehicleId") ?? "" });
+  const parsed = schema.safeParse({ ...values, quote: String(formData.get("quote") ?? "").slice(0, 400), vehicleId: formData.get("vehicleId") ?? "" });
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
     for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] ??= issue.message;

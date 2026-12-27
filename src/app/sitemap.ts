@@ -7,7 +7,7 @@ export const revalidate = 86_400;
 // 색인 대상만 넣는다: 고정 페이지, 제조사/모델 랜딩, 차량 상세(최신 일부).
 // 필터 조합 URL은 넣지 않는다.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const fixed = ["/", "/cars", "/how-it-works", "/about", "/contact"].map((p) => ({ url: absoluteUrl(p) }));
+  const fixed = ["/", "/cars", "/hot-deals", "/why-im", "/how-it-works", "/about", "/contact"].map((p) => ({ url: absoluteUrl(p) }));
   try {
     const catalog = await getCatalog();
     const modelPages = (

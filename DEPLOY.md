@@ -58,3 +58,15 @@ Vercel → 프로젝트 → Settings → **Domains** → 도메인 입력 → �
 - `/robots.txt`, `/sitemap.xml` 이 대표 도메인 주소로 나오는지
 - 차량 상세 페이지에서 문의 폼 → 웹훅으로 도착하는지
 - Google Search Console에 도메인 등록 → 사이트맵 제출
+
+## 세일즈 기능 설정 (선택)
+
+| 변수 | 설명 | 기본값 |
+|---|---|---|
+| `NEXT_PUBLIC_BLOG_URL` | 워드프레스 블로그 주소. 설정하면 메뉴에 "Blog" 표시 | (없음) |
+| `PROMO_AMOUNT_USD` | 회원가입 쿠폰 금액 (상단 띠배너·가입 페이지) | 50 |
+| `AUCTION_DEPOSIT_USD` | 경매 대행 보증금. 없으면 "상담 시 안내" 문구 | (없음) |
+| `FX_API_URL` | 상단 USD/KRW 환율 API (실패 시 `PRICE_KRW_PER_USD` 표시) | open.er-api.com |
+
+- 목적지별 예상 운임·검사비·보험료율: `src/lib/shipping.ts` 의 표를 실제 선사 견적으로 수정하세요.
+- 회원가입·딜 알림 신청은 문의와 같은 이메일(INQUIRY_EMAIL_TO)로 전달됩니다.

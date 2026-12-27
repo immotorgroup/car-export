@@ -17,12 +17,15 @@ export async function sendInquiryEmail(r: InquiryRecord): Promise<boolean> {
   const to = process.env.INQUIRY_EMAIL_TO!.split(",").map((s) => s.trim()).filter(Boolean);
   const vehicleUrl = r.vehicleId ? `${site.url}/vehicle/${r.vehicleId.toLowerCase()}` : undefined;
   const rows: [string, string | undefined][] = [
+    ["Type", r.type],
     ["Name", r.name],
     ["Email", r.email],
     ["Phone / WhatsApp", r.phone],
     ["Country", r.country],
     ["Destination port", r.port],
     ["Vehicle", r.vehicleId],
+    ["Customer's estimate", r.quote],
+    ["Coupon", r.coupon],
     ["Received", r.receivedAt],
   ];
   const filled = rows.filter((x): x is [string, string] => Boolean(x[1]));

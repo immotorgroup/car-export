@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { formatKm, formatUsd } from "@/lib/format";
+import { formatKm } from "@/lib/format";
+import { CardPrice } from "./CardPrice";
 import { vehicleTitle, type Vehicle } from "@/lib/inventory/types";
 import { VehiclePhoto } from "./VehiclePhoto";
 
@@ -14,9 +15,7 @@ export function VehicleCard({ v, priority }: { v: Vehicle; priority?: boolean })
           <ul className="card__specs">
             {[v.year || null, formatKm(v.mileageKm), v.fuel, v.transmission].filter(Boolean).map((s) => <li key={s}>{s}</li>)}
           </ul>
-          <p className="card__price">
-            {v.priceUsd ? <>{formatUsd(v.priceUsd)} <small>FOB Korea</small></> : "Price on request"}
-          </p>
+          <CardPrice priceUsd={v.priceUsd} body={v.body} />
           <p className="card__meta">
             Stock #{v.id}
             {v.status === "reserved" && <span className="badge badge--warn">Reserved</span>}

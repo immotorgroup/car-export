@@ -1,0 +1,38 @@
+// 판매 페이지에 쓰는 문구·사실. 모두 회사 소개서(IM_Introduction) 기준의 실제 내용만 넣는다.
+
+export const BUY_STEPS = [
+  { title: "Choose & inquire", body: "Pick a car (or tell us the model and budget) and your destination port." },
+  { title: "Get your quote", body: "We email the best price, shipping cost and delivery terms – usually within 24 hours." },
+  { title: "Pay 70% deposit", body: "Confirm the order and pay 70% by T/T to our company account within 3 days." },
+  { title: "Approve by photos", body: "We collect the car and send detailed photos. You decide before it ships." },
+  { title: "Ship & pay balance", body: "We ship by Ro-Ro or container and send the B/L copy. Pay the 30% balance; originals follow by DHL/EMS." },
+];
+
+export const TRUST_POINTS = [
+  { title: "Since 2005", body: "Two decades of exporting Korean vehicles and auto parts from Seoul." },
+  { title: "See it before it ships", body: "Detailed photos of your actual car before shipment – you make the final call." },
+  { title: "Safe payment terms", body: "Only 70% up front. The 30% balance is paid after you receive the B/L copy." },
+  { title: "Company account only", body: "We never ask you to pay a personal account. Bank details are on your proforma invoice." },
+  { title: "Official DELKOR supplier", body: "Batteries, engine oil, filters and spare parts can ship in the same container." },
+  { title: "Trusted logistics partners", body: "Ro-Ro, container and bulk shipping with major Korean carriers such as Hyundai Glovis." },
+];
+
+export const BUYERS = [
+  { country: "Ghana", img: "/buyers/ghana.jpg" },
+  { country: "Libya", img: "/buyers/libya.jpg" },
+  { country: "Ethiopia", img: "/buyers/ethiopia.jpg" },
+  { country: "Yemen", img: "/buyers/yemen.jpg" },
+  { country: "Egypt", img: "/buyers/egypt.jpg" },
+  { country: "Sudan", img: "/buyers/sudan.jpg" },
+  { country: "Cameroon", img: "/buyers/cameroon.jpg" },
+  { country: "Morocco", img: "/buyers/morocco.jpg" },
+];
+
+export const FAQ = [
+  { q: "How do I pay?", a: "After you confirm the order we send a proforma invoice. Pay 70% by T/T (bank transfer) to our company account within 3 days, and the 30% balance after you receive the B/L copy." },
+  { q: "Can I see the car before it ships?", a: "Yes. After your deposit we collect the car and send you detailed photos. You make the final decision before shipment." },
+  { q: "Is the price on the website the total price?", a: "The car price is FOB Korea. Choose your destination port to see an estimated total including ocean freight and insurance. Your final price is confirmed in our written quote." },
+  { q: "How is the car shipped?", a: "By Ro-Ro vessel, in a container, or by bulk vessel for trucks, buses and machinery. We book the space and send you the shipping documents." },
+  { q: "Which documents will I receive?", a: "Commercial invoice, packing list and the original bill of lading (B/L), sent by DHL or EMS after the balance is paid. Other documents can be arranged for your country." },
+  { q: "Can you find a car that is not listed?", a: "Yes. Tell us the model, year and budget – we source from Korea's dealers and auctions every day." },
+];

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DestinationPicker } from "@/components/DestinationPicker";
 import { notFound, permanentRedirect } from "next/navigation";
 import {
   InventoryUnavailableError,
@@ -153,6 +154,7 @@ export async function SearchView({ ctx }: { ctx: SearchContext }) {
               </p>
             )}
           </header>
+          <DestinationPicker compact />
 
           {make && !model && models.length > 0 && (
             <nav className="chips" aria-label={`${make.name} models`}>

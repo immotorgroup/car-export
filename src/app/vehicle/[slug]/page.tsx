@@ -9,6 +9,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { VehiclePhoto } from "@/components/VehiclePhoto";
 import { VehicleCard } from "@/components/VehicleCard";
 import { InquiryForm } from "@/components/InquiryForm";
+import { QuoteProvider } from "@/components/QuoteContext";
+import { BuyBox } from "@/components/BuyBox";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -110,6 +112,7 @@ export default async function VehiclePage({ params }: Props) {
       {v.status === "sold" && <p className="notice notice--warn" role="status">This car has been sold. See similar vehicles below or send us a request.</p>}
       {v.status === "reserved" && <p className="notice notice--warn" role="status">This car is under contract. Ask us – we can find you a similar one.</p>}
 
+      <QuoteProvider priceUsd={v.priceUsd} body={v.body}>
       <div className="detail">
         <div className="detail__media">
           <VehiclePhoto src={v.photos[0]} alt={`${title} – photo 1`} label={`${v.make} ${v.model}`} priority sizes="(max-width: 900px) 100vw, 60vw" />
@@ -128,10 +131,18 @@ export default async function VehiclePage({ params }: Props) {
 
         <div className="detail__summary">
           <h1>{title}</h1>
-          <p className="detail__price">
-            {v.priceUsd ? <>{formatUsd(v.priceUsd)} <small>FOB Korea</small></> : "Price on request"}
+          <p className="detail__sub">
+            {[formatKm(v.mileageKm), v.fuel, v.engineCc ? formatEngine(v.engineCc) : null, v.transmission].filter(Boolean).join(" · ")} · Stock #{v.id}
           </p>
-          <p className="muted">Shipping (RoRo / container) to your port is quoted separately. Ask us for a CIF price.</p>
+          <BuyBox
+            priceUsd={v.priceUsd}
+            body={v.body}
+            stockId={v.id}
+            title={title}
+            url={absoluteUrl(`/vehicle/${v.slug}`)}
+            sold={v.status === "sold"}
+          />
+          <h2 className="detail__h2">Specifications</h2>
           <dl className="specs">
             {specsOf(v).map(([k, val]) => (
               <div key={k}><dt>{k}</dt><dd>{val}</dd></div>
@@ -145,11 +156,13 @@ export default async function VehiclePage({ params }: Props) {
           )}
         </div>
 
-        <section className="detail__inquiry" aria-labelledby="inquiry-heading">
-          <h2 id="inquiry-heading">Ask about this car</h2>
+        <section className="detail__inquiry" id="inquiry" aria-labelledby="inquiry-heading">
+          <h2 id="inquiry-heading">Get your price for this car</h2>
+          <p className="muted">Tell us your port and we&apos;ll email a full quote with photos – usually within 24 hours. You will not be charged yet.</p>
           <InquiryForm token={issueFormToken()} vehicleId={v.id} defaultSubject={`Inquiry: ${title} (Stock #${v.id})`} />
         </section>
       </div>
+      </QuoteProvider>
 
       {similar.length > 0 && (
         <section aria-labelledby="similar-heading" className="section">
