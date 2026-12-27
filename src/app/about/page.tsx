@@ -9,8 +9,7 @@ export const metadata: Metadata = {
 };
 
 const history: [string, string][] = [
-  ["May 2005", "IM-TRADE Co., Ltd. established"],
-  ["Jul 2007", "IM-PARTS Co., Ltd. established"],
+  ["2010", "IM MOTOR GROUP Co., Ltd. established"],
   ["Sep 2012", "Became an official supplier of DELKOR batteries"],
   ["Oct 2012", "Invited by the Korea Chamber of Commerce and Industry to lecture on selling cars online"],
   ["2013", "Began supplying ambulances to the Government of Ghana"],
