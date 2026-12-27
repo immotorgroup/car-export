@@ -45,4 +45,4 @@ export function whatsappHref(phone: string, text?: string): string {
 }
 
 /** 워드프레스 블로그 주소 (설정된 경우에만 메뉴에 표시) */
-export const blogUrl = process.env.NEXT_PUBLIC_BLOG_URL?.replace(/\/$/, "") || "";
+export const blogUrl = (process.env.NEXT_PUBLIC_BLOG_URL ?? "https://immotorexport.wordpress.com").replace(/\/$/, "");

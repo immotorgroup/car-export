@@ -49,7 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             alternateName: site.localName,
             foundingDate: String(site.foundingYear),
             url: site.url,
-            sameAs: site.social,
+            sameAs: [...site.social, ...(blogUrl ? [blogUrl] : [])],
             email: site.contact.email,
             telephone: site.contact.whatsapp,
             address: {
@@ -87,7 +87,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </Link>
             <nav aria-label="Main">
               <ul className="site-nav">
-                {nav.map((n) => <li key={n.href}><Link href={n.href}>{n.label}</Link></li>)}
+                {nav.map((n) => <li key={n.href}>{n.href.startsWith("http") ? <a href={n.href} target="_blank" rel="noopener">{n.label}</a> : <Link href={n.href}>{n.label}</Link>}</li>)}
               </ul>
             </nav>
             <div className="site-header__cta">

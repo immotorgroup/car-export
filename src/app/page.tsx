@@ -10,6 +10,8 @@ import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { DealAlertForm } from "@/components/DealAlertForm";
 import { BUYERS, BUY_STEPS, FAQ, TRUST_POINTS } from "@/lib/sales-content";
 import { PROMO_AMOUNT_USD } from "@/lib/promo";
+import { latestPosts } from "@/lib/blog";
+import { blogUrl } from "@/lib/site";
 
 // 재고가 바뀌므로 10분마다 다시 만든다
 export const revalidate = 600;
@@ -34,11 +36,12 @@ const AGES = [
 const EMPTY_CATALOG: InventoryCatalog = { makes: [], bodyTypes: [], fuels: [], transmissions: [], sorts: ["newest"], keyword: false };
 
 export default async function HomePage() {
-  const [catalog, latest, deals, counts] = await Promise.all([
+  const [catalog, latest, deals, counts, posts] = await Promise.all([
     getCatalog().catch(() => EMPTY_CATALOG),
     searchVehicles({ sort: "newest", page: 1 }).catch((): SearchResult | null => null),
     searchVehicles({ sort: "price_asc", yearMin: 2016, page: 1 }).catch((): SearchResult | null => null),
     inventory().makeCounts?.().catch(() => undefined),
+    latestPosts(3),
   ]);
   const total = latest?.total ?? 0;
 
@@ -206,6 +209,34 @@ export default async function HomePage() {
           <p><Link href="/why-im">More about us →</Link></p>
         </div>
       </section>
+
+      {posts.length > 0 && (
+        <section className="container section reveal" aria-labelledby="blog-heading">
+          <div className="section__head">
+            <div>
+              <p className="eyebrow">Buying guides</p>
+              <h2 id="blog-heading">From our blog</h2>
+            </div>
+            <a href={blogUrl} target="_blank" rel="noopener">All articles →</a>
+          </div>
+          <ul className="blog-cards">
+            {posts.map((p) => (
+              <li key={p.url}>
+                <a href={p.url} target="_blank" rel="noopener">
+                  {p.image && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={p.image} alt="" loading="lazy" decoding="async" />
+                  )}
+                  <span className="blog-cards__body">
+                    <strong>{p.title}</strong>
+                    <span>{p.excerpt}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="container section reveal faq-wrap" aria-labelledby="faq-heading">
         <div>
