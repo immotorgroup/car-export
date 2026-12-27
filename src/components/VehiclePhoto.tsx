@@ -49,7 +49,7 @@ export function VehiclePhoto({ src, alt, label, priority, sizes = "(max-width: 6
           strokeLinejoin="round"
         />
       </svg>
-      <span>{label}</span>
+      <span className="notranslate" translate="no">{label}</span>
     </div>
   );
 }

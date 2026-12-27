@@ -23,6 +23,9 @@ export function inventory(): InventoryProvider {
   return p;
 }
 
+/** 예시 데이터로 운영 중인지. true면 화면에 예시임을 밝히고 검색엔진 색인에서 뺀다. */
+export const isSampleInventory = () => inventory().id === "seed";
+
 // 한 요청 안에서 generateMetadata와 page가 같은 조회를 두 번 하지 않도록 cache로 감싼다.
 export const getCatalog = cache(() => inventory().getCatalog());
 export const getModels = cache((makeSlug: string) => inventory().getModels(makeSlug));

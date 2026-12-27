@@ -93,11 +93,11 @@ export default function AuctionPage() {
 
         <section className="section reveal warn-box" aria-labelledby="rules-heading">
           <h2 id="rules-heading">Not for first-time importers</h2>
-          <p>Auctions carry more risk than buying from our stock. Before you bid, you must accept these rules:</p>
+          <p>Auctions carry more risk than a normal order. Before you bid, you must accept these rules:</p>
           <ul className="trust-grid">
             {RULES.map(([t, b]) => <li key={t}><strong>{t}</strong><p>{b}</p></li>)}
           </ul>
-          <p className="muted">New to importing? Start with our <a href="/cars">ready-to-ship stock</a> – every price is fixed and we approve photos with you before shipping.</p>
+          <p className="muted">New to importing? Start with a <a href="/cars">normal car order</a> – you approve detailed photos before we ship.</p>
         </section>
 
         <section className="section reveal" id="auction-request" aria-labelledby="req-heading">

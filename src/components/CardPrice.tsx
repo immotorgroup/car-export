@@ -11,15 +11,15 @@ export function CardPrice({ priceUsd, body }: { priceUsd: number | null; body?: 
   const q = dest ? quote(priceUsd, body, dest) : null;
   if (!q) {
     return (
-      <p className="card__price">
+      <p className="card__price notranslate" translate="no">
         {formatUsd(priceUsd)} <small>FOB Korea</small>
       </p>
     );
   }
   return (
-    <div className="card__price-box">
-      <p className="card__total"><small>Total C&amp;F {q.dest.port}</small> {formatUsd(q.totalUsd)}</p>
-      <p className="card__fob">Car {formatUsd(priceUsd)} FOB + est. freight</p>
+    <div className="card__price-box" key={q.dest.id}>
+      <p className="card__total"><small>Total <span className="notranslate" translate="no">{`C&F ${q.dest.port}`}</span></small> <span className="notranslate" translate="no">{formatUsd(q.totalUsd)}</span></p>
+      <p className="card__fob"><span className="notranslate" translate="no">{`FOB ${formatUsd(priceUsd)}`}</span> + estimated freight</p>
     </div>
   );
 }

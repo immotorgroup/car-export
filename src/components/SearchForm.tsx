@@ -1,7 +1,8 @@
 import { SORT_LABELS, type InventoryCatalog, type ModelOption, type Option, type SearchFilters } from "@/lib/inventory/types";
 import { MakeModelSelect } from "./MakeModelSelect";
 
-const YEARS = Array.from({ length: 2026 - 2010 + 1 }, (_, i) => 2026 - i);
+const THIS_YEAR = new Date().getFullYear();
+const YEARS = Array.from({ length: THIS_YEAR - 2010 + 1 }, (_, i) => THIS_YEAR - i);
 const PRICES = [3000, 5000, 7500, 10000, 15000, 20000, 30000, 40000, 60000];
 const KMS = [30000, 50000, 80000, 100000, 150000, 200000];
 
@@ -31,7 +32,7 @@ export function SearchForm({ f, catalog, models = [], compact = false }: Props) 
       )}
       <MakeModelSelect makes={catalog.makes} make={f?.make} model={f?.model} initialModels={models} />
       <label className="field">
-        <span>Body type</span>
+        <span>Vehicle type</span>
         <select name="body" defaultValue={f?.body ?? ""}>
           <option value="">Any</option>
           <OptionList options={catalog.bodyTypes} />

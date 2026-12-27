@@ -16,7 +16,7 @@ export function PromoBar({ amount }: { amount: number }) {
     <div className="promo-bar" role="region" aria-label="Special offer">
       <div className="container promo-bar__inner">
         <p className="promo-bar__big">SIGN UP FREE</p>
-        <p className="promo-bar__deal">&amp; get <strong>US${amount}</strong> off your first car</p>
+        <p className="promo-bar__deal">&amp; get <strong>{`US$${amount}`}</strong> off your first car</p>
         <ul className="promo-bar__list">
           <li>Deal alerts</li>
           <li>Hold a car</li>

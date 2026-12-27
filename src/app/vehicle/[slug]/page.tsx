@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { formatEngine, formatKm, formatUsd } from "@/lib/format";
-import { getVehicle, idFromSlug, inventory, vehicleTitle, type Vehicle } from "@/lib/inventory";
+import { getVehicle, idFromSlug, inventory, isSampleInventory, vehicleTitle, type Vehicle } from "@/lib/inventory";
 import { absoluteUrl, site } from "@/lib/site";
 import { issueFormToken } from "@/lib/form-token";
 import { JsonLd } from "@/components/JsonLd";
 import { VehiclePhoto } from "@/components/VehiclePhoto";
 import { VehicleCard } from "@/components/VehicleCard";
+import { SampleNotice } from "@/components/SampleNotice";
 import { InquiryForm } from "@/components/InquiryForm";
 import { QuoteProvider } from "@/components/QuoteContext";
 import { BuyBox } from "@/components/BuyBox";
@@ -21,34 +22,35 @@ const load = async (slug: string) => getVehicle(idFromSlug(slug));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const v = await load((await params).slug);
   if (!v) return { title: "Vehicle not found", robots: { index: false } };
+  const sample = isSampleInventory();
   const title = vehicleTitle(v);
   const price = v.priceUsd ? `${formatUsd(v.priceUsd)} FOB Korea` : "Price on request";
   const description = [title, formatKm(v.mileageKm), v.fuel, v.transmission, price, `Stock #${v.id}`]
     .filter(Boolean)
-    .join(" · ") + ". Inspected and ready for export.";
+    .join(" · ") + (sample ? ". Example listing." : ". Photos and full quote on request.");
   return {
     title,
     description,
     alternates: { canonical: `/vehicle/${v.slug}` },
-    robots: v.status === "sold" ? { index: false, follow: true } : undefined,
+    robots: sample || v.status === "sold" ? { index: false, follow: true } : undefined,
     openGraph: { type: "website", title, description, url: absoluteUrl(`/vehicle/${v.slug}`), images: v.photos.slice(0, 1) },
   };
 }
 
-function specsOf(v: Vehicle): [string, string][] {
+function specsOf(v: Vehicle, sample: boolean): [string, string][] {
   const rows: [string, string | undefined][] = [
-    ["Stock #", v.id],
+    ["Stock #", sample ? undefined : v.id],
     ["Year", v.year ? String(v.year) : undefined],
     ["Mileage", formatKm(v.mileageKm)],
     ["Fuel", v.fuel],
     ["Transmission", v.transmission],
     ["Engine", v.engineCc ? formatEngine(v.engineCc) : undefined],
-    ["Body type", v.body],
+    ["Vehicle type", v.body],
     ["Drive", v.drive],
     ["Seats", v.seats ? String(v.seats) : undefined],
     ["Color", v.color],
-    ["Accident history", v.accidentFree === true ? "None reported" : v.accidentFree === false ? "Repaired – ask for report" : undefined],
-    ["Inspection report", v.inspectionAvailable ? "Available on request" : undefined],
+    ["Accident history", sample ? undefined : v.accidentFree === true ? "None reported" : v.accidentFree === false ? "Repaired – ask for report" : undefined],
+    ["Inspection report", !sample && v.inspectionAvailable ? "Available on request" : undefined],
     ["Location", v.location ? `${v.location}, South Korea` : undefined],
   ];
   return rows.filter((r): r is [string, string] => Boolean(r[1]));
@@ -61,11 +63,12 @@ export default async function VehiclePage({ params }: Props) {
   if (slug !== v.slug) permanentRedirect(`/vehicle/${v.slug}`);
 
   const title = vehicleTitle(v);
+  const sample = isSampleInventory();
   const similar = await inventory().similar(v, 4).catch(() => []);
 
   return (
     <div className="container">
-      <JsonLd
+      {!sample && <JsonLd
         data={{
           "@context": "https://schema.org",
           "@type": "Car",
@@ -98,19 +101,20 @@ export default async function VehiclePage({ params }: Props) {
             },
           }),
         }}
-      />
+      />}
       <nav aria-label="Breadcrumb" className="breadcrumb">
         <ol>
           <li><Link href="/">Home</Link></li>
           <li><Link href="/cars">Cars</Link></li>
-          <li><Link href={`/cars/${v.makeSlug}`}>{v.make}</Link></li>
-          <li><Link href={`/cars/${v.makeSlug}/${v.modelSlug}`}>{v.model}</Link></li>
-          <li><span aria-current="page">Stock #{v.id}</span></li>
+          <li className="notranslate" translate="no"><Link href={`/cars/${v.makeSlug}`}>{v.make}</Link></li>
+          <li className="notranslate" translate="no"><Link href={`/cars/${v.makeSlug}/${v.modelSlug}`}>{v.model}</Link></li>
+          <li><span aria-current="page">{sample ? "Example listing" : `Stock #${v.id}`}</span></li>
         </ol>
       </nav>
 
-      {v.status === "sold" && <p className="notice notice--warn" role="status">This car has been sold. See similar vehicles below or send us a request.</p>}
-      {v.status === "reserved" && <p className="notice notice--warn" role="status">This car is under contract. Ask us – we can find you a similar one.</p>}
+      <SampleNotice />
+      {!sample && v.status === "sold" && <p className="notice notice--warn" role="status">This car has been sold. See similar vehicles below or send us a request.</p>}
+      {!sample && v.status === "reserved" && <p className="notice notice--warn" role="status">This car is under contract. Ask us – we can find you a similar one.</p>}
 
       <QuoteProvider priceUsd={v.priceUsd} body={v.body}>
       <div className="detail">
@@ -126,13 +130,13 @@ export default async function VehiclePage({ params }: Props) {
               ))}
             </div>
           )}
-          <p className="muted">Full photo set and inspection report available on request.</p>
+          {!sample && <p className="muted">Full photo set and inspection report available on request.</p>}
         </div>
 
         <div className="detail__summary">
-          <h1>{title}</h1>
+          <h1 className="notranslate" translate="no">{title}</h1>
           <p className="detail__sub">
-            {[formatKm(v.mileageKm), v.fuel, v.engineCc ? formatEngine(v.engineCc) : null, v.transmission].filter(Boolean).join(" · ")} · Stock #{v.id}
+            {[formatKm(v.mileageKm), v.fuel, v.engineCc ? formatEngine(v.engineCc) : null, v.transmission].filter(Boolean).join(" · ") + (sample ? "" : ` · Stock #${v.id}`)}
           </p>
           <BuyBox
             priceUsd={v.priceUsd}
@@ -141,10 +145,11 @@ export default async function VehiclePage({ params }: Props) {
             title={title}
             url={absoluteUrl(`/vehicle/${v.slug}`)}
             sold={v.status === "sold"}
+            sample={sample}
           />
           <h2 className="detail__h2">Specifications</h2>
           <dl className="specs">
-            {specsOf(v).map(([k, val]) => (
+            {specsOf(v, sample).map(([k, val]) => (
               <div key={k}><dt>{k}</dt><dd>{val}</dd></div>
             ))}
           </dl>
@@ -157,9 +162,9 @@ export default async function VehiclePage({ params }: Props) {
         </div>
 
         <section className="detail__inquiry" id="inquiry" aria-labelledby="inquiry-heading">
-          <h2 id="inquiry-heading">Get your price for this car</h2>
+          <h2 id="inquiry-heading">{sample ? "Get a quote for a car like this" : "Get your price for this car"}</h2>
           <p className="muted">Tell us your port and we&apos;ll email a full quote with photos – usually within 24 hours. You will not be charged yet.</p>
-          <InquiryForm token={issueFormToken()} vehicleId={v.id} defaultSubject={`Inquiry: ${title} (Stock #${v.id})`} />
+          <InquiryForm token={issueFormToken()} vehicleId={sample ? undefined : v.id} defaultSubject={sample ? `Looking for a car like: ${title}` : `Inquiry: ${title} (Stock #${v.id})`} />
         </section>
       </div>
       </QuoteProvider>
@@ -167,7 +172,7 @@ export default async function VehiclePage({ params }: Props) {
       {similar.length > 0 && (
         <section aria-labelledby="similar-heading" className="section">
           <h2 id="similar-heading">Similar vehicles</h2>
-          <div className="grid">{similar.map((s) => <VehicleCard key={s.id} v={s} />)}</div>
+          <div className="grid">{similar.map((s) => <VehicleCard key={s.id} v={s} sample={sample} />)}</div>
         </section>
       )}
     </div>

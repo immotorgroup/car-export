@@ -2,7 +2,7 @@ import type { InventoryCatalog } from "@/lib/inventory/types";
 import { MakeModelSelect } from "./MakeModelSelect";
 
 const PRICES = [3000, 5000, 7500, 10000, 15000, 20000, 30000];
-const YEARS = Array.from({ length: 12 }, (_, i) => 2026 - i);
+const YEARS = Array.from({ length: 12 }, (_, i) => new Date().getFullYear() - i);
 
 /** 헤더 아래 한 줄 빠른 검색. 모든 페이지에서 바로 차를 찾게 한다. */
 export function QuickSearch({ catalog }: { catalog: InventoryCatalog }) {

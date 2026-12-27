@@ -23,7 +23,7 @@ export function KoreaClock() {
   return (
     <span className="topbar__item">
       <span className="topbar__label">Korea Standard Time</span>
-      <strong suppressHydrationWarning>{now || "--/-- --- --:--"}</strong>
+      <strong suppressHydrationWarning className="notranslate" translate="no">{now || "--/-- --- --:--"}</strong>
     </span>
   );
 }

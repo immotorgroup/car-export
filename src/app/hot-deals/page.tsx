@@ -1,32 +1,43 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { searchVehicles, type SearchResult } from "@/lib/inventory";
+import { isSampleInventory, searchVehicles, type SearchResult } from "@/lib/inventory";
 import { VehicleCard } from "@/components/VehicleCard";
+import { SampleNotice } from "@/components/SampleNotice";
 import { DestinationPicker } from "@/components/DestinationPicker";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 
 export const revalidate = 600;
 
-export const metadata: Metadata = {
+export function generateMetadata(): Metadata {
+  return {
   title: "Hot deals – best-value Korean used cars",
-  description: "Best-value Korean used cars from 2016 or newer, ready to ship. See the delivered price to your port and get a quote in 24 hours.",
+  description: "Best-value Korean used cars from 2016 or newer. See the delivered price to your port and get a quote in 24 hours.",
   alternates: { canonical: "/hot-deals" },
-};
+  robots: isSampleInventory() ? { index: false, follow: true } : undefined,
+  };
+}
 
 export default async function HotDealsPage() {
   const result = await searchVehicles({ sort: "price_asc", yearMin: 2016, page: 1 }).catch((): SearchResult | null => null);
+
+  const sample = isSampleInventory();
 
   return (
     <div className="container">
       <section className="page-head">
         <div>
           <h1>Hot deals</h1>
-          <p className="muted">Our best-value cars from 2016 or newer. Prices move fast – ask us to hold a car while you decide.</p>
+          <p className="muted">
+            {sample
+              ? "Typical prices for best-value cars from 2016 or newer. Pick your port to see the delivered price."
+              : "Our best-value cars from 2016 or newer. Prices move fast – ask us to hold a car while you decide."}
+          </p>
         </div>
         <DestinationPicker compact />
       </section>
+      <SampleNotice />
       {result && result.items.length > 0 ? (
-        <div className="grid">{result.items.map((v, i) => <VehicleCard key={v.id} v={v} priority={i < 4} />)}</div>
+        <div className="grid">{result.items.map((v, i) => <VehicleCard key={v.id} v={v} priority={i < 4} sample={sample} />)}</div>
       ) : (
         <p className="empty">Deals are being updated. Please check back shortly or contact us.</p>
       )}

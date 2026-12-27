@@ -1,10 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
-import { getCatalog, inventory, searchVehicles, type InventoryCatalog, type SearchResult } from "@/lib/inventory";
+import { getCatalog, inventory, isSampleInventory, searchVehicles, type InventoryCatalog, type SearchResult } from "@/lib/inventory";
 import { formatNumber } from "@/lib/format";
 import { site } from "@/lib/site";
 import { SearchForm } from "@/components/SearchForm";
 import { VehicleCard } from "@/components/VehicleCard";
+import { SampleNotice } from "@/components/SampleNotice";
 import { DestinationPicker } from "@/components/DestinationPicker";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { DealAlertForm } from "@/components/DealAlertForm";
@@ -44,6 +45,7 @@ export default async function HomePage() {
     latestPosts(3),
   ]);
   const total = latest?.total ?? 0;
+  const sample = isSampleInventory();
 
   return (
     <>
@@ -53,7 +55,7 @@ export default async function HomePage() {
             <p className="hero__kicker">Korean used cars · Direct from Seoul since {site.foundingYear}</p>
             <h1>Buy quality Korean cars at dealer prices – delivered to your port</h1>
             <p className="hero__lead">
-              {total > 0 && <><strong>{formatNumber(total)}</strong> cars ready to ship. </>}
+              {!sample && total > 0 && <><strong>{formatNumber(total)}</strong> cars ready to ship. </>}
               See the total price to your port, approve detailed photos before shipping, and pay only 70% up front.
             </p>
             <div className="hero__actions">
@@ -84,7 +86,8 @@ export default async function HomePage() {
             </div>
             <Link href="/hot-deals">See all deals →</Link>
           </div>
-          <div className="grid">{deals.items.slice(0, 8).map((v) => <VehicleCard key={v.id} v={v} />)}</div>
+          <SampleNotice />
+          <div className="grid">{deals.items.slice(0, 8).map((v) => <VehicleCard key={v.id} v={v} sample={sample} />)}</div>
         </section>
       )}
 
@@ -107,8 +110,8 @@ export default async function HomePage() {
                   {catalog.makes.map((m) => (
                     <li key={m.slug}>
                       <Link href={`/cars/${m.slug}`}>
-                        <span className="brand-grid__name">{m.name}</span>
-                        {counts?.has(m.slug) && <small>{formatNumber(counts.get(m.slug)!)} cars</small>}
+                        <span className="brand-grid__name notranslate" translate="no">{m.name}</span>
+                        {!sample && counts?.has(m.slug) && <small>{formatNumber(counts.get(m.slug)!)} cars</small>}
                       </Link>
                     </li>
                   ))}
@@ -116,7 +119,7 @@ export default async function HomePage() {
               </div>
               {catalog.bodyTypes.length > 0 && (
                 <div className="browse__card">
-                  <h3>Body type</h3>
+                  <h3>Vehicle type</h3>
                   <ul className="link-list">
                     {catalog.bodyTypes.map((b) => <li key={b.value}><Link href={`/cars?body=${b.value}`}>{b.label}</Link></li>)}
                   </ul>
@@ -155,10 +158,10 @@ export default async function HomePage() {
       {latest && latest.items.length > 0 && (
         <section className="container section reveal" aria-labelledby="latest-heading">
           <div className="section__head">
-            <div><p className="eyebrow">Just listed</p><h2 id="latest-heading">New arrivals</h2></div>
-            <Link href="/cars">View all {formatNumber(total)} cars →</Link>
+            <div><p className="eyebrow">{sample ? "Examples" : "Just listed"}</p><h2 id="latest-heading">{sample ? "Popular models" : "New arrivals"}</h2></div>
+            <Link href="/cars">{sample ? "Browse all models →" : `View all ${formatNumber(total)} cars →`}</Link>
           </div>
-          <div className="grid">{latest.items.slice(0, 8).map((v) => <VehicleCard key={v.id} v={v} />)}</div>
+          <div className="grid">{latest.items.slice(0, 8).map((v) => <VehicleCard key={v.id} v={v} sample={sample} />)}</div>
         </section>
       )}
 

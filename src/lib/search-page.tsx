@@ -6,6 +6,7 @@ import {
   InventoryUnavailableError,
   getCatalog,
   getModels,
+  isSampleInventory,
   searchVehicles,
   type InventoryCatalog,
   type ModelOption,
@@ -17,6 +18,7 @@ import { formatNumber } from "@/lib/format";
 import { site, absoluteUrl } from "@/lib/site";
 import { SearchForm } from "@/components/SearchForm";
 import { VehicleCard } from "@/components/VehicleCard";
+import { SampleNotice } from "@/components/SampleNotice";
 import { Pagination } from "@/components/Pagination";
 import { JsonLd } from "@/components/JsonLd";
 import { FilterPanel } from "@/components/FilterPanel";
@@ -64,8 +66,8 @@ export function searchHeading({ f, catalog, models }: Pick<SearchContext, "f" | 
   const make = catalog.makes.find((m) => m.slug === f.make);
   const model = models.find((m) => m.slug === f.model);
   const body = catalog.bodyTypes.find((b) => b.value === f.body);
-  const subject = make && model ? `${make.name} ${model.name}` : make ? make.name : body ? body.label : "Korean used cars";
-  return `${subject} for export`;
+  const subject = make && model ? `${make.name} ${model.name}` : make ? make.name : body ? body.label : "";
+  return subject ? `${subject} for export` : "Used cars from Korea for export";
 }
 
 async function safeSearch(f: SearchFilters): Promise<SearchResult | null> {
@@ -88,14 +90,15 @@ export async function searchMetadata(ctx: SearchContext): Promise<Metadata> {
   const total = result?.total ?? 0;
   const heading = searchHeading(ctx);
   const landing = buildSearchUrl({ make: f.make, model: f.model });
-  const indexable = !hasExtraFilters(f) && f.sort === "newest" && total > 0;
+  const sample = isSampleInventory();
+  const indexable = !sample && !hasExtraFilters(f) && f.sort === "newest" && total > 0;
   const canonical = indexable ? buildSearchUrl({ make: f.make, model: f.model, page: f.page }) : landing;
   const pageSuffix = f.page > 1 ? ` – Page ${f.page}` : "";
-  const subject = heading.replace(/ for export$/, "");
+  const subject = heading.replace(/ for export$/, "").replace(/^Used cars from Korea$/, "used cars");
 
   return {
     title: `${heading}${pageSuffix}`,
-    description: `Browse ${total ? `${formatNumber(total)} ` : ""}${subject} available in South Korea. We buy on your behalf, inspect on site and ship worldwide – ${site.name}.`,
+    description: `Browse ${total && !sample ? `${formatNumber(total)} ` : ""}${subject} available in South Korea. We buy on your behalf, inspect on site and ship worldwide – ${site.name}.`,
     alternates: { canonical },
     robots: indexable ? undefined : { index: false, follow: true },
     openGraph: { title: heading, url: absoluteUrl(canonical) },
@@ -115,6 +118,7 @@ export async function SearchView({ ctx }: { ctx: SearchContext }) {
     ...(make ? [{ name: make.name, url: `/cars/${make.slug}` }] : []),
     ...(make && model ? [{ name: model.name, url: `/cars/${make.slug}/${model.slug}` }] : []),
   ];
+  const sample = isSampleInventory();
   const activeCount = (["q", "make", "model", "body", "fuel", "trans", "yearMin", "yearMax", "priceMin", "priceMax", "kmMax"] as const)
     .filter((k) => f[k] !== undefined).length;
 
@@ -130,7 +134,7 @@ export async function SearchView({ ctx }: { ctx: SearchContext }) {
       <nav aria-label="Breadcrumb" className="breadcrumb">
         <ol>
           {crumbs.map((c, i) => (
-            <li key={c.url}>
+            <li key={c.url} {...(i > 1 && { className: "notranslate", translate: "no" as const })}>
               {i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <Link href={c.url}>{c.name}</Link>}
             </li>
           ))}
@@ -149,17 +153,17 @@ export async function SearchView({ ctx }: { ctx: SearchContext }) {
             <h1 id="results-heading">{heading}</h1>
             {result && (
               <p aria-live="polite">
-                <strong>{formatNumber(result.total)}</strong> vehicles found
-                {result.pageCount > 1 && ` · page ${result.page} of ${formatNumber(result.pageCount)}`}
+                {`${formatNumber(result.total)} ${sample ? "example listings" : "vehicles found"}${result.pageCount > 1 ? ` · page ${result.page} of ${formatNumber(result.pageCount)}` : ""}`}
               </p>
             )}
           </header>
+          <SampleNotice />
           <DestinationPicker compact />
 
           {make && !model && models.length > 0 && (
             <nav className="chips" aria-label={`${make.name} models`}>
               {models.map((md) => (
-                <Link key={md.slug} href={`/cars/${make.slug}/${md.slug}`} className="chip">{md.name}</Link>
+                <Link key={md.slug} href={`/cars/${make.slug}/${md.slug}`} className="chip notranslate" translate="no">{md.name}</Link>
               ))}
             </nav>
           )}
@@ -171,7 +175,7 @@ export async function SearchView({ ctx }: { ctx: SearchContext }) {
             </div>
           ) : result.items.length ? (
             <div className="grid">
-              {result.items.map((v, i) => <VehicleCard key={v.id} v={v} priority={i < 3} />)}
+              {result.items.map((v, i) => <VehicleCard key={v.id} v={v} priority={i < 3} sample={sample} />)}
             </div>
           ) : (
             <div className="empty">

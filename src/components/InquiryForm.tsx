@@ -65,11 +65,12 @@ export function InquiryForm({ token, vehicleId, defaultSubject }: Props) {
         {err("message") && <small id="message-err" className="field__error">{err("message")}</small>}
       </label>
 
-      {q && <p className="notice notice--info">Your estimate will be attached: {quoteSummary(q)}</p>}
+      {q && <p className="notice notice--info"><span>Your estimate will be attached:</span> <span className="notranslate" translate="no">{quoteSummary(q)}</span></p>}
       {state.status === "error" && <p className="notice notice--error" role="alert">{state.message}</p>}
       <button type="submit" className="btn btn--primary" disabled={pending}>
         {pending ? "Sending…" : "Send inquiry"}
       </button>
+      <p className="muted field--wide">We use your details only to answer you. <a href="/privacy">Privacy policy</a></p>
     </form>
   );
 }

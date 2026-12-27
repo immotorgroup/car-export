@@ -1,13 +1,15 @@
 import type { MetadataRoute } from "next";
-import { getCatalog, getModels, inventory } from "@/lib/inventory";
+import { getCatalog, getModels, inventory, isSampleInventory } from "@/lib/inventory";
 import { absoluteUrl } from "@/lib/site";
 
 export const revalidate = 86_400;
 
 // 색인 대상만 넣는다: 고정 페이지, 제조사/모델 랜딩, 차량 상세(최신 일부).
-// 필터 조합 URL은 넣지 않는다.
+// 필터 조합 URL은 넣지 않는다. 예시 재고일 때는 차량 관련 페이지를 모두 뺀다.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const fixed = ["/", "/cars", "/hot-deals", "/why-im", "/how-it-works", "/about", "/contact"].map((p) => ({ url: absoluteUrl(p) }));
+  const sample = isSampleInventory();
+  const fixed = ["/", ...(sample ? [] : ["/cars", "/hot-deals"]), "/auction", "/signup", "/why-im", "/how-it-works", "/about", "/contact", "/privacy"].map((p) => ({ url: absoluteUrl(p) }));
+  if (sample) return fixed;
   try {
     const catalog = await getCatalog();
     const modelPages = (

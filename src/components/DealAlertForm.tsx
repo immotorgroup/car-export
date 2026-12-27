@@ -33,6 +33,7 @@ export function DealAlertForm() {
       </label>
       {state.status === "error" && <p className="notice notice--error" role="alert">{state.message}</p>}
       <button type="submit" className="btn btn--accent" disabled={pending || !token}>{pending ? "Sending…" : "Send me deals"}</button>
+      <p className="muted alert-form__privacy"><a href="/privacy">Privacy policy</a></p>
     </form>
   );
 }

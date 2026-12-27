@@ -30,7 +30,7 @@ const nav = [
   { href: "/cars", label: "Search cars" },
   { href: "/hot-deals", label: "Hot deals" },
   { href: "/auction", label: "Auction" },
-  { href: "/why-im", label: "Why IM" },
+  { href: "/why-im", label: "Why choose us" },
   { href: "/how-it-works", label: "How to buy" },
   ...(blogUrl ? [{ href: blogUrl, label: "Blog" }] : []),
   { href: "/contact", label: "Contact" },
@@ -71,12 +71,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <div className="topbar">
           <div className="container topbar__inner">
             <p className="topbar__bank">
-              <span aria-hidden="true">🔒</span> Our bank accounts are all in Korea and the beneficiary is always <strong>&quot;{site.legalName}&quot;</strong>
+              <span aria-hidden="true">🔒</span> Our bank accounts are all in Korea and the beneficiary is always <strong className="notranslate" translate="no">&quot;{site.legalName}&quot;</strong>
             </p>
             <KoreaClock />
             <span className="topbar__item">
               <span className="topbar__label">USD/KRW</span>
-              <strong>₩{fx.rate.toLocaleString("en-US", { maximumFractionDigits: 2 })}</strong>
+              <strong className="notranslate" translate="no">{`₩${fx.rate.toLocaleString("en-US", { maximumFractionDigits: 2 })}`}</strong>
             </span>
             <LanguageSwitcher />
           </div>
@@ -85,7 +85,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="container site-header__inner">
             <Link href="/" className="logo" aria-label={`${site.name} – home`}>
               <img src="/brand/logo.png" alt="" width={44} height={44} className="logo__img" />
-              <span>IM MOTOR GROUP</span>
+              <span className="notranslate" translate="no">IM MOTOR GROUP</span>
             </Link>
             <nav aria-label="Main">
               <ul className="site-nav">
@@ -120,7 +120,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <img src="/brand/logo.png" alt={site.name} width={56} height={56} />
               <p>{site.tagline}</p>
             </div>
-            <address>
+            <address className="notranslate" translate="no">
               <strong>{site.legalName}</strong><br />
               {site.contact.address.street}, {site.contact.address.city}, South Korea<br />
               WhatsApp <a href={whatsappHref(site.contact.whatsapp)} rel="noopener">{site.contact.whatsapp}</a><br />
@@ -130,6 +130,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <ul>
                 {nav.map((n) => <li key={n.href}><Link href={n.href}>{n.label}</Link></li>)}
                 <li><Link href="/about">About us</Link></li>
+                <li><Link href="/privacy">Privacy policy</Link></li>
               </ul>
             </nav>
           </div>

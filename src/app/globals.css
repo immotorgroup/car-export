@@ -314,7 +314,7 @@ abbr[title] { text-decoration: none; color: var(--c-error); }
 .notice--info { background: var(--c-tint); color: var(--c-navy); }
 
 @media (max-width: 960px) {
-  .hero__grid, .browse, .alert-box { grid-template-columns: 1fr; }
+  .hero__grid, .browse, .alert-box { grid-template-columns: minmax(0, 1fr); }
   .buyers { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 640px) {
@@ -450,7 +450,7 @@ html.js-reveal .reveal.is-visible { opacity: 1; transform: none; }
 .salvage-list li::before { content: "• "; color: var(--c-accent); font-weight: 800; }
 
 /* language switcher */
-.lang-select { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+.lang-select { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto; }
 .lang-select select { background: transparent; color: inherit; border: 1px solid rgb(255 255 255 / .35); border-radius: 6px; padding: 2px 6px; font: inherit; font-size: .8rem; cursor: pointer; }
 .lang-select option { color: #0f172a; }
 .lang-footer ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 16px 0 0; margin: 16px 0 0; border-top: 1px solid rgb(255 255 255 / .12); }
@@ -464,3 +464,32 @@ body { top: 0 !important; }
 /* RTL(아랍어): 화면 밖 숨김 요소가 가로 스크롤을 만들지 않게 */
 .hp { position: absolute !important; left: auto !important; right: auto !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .site-footer .lang-footer ul { display: flex; grid-template-columns: none; }
+
+.sample-notice { margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.alert-form__privacy { margin: 0; font-size: .82rem; }
+/* 번역하면 앞 공백이 사라지므로 여백으로 띄운다 */
+html[class*="translated-"] :is(.buybox__total span span, .card__total small span, .inquiry .notice--info .notranslate),
+html[class*="translated-"] .topbar__bank strong { margin-inline-start: .3em; }
+.lang-footer__label { color: #fff; font-size: .82rem; font-weight: 700; }
+/* 금액·회사명은 아랍어 화면에서도 왼쪽→오른쪽으로 읽히게 */
+[dir="rtl"] :is(strong, dd, span)[translate="no"] { unicode-bidi: isolate; direction: ltr; }
+[dir="rtl"] :is(h1, h3, p, address)[translate="no"] { direction: ltr; text-align: right; }
+[dir="rtl"] .topbar__bank { margin: 0 0 0 auto; }
+[dir="rtl"] .promo-bar__list { margin: 0 0 0 auto; }
+[dir="rtl"] .promo-bar__inner { padding-right: 0; padding-left: 36px; }
+[dir="rtl"] .promo-bar__close { right: auto; left: 0; }
+/* 번역문은 영어보다 길다: 머리글이 여러 줄로 깨지지 않게 줄인다 */
+@media (min-width: 961px) {
+  html[class*="translated-"] .promo-bar__list,
+  html[class*="translated-"] .site-header__cta .btn--pill { display: none; }
+  html[class*="translated-"] .promo-bar__deal { margin-inline-end: auto; }
+  html[class*="translated-"] .promo-bar .btn { white-space: nowrap; }
+  html[class*="translated-"] .topbar__label,
+  html[class*="translated-"] .logo > span { display: none; }
+  html[class*="translated-"] .topbar__inner { gap: 14px; }
+  html[class*="translated-"] .site-header__inner { flex-wrap: nowrap; }
+  html[class*="translated-"] .site-nav { gap: 4px 16px; }
+  html[class*="translated-"] .site-nav a { font-size: .9rem; padding: 2px 0; }
+}
+h1, h2 { overflow-wrap: break-word; }
+.logo { white-space: nowrap; }

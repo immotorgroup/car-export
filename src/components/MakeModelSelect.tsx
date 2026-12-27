@@ -38,9 +38,9 @@ export function MakeModelSelect({ makes, make, model, initialModels }: Props) {
   return (
     <>
       <label className="field">
-        <span>Make</span>
+        <span>Brand</span>
         <select name="make" value={selectedMake} onChange={(e) => setSelectedMake(e.target.value)}>
-          <option value="">All makes</option>
+          <option value="">All brands</option>
           {groups.map((g) => (
             <optgroup key={g.label} label={g.label}>
               {g.items.map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}
@@ -57,7 +57,7 @@ export function MakeModelSelect({ makes, make, model, initialModels }: Props) {
           disabled={!models.length}
           aria-busy={loading}
         >
-          <option value="">{loading ? "Loading…" : models.length ? "All models" : "Select a make first"}</option>
+          <option value="">{loading ? "Loading…" : models.length ? "All models" : "Select a brand first"}</option>
           {models.map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}
         </select>
       </label>
