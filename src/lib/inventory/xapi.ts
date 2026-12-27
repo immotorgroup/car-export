@@ -1,5 +1,6 @@
 import "server-only";
 import { krwToUsd, usdToKrw } from "../pricing";
+import { syncPricingRate } from "../fx";
 import {
   InventoryUnavailableError,
   slugify,
@@ -244,6 +245,7 @@ export const xapiProvider: InventoryProvider = {
   },
 
   async search(f: SearchFilters, pageSize: number) {
+    await syncPricingRate();
     const r = await raw();
     const limit = Math.min(pageSize, 50);
     const maxPage = Math.max(1, Math.floor(DEPTH_LIMIT / limit));
@@ -284,6 +286,7 @@ export const xapiProvider: InventoryProvider = {
   },
 
   async getVehicle(id) {
+    await syncPricingRate();
     const parsed = parseId(id);
     if (!parsed) return undefined;
     const car = await api<ApiCar>(`v1/cars/${parsed.num}`, { source: parsed.source, lang: "en" }, TTL.vehicle);
@@ -294,6 +297,7 @@ export const xapiProvider: InventoryProvider = {
   },
 
   async similar(v, limit) {
+    await syncPricingRate();
     const parsed = parseId(v.id);
     if (parsed?.source === "encar") {
       try {

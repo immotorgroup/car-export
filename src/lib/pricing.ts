@@ -15,13 +15,19 @@ export const pricing = {
   fixedFeeKrw: Number(process.env.PRICE_FIXED_FEE_KRW ?? 0) || 0,
 };
 
+/** 이번 요청에 쓰는 환율. PRICE_KRW_PER_USD가 없으면 실시간 환율로 갱신된다 (lib/fx.ts). */
+let activeKrwPerUsd = pricing.krwPerUsd;
+export function setActiveRate(rate: number) {
+  if (Number.isFinite(rate) && rate > 500 && rate < 5000) activeKrwPerUsd = rate;
+}
+
 export function krwToUsd(krw: number | null | undefined): number | null {
   if (!krw || krw <= 0) return null;
-  const usd = ((krw * (1 + pricing.markupPct / 100)) + pricing.fixedFeeKrw) / pricing.krwPerUsd;
+  const usd = ((krw * (1 + pricing.markupPct / 100)) + pricing.fixedFeeKrw) / activeKrwPerUsd;
   return Math.round(usd / 50) * 50;
 }
 
 /** 검색 필터용 역변환 (USD 예산 → 국내 판매가 KRW) */
 export function usdToKrw(usd: number): number {
-  return Math.max(0, Math.round((usd * pricing.krwPerUsd - pricing.fixedFeeKrw) / (1 + pricing.markupPct / 100)));
+  return Math.max(0, Math.round((usd * activeKrwPerUsd - pricing.fixedFeeKrw) / (1 + pricing.markupPct / 100)));
 }

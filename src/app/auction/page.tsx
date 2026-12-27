@@ -10,13 +10,21 @@ export const metadata: Metadata = {
 };
 
 // 보증금 금액은 영업 정책: 환경변수로 정한다 (없으면 "상담 시 안내" 문구)
-const DEPOSIT = Number(process.env.AUCTION_DEPOSIT_USD ?? 0) || 0;
+const DEPOSIT = Number(process.env.AUCTION_DEPOSIT_USD ?? 5000) || 5000;
 
 const AUCTIONS = [
-  { name: "Hyundai Glovis Autobell", note: "One of Korea's largest dealer auctions" },
+  { name: "Hyundai Glovis Autobell", note: "Dealer auction by Hyundai Glovis" },
   { name: "Lotte Auto Auction", note: "Large weekly dealer auction" },
   { name: "K Car Auction", note: "Dealer auction run by K Car" },
   { name: "Autohub Auction", note: "Dealer auction" },
+  { name: "HeyDealer", note: "Online dealer bidding platform" },
+];
+
+const SALVAGE_TYPES = [
+  "Accident-damaged vehicles",
+  "Salvage and insurance total-loss vehicles",
+  "Non-running vehicles",
+  "Vehicles sold for parts, dismantling or recycling",
 ];
 
 const STEPS = [
@@ -41,6 +49,7 @@ export default function AuctionPage() {
         <div className="container">
           <p className="eyebrow eyebrow--light">For professional buyers</p>
           <h1>Buy from Korean car auctions</h1>
+          <p className="auction-deposit">A US${DEPOSIT.toLocaleString("en-US")} deposit is required before bidding.</p>
           <p className="hero__lead">
             Thousands of cars go through Korea&apos;s dealer auctions every week. {site.name} gives experienced importers access – we evaluate, bid, pay and ship for you.
           </p>
@@ -58,7 +67,7 @@ export default function AuctionPage() {
           <ul className="auction-list">
             {AUCTIONS.map((a) => <li key={a.name}><strong>{a.name}</strong><span>{a.note}</span></li>)}
           </ul>
-          <p className="muted">Ask us which auctions we can bid at for you this week and for the latest schedule.</p>
+          <p className="muted">Auctions run on different weekdays – ask us for this week&apos;s schedule and auction lists.</p>
         </section>
 
         <section className="section reveal" aria-labelledby="steps-heading">
@@ -69,6 +78,17 @@ export default function AuctionPage() {
               <li key={s.t}><span className="step-cards__num">{String(i + 1).padStart(2, "0")}</span><strong>{s.t}</strong><p>{s.b}</p></li>
             ))}
           </ol>
+        </section>
+
+        <section className="section reveal" aria-labelledby="salvage-heading">
+          <p className="eyebrow">Special auctions</p>
+          <h2 id="salvage-heading">Damaged, salvage &amp; parts vehicles</h2>
+          <p>We also give experienced importers access to special auctions for damaged and salvage vehicles in Korea:</p>
+          <ul className="link-list salvage-list">{SALVAGE_TYPES.map((t) => <li key={t}>{t}</li>)}</ul>
+          <p className="muted">
+            Condition can be hard to verify completely and no cancellation, return or claim is accepted after a successful bid.
+            Flood-damaged and some total-loss vehicles may be restricted by Korean law – we only buy vehicles that can be legally purchased and exported.
+          </p>
         </section>
 
         <section className="section reveal warn-box" aria-labelledby="rules-heading">

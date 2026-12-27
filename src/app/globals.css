@@ -445,3 +445,6 @@ html.js-reveal .reveal.is-visible { opacity: 1; transform: none; }
 .blog-cards img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: var(--c-surface); }
 .blog-cards__body { display: grid; gap: 6px; padding: 14px 16px 18px; }
 .blog-cards__body span { color: var(--c-muted); font-size: .9rem; }
+.auction-deposit { display: inline-block; background: rgb(255 183 3 / .15); border: 1px solid rgb(255 183 3 / .5); color: #ffd98a; border-radius: 999px; padding: 6px 14px; font-weight: 700; margin: 0 0 14px; }
+.salvage-list li { padding: 4px 0; }
+.salvage-list li::before { content: "• "; color: var(--c-accent); font-weight: 800; }
