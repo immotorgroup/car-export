@@ -5,7 +5,7 @@ import { xapiProvider } from "./xapi";
 import { stockProvider } from "./stock";
 import { STOCK_ID, publicVehicles } from "../stock/listings";
 import { storageReady } from "../stock/store";
-import { InventoryUnavailableError, type InventoryProvider, type SearchFilters } from "./types";
+import { InventoryUnavailableError, type InventoryProvider, type SearchFilters, type Vehicle } from "./types";
 
 export * from "./types";
 
@@ -49,6 +49,15 @@ export const getVehicle = cache(async (id: string) =>
 );
 const searchCached = cache(async (key: string) => (await inventory()).search(JSON.parse(key) as SearchFilters, PAGE_SIZE));
 export const searchVehicles = (f: SearchFilters) => searchCached(JSON.stringify(f));
+
+/** 가격을 내린 차를 먼저, 그다음 2016년식 이후의 싼 차 */
+export async function hotDeals(): Promise<Vehicle[]> {
+  const best = searchVehicles({ sort: "price_asc", yearMin: 2016, page: 1 });
+  if (!(await getCatalog()).extended) return (await best).items;
+  const reduced = (await searchVehicles({ sort: "price_asc", deal: 1, page: 1 })).items;
+  const seen = new Set(reduced.map((v) => v.id));
+  return [...reduced, ...(await best).items.filter((v) => !seen.has(v.id))].slice(0, PAGE_SIZE);
+}
 
 /** slug(예: e42662587-2022-kia-sportage-...)에서 재고번호를 꺼낸다 */
 export const idFromSlug = (slug: string) => slug.split("-")[0]?.toUpperCase() ?? "";

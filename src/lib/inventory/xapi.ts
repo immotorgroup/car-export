@@ -237,6 +237,7 @@ export const xapiProvider: InventoryProvider = {
       transmissions: toOptions(r.filters.transmissions),
       sorts: (Object.keys(r.sortMap) as SortKey[]).filter((k) => r.sortMap[k]),
       keyword: false,
+      extended: false,
     };
   },
 

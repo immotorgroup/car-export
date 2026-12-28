@@ -20,11 +20,24 @@ const schema = z.object({
   country: z.string().trim().min(2, "Please enter your country").max(60),
   port: z.string().trim().max(60).optional().or(z.literal("")),
   subject: z.string().trim().min(3, "Please add a subject").max(150),
-  message: z.string().trim().min(10, "Please write at least 10 characters").max(3000),
+  message: z.string().trim().max(3000),
+  intent: z.enum(["quote", "buy", "notify"]).catch("quote"),
+  consignee: z.string().trim().max(120).optional().or(z.literal("")),
+  address: z.string().trim().max(300).optional().or(z.literal("")),
   coupon: z.string().trim().max(30).regex(/^[A-Za-z0-9-]*$/, "Letters, numbers and - only").optional().or(z.literal("")),
   quote: z.string().trim().max(400).optional().or(z.literal("")),
-  vehicleId: z.string().regex(/^(KA|E|K)\d{4,12}$/).optional().or(z.literal("")),
+  vehicleId: z.string().regex(/^(IM|KA|E|K)\d{4,12}$/).optional().or(z.literal("")),
+}).superRefine((d, ctx) => {
+  // 구매·알림 신청은 메시지 없이도 받는다
+  if (d.intent === "quote" && d.message.length < 10) ctx.addIssue({ code: "custom", path: ["message"], message: "Please write at least 10 characters" });
+  if (d.intent === "buy" && (d.consignee ?? "").length < 2) ctx.addIssue({ code: "custom", path: ["consignee"], message: "Please enter the name for the documents" });
 });
+
+const DONE = {
+  quote: "Thank you! We will reply within 24 hours.",
+  buy: "Thank you! We will check that the car is still available and email your proforma invoice. Please do not send any money before you receive it.",
+  notify: "Thank you! We will email you if this car becomes available again.",
+};
 
 // 간단한 메모리 기반 IP 제한 (서버 1대 기준). 여러 대로 늘리면 Redis 등으로 옮긴다.
 const hits = new Map<string, number[]>();
@@ -38,7 +51,7 @@ function rateLimited(ip: string, limit = 5, windowMs = 10 * 60 * 1000) {
 
 export async function submitInquiry(_prev: InquiryState, formData: FormData): Promise<InquiryState> {
   const values: Record<string, string> = {};
-  for (const key of ["name", "email", "phone", "country", "port", "coupon", "subject", "message"]) {
+  for (const key of ["name", "email", "phone", "country", "port", "coupon", "subject", "message", "intent", "consignee", "address"]) {
     values[key] = String(formData.get(key) ?? "").slice(0, 3000);
   }
 
@@ -70,5 +83,5 @@ export async function submitInquiry(_prev: InquiryState, formData: FormData): Pr
     return { status: "error", message: "Sorry, we could not send your message. Please email us directly.", values };
   }
 
-  return { status: "ok", message: "Thank you! We will reply within 24 hours." };
+  return { status: "ok", message: DONE[parsed.data.intent] };
 }

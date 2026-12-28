@@ -119,7 +119,7 @@ export async function SearchView({ ctx }: { ctx: SearchContext }) {
     ...(make && model ? [{ name: model.name, url: `/cars/${make.slug}/${model.slug}` }] : []),
   ];
   const sample = await isSampleInventory();
-  const activeCount = (["q", "make", "model", "body", "fuel", "trans", "yearMin", "yearMax", "priceMin", "priceMax", "kmMax"] as const)
+  const activeCount = (["q", "make", "model", "body", "fuel", "trans", "yearMin", "yearMax", "priceMin", "priceMax", "kmMax", "drive", "ccMax", "seatsMin", "deal"] as const)
     .filter((k) => f[k] !== undefined).length;
 
   return (

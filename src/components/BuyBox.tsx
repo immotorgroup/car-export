@@ -3,6 +3,7 @@
 import { formatUsd } from "@/lib/format";
 import { DESTINATIONS, destLabel, freightFactor, INSPECTION_USD, INSURANCE_PCT } from "@/lib/shipping";
 import { site, whatsappHref } from "@/lib/site";
+import { saving, type VehicleStatus } from "@/lib/inventory/types";
 import { useQuote } from "./QuoteContext";
 
 interface Props {
@@ -11,16 +12,19 @@ interface Props {
   stockId: string;
   title: string;
   url: string;
-  sold: boolean;
+  status: VehicleStatus;
+  wasPriceUsd?: number;
   /** 예시 매물: "이 차"가 아니라 "이런 차" 문의로 바꾼다 */
   sample?: boolean;
 }
 
 /** 차량 상세의 가격·총액 계산 박스 + 핵심 CTA (문의 / WhatsApp). */
-export function BuyBox({ priceUsd, body, stockId, title, url, sold, sample }: Props) {
+export function BuyBox({ priceUsd, body, stockId, title, url, status, sample, wasPriceUsd }: Props) {
   const ctx = useQuote();
   if (!ctx) return null;
-  const { dest, setDest, inspection, setInspection, insurance, setInsurance, q } = ctx;
+  const { dest, setDest, inspection, setInspection, insurance, setInsurance, q, check, setIntent } = ctx;
+  const off = status === "sold" ? null : saving({ priceUsd, wasPriceUsd });
+  const canBuy = !sample && status === "available" && Boolean(priceUsd) && check?.level !== "stop";
   const quoteOnly = freightFactor(body) === null;
   const waText = `Hello ${site.name}, ${sample ? `I'm looking for a car like ${title}` : `I'm interested in ${title} (Stock #${stockId})`}${q ? ` delivered to ${q.dest.port}, ${q.dest.country}` : ""}. ${url}`;
 
@@ -30,6 +34,12 @@ export function BuyBox({ priceUsd, body, stockId, title, url, sold, sample }: Pr
         <span>{sample ? "Example price (FOB Korea)" : "Car price (FOB Korea)"}</span>
         {priceUsd ? <strong className="notranslate" translate="no">{formatUsd(priceUsd)}</strong> : <strong>On request</strong>}
       </div>
+
+      {off && (
+        <p className="buybox__off">
+          <span>Price reduced</span> <s className="notranslate" translate="no">{formatUsd(wasPriceUsd!)}</s> <strong className="badge badge--off">{`Save ${formatUsd(off.usd)} (${off.pct}%)`}</strong>
+        </p>
+      )}
 
       {priceUsd && !quoteOnly ? (
         <>
@@ -59,12 +69,20 @@ export function BuyBox({ priceUsd, body, stockId, title, url, sold, sample }: Pr
             <span>Total price <span className="notranslate" translate="no">{`(${q?.incoterm ?? (insurance ? "CIF" : "C&F")})`}</span></span>
             {q ? <strong key="total" className="notranslate" translate="no">{formatUsd(q.totalUsd)}</strong> : <strong key="none">Select port</strong>}
           </div>
+          {check && (
+            <p key={dest} className={`import-check import-check--${check.level}`} role={check.level === "stop" ? "alert" : undefined}>
+              <span>{check.text}</span> <small>Import rules change. Confirm with your customs agent before you pay.</small>
+            </p>
+          )}
         </>
       ) : null}
       {quoteOnly && <p className="muted">Trucks, buses and machinery ship by container or bulk vessel – we will quote the freight for your port.</p>}
 
-      <a href="#inquiry" className="btn btn--accent btn--block">
-        {sample ? "Find me a car like this" : sold ? "Find me a similar car" : q ? "Get this price – Inquire now" : "Inquire now"}
+      {canBuy && (
+        <a href="#inquiry" className="btn btn--accent btn--block" onClick={() => setIntent("buy")}>Buy this car – request invoice</a>
+      )}
+      <a href="#inquiry" className={`btn btn--block ${canBuy ? "btn--ghost" : "btn--accent"}`} onClick={() => setIntent(status === "reserved" ? "notify" : "quote")}>
+        {sample ? "Find me a car like this" : status === "sold" ? "Find me a similar car" : status === "reserved" ? "Notify me if it becomes available" : "Ask a question"}
       </a>
       <a href={whatsappHref(site.contact.whatsapp, waText)} className="btn btn--wa btn--block" target="_blank" rel="noopener">
         Ask on WhatsApp

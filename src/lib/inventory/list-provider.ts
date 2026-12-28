@@ -1,6 +1,6 @@
 import "server-only";
 import { BODY_TYPES, FUEL_TYPES, LABELS, MAKES, TRANSMISSIONS } from "../catalog";
-import { SORTS, type InventoryProvider, type MakeOption, type ModelOption, type SearchFilters, type SortKey, type Vehicle } from "./types";
+import { SORTS, saving, type InventoryProvider, type MakeOption, type ModelOption, type SearchFilters, type SortKey, type Vehicle } from "./types";
 
 const labelOf = (labels: Record<string, string>, value: string) => labels[value];
 
@@ -15,6 +15,10 @@ function matches(v: Vehicle, f: SearchFilters): boolean {
   if (f.priceMin && (v.priceUsd ?? 0) < f.priceMin) return false;
   if (f.priceMax && (v.priceUsd ?? Infinity) > f.priceMax) return false;
   if (f.kmMax && v.mileageKm > f.kmMax) return false;
+  if (f.drive && (!v.drive || (v.drive === "AWD") !== (f.drive === "4wd"))) return false;
+  if (f.ccMax && (v.engineCc ?? Infinity) > f.ccMax) return false;
+  if (f.seatsMin && (v.seats ?? 0) < f.seatsMin) return false;
+  if (f.deal && !saving(v)) return false;
   if (f.q) {
     const hay = `${v.id} ${v.year} ${v.make} ${v.model} ${v.trim ?? ""} ${v.color ?? ""}`.toLowerCase();
     if (!f.q.toLowerCase().split(/\s+/).every((t) => hay.includes(t))) return false;
@@ -58,6 +62,7 @@ export function createListProvider(id: string, load: () => Promise<Vehicle[]>): 
         transmissions: toOptions(TRANSMISSIONS, LABELS.transmission),
         sorts: [...SORTS],
         keyword: true,
+        extended: true,
       };
     },
 

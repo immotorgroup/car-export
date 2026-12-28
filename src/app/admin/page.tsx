@@ -6,7 +6,7 @@ import { StockForm } from "@/components/StockForm";
 import { usdKrw } from "@/lib/fx";
 import { absoluteUrl } from "@/lib/site";
 import { MIN_PASSWORD, adminReady, dealerKey, isAdmin } from "@/lib/stock/auth";
-import { ACCIDENT_KO, BODY_KO, COLOR_KO, DRIVE_KO, FUEL_KO, HISTORY_KO, OPTION_KO, REGION_KO, SALE_KO, STATUS_KO, TRANS_KO, ko, photoUrl } from "@/lib/stock/fields";
+import { ACCIDENT_KO, BODY_KO, COLOR_KO, DEFECT_KO, DRIVE_KO, FUEL_KO, HISTORY_KO, OPTION_KO, REGION_KO, SALE_KO, STATUS_KO, TRANS_KO, ko, photoUrl } from "@/lib/stock/fields";
 import { readDb, type Dealer, type Listing } from "@/lib/stock/listings";
 import { storageReady } from "@/lib/stock/store";
 
@@ -160,9 +160,11 @@ function ListingCard({ l, dealer, rate }: { l: Listing; dealer?: Dealer; rate: n
           <p>{specs.join(" | ")}</p>
           <p>{[l.vin, l.plate, l.id].filter(Boolean).join(" | ")}</p>
           {l.history?.length ? <p className="mg__warn">⚠ {l.history.map((h) => ko(HISTORY_KO, h)).join(", ")}</p> : null}
+          {l.defects && <p className={l.defects.length ? "mg__warn" : undefined}>하자: {l.defects.length ? l.defects.map((d) => ko(DEFECT_KO, d)).join(", ") : "없음"}</p>}
           {onSite && <p><Link href={`/vehicle/${l.id.toLowerCase()}`} target="_blank">사이트에서 보기</Link></p>}
           <dl className="mg__prices">
             <div><dt>희망가</dt><dd>{l.dealerPriceManwon.toLocaleString("ko-KR")}만원 <small>약 ${costUsd.toLocaleString("en-US")}</small></dd></div>
+            {l.wasPriceUsd ? <div><dt>할인 표시 중</dt><dd>${l.wasPriceUsd.toLocaleString("en-US")} → ${l.priceUsd?.toLocaleString("en-US")}</dd></div> : null}
             {l.discountManwon ? <div><dt>최대 할인 가능액</dt><dd>{l.discountManwon.toLocaleString("ko-KR")}만원</dd></div> : null}
           </dl>
         </div>

@@ -13,16 +13,22 @@ export const emailConfigured = () => Boolean(process.env.RESEND_API_KEY && proce
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
+/** 메일 제목만 보고 급한 문의를 구분할 수 있게 한다 */
+const INTENT: Record<string, string> = { buy: "구매 신청 – 인보이스 요청", notify: "예약 풀리면 알림 요청" };
+
 export async function sendInquiryEmail(r: InquiryRecord): Promise<boolean> {
   const vehicleUrl = r.vehicleId ? `${site.url}/vehicle/${r.vehicleId.toLowerCase()}` : undefined;
   const rows: [string, string | undefined][] = [
     ["Type", r.type],
+    ["Request", INTENT[r.intent ?? ""]],
     ["Name", r.name],
     ["Email", r.email],
     ["Phone / WhatsApp", r.phone],
     ["Country", r.country],
     ["Destination port", r.port],
     ["Vehicle", r.vehicleId],
+    ["Name on documents", r.consignee],
+    ["Address on documents", r.address],
     ["Customer's estimate", r.quote],
     ["Coupon", r.coupon],
     ["Received", r.receivedAt],
@@ -39,7 +45,7 @@ export async function sendInquiryEmail(r: InquiryRecord): Promise<boolean> {
     <p style="color:#5b6270;font-size:12px">Reply to this email to answer the customer directly.</p>`;
   const text = [...filled.map(([k, v]) => `${k}: ${v}`), vehicleUrl ?? "", "", r.message ?? ""].join("\n");
 
-  return sendEmail({ subject: `[Inquiry] ${r.subject ?? ""} – ${r.name ?? ""} (${r.country ?? ""})`, html, text, replyTo: r.email });
+  return sendEmail({ subject: `[${INTENT[r.intent ?? ""] ?? "Inquiry"}] ${r.subject ?? ""} – ${r.name ?? ""} (${r.country ?? ""})`, html, text, replyTo: r.email });
 }
 
 /** 딜러가 매물을 올리면 회사에 알린다. */

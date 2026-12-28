@@ -19,7 +19,7 @@ export default function PrivacyPage() {
 
       <h2>What we collect</h2>
       <ul>
-        <li><strong>Inquiries:</strong> name, email, phone or WhatsApp number, country, destination port, coupon code and your message.</li>
+        <li><strong>Inquiries:</strong> name, email, phone or WhatsApp number, country, destination port, coupon code and your message. If you ask for a proforma invoice, also the name and address for the documents.</li>
         <li><strong>Free sign-up:</strong> name, email, WhatsApp number, country, buyer type and the car you are looking for.</li>
         <li><strong>Deal alerts:</strong> email, country and the car you are looking for.</li>
         <li><strong>Partner dealers in Korea:</strong> name, phone number, and the registration number, chassis number (VIN) and asking price of the cars they offer. We do not show these on the website.</li>
@@ -44,7 +44,7 @@ export default function PrivacyPage() {
       <p>These services may process data outside your country.</p>
 
       <h2>Stored in your browser</h2>
-      <p>We remember your destination port, language, and whether you closed the offer banner or signed up. Clear your browser data to remove this.</p>
+      <p>We remember your destination port, language, saved cars, recently viewed cars, and whether you closed the offer banner or signed up. Clear your browser data to remove this.</p>
 
       <h2>How long we keep it</h2>
       <p>We keep your details while we handle your inquiry or order, and until you ask us to delete them, unless the law requires us to keep transaction records longer.</p>

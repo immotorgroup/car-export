@@ -13,6 +13,7 @@ import { SampleNotice } from "@/components/SampleNotice";
 import { InquiryForm } from "@/components/InquiryForm";
 import { QuoteProvider } from "@/components/QuoteContext";
 import { BuyBox } from "@/components/BuyBox";
+import { RecentlyViewed, SaveButton, TrackView } from "@/components/SavedCars";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -49,6 +50,7 @@ function specsOf(v: Vehicle, sample: boolean): [string, string][] {
     ["Engine", v.engineCc ? formatEngine(v.engineCc) : undefined],
     ["Vehicle type", v.body],
     ["Drive", v.drive],
+    ["Steering", "Left-hand drive"],
     ["Seats", v.seats ? String(v.seats) : undefined],
     ["Color", v.color],
     ["Accident history", sample ? undefined : v.accidentFree === true ? "None reported" : v.accidentFree === false ? "Repaired – ask for report" : undefined],
@@ -142,7 +144,8 @@ export default async function VehiclePage({ params }: Props) {
       {!sample && v.status === "sold" && <p className="notice notice--warn" role="status">This car has been sold. See similar vehicles below or send us a request.</p>}
       {!sample && v.status === "reserved" && <p className="notice notice--warn" role="status">This car is under contract. Ask us – we can find you a similar one.</p>}
 
-      <QuoteProvider priceUsd={v.priceUsd} body={v.body}>
+      <TrackView car={{ id: v.id, slug: v.slug, title, photo: v.photos[0] }} />
+      <QuoteProvider priceUsd={v.priceUsd} body={v.body} year={v.year} fuel={v.fuel} firstRegistered={v.firstRegistered} initialIntent={!sample && v.status === "reserved" ? "notify" : "quote"}>
       <div className="detail">
         <div className="detail__media">
           <VehiclePhoto src={v.photos[0]} alt={`${title} – photo 1`} label={`${v.make} ${v.model}`} priority sizes="(max-width: 900px) 100vw, 60vw" />
@@ -167,9 +170,18 @@ export default async function VehiclePage({ params }: Props) {
             stockId={v.id}
             title={title}
             url={absoluteUrl(`/vehicle/${v.slug}`)}
-            sold={v.status === "sold"}
+            status={v.status}
+            wasPriceUsd={v.wasPriceUsd}
             sample={sample}
           />
+          <SaveButton id={v.id} title={title} withText />
+          {!sample && v.defects && (
+            <section className={`known${v.defects.length ? "" : " known--none"}`} aria-labelledby="known-heading">
+              <h2 id="known-heading">Known issues</h2>
+              {v.defects.length > 0 ? <ul>{v.defects.map((d) => <li key={d}>{d}</li>)}</ul> : <p>The seller reports no known issues.</p>}
+              <p className="muted">We tell you before you pay. Ask us for close-up photos or a video of any part.</p>
+            </section>
+          )}
           <h2 className="detail__h2">Specifications</h2>
           <dl className="specs">
             {specsOf(v, sample).map(([k, val]) => (
@@ -186,8 +198,8 @@ export default async function VehiclePage({ params }: Props) {
 
         <section className="detail__inquiry" id="inquiry" aria-labelledby="inquiry-heading">
           <h2 id="inquiry-heading">{sample ? "Get a quote for a car like this" : "Get your price for this car"}</h2>
-          <p className="muted">Tell us your port and we&apos;ll email a full quote with photos – usually within 24 hours. You will not be charged yet.</p>
-          <InquiryForm token={issueFormToken()} vehicleId={sample ? undefined : v.id} defaultSubject={sample ? `Looking for a car like: ${title}` : `Inquiry: ${title} (Stock #${v.id})`} />
+          {v.status !== "reserved" && <p className="muted">Tell us your port and we&apos;ll email a full quote with photos – usually within 24 hours. You will not be charged yet.</p>}
+          <InquiryForm token={issueFormToken()} vehicleId={sample ? undefined : v.id} canBuy={!sample && v.status === "available" && Boolean(v.priceUsd)} defaultSubject={sample ? `Looking for a car like: ${title}` : `Inquiry: ${title} (Stock #${v.id})`} />
         </section>
       </div>
       </QuoteProvider>
@@ -198,6 +210,7 @@ export default async function VehiclePage({ params }: Props) {
           <div className="grid">{similar.map((s) => <VehicleCard key={s.id} v={s} />)}</div>
         </section>
       )}
+      <RecentlyViewed except={v.id} />
     </div>
   );
 }

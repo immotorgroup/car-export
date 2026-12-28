@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { isSampleInventory, searchVehicles, type SearchResult } from "@/lib/inventory";
+import { hotDeals, isSampleInventory, type Vehicle } from "@/lib/inventory";
 import { VehicleCard } from "@/components/VehicleCard";
 import { SampleNotice } from "@/components/SampleNotice";
 import { DestinationPicker } from "@/components/DestinationPicker";
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HotDealsPage() {
-  const result = await searchVehicles({ sort: "price_asc", yearMin: 2016, page: 1 }).catch((): SearchResult | null => null);
+  const cars = await hotDeals().catch((): Vehicle[] => []);
 
   const sample = await isSampleInventory();
 
@@ -30,14 +30,14 @@ export default async function HotDealsPage() {
           <p className="muted">
             {sample
               ? "Typical prices for best-value cars from 2016 or newer. Pick your port to see the delivered price."
-              : "Our best-value cars from 2016 or newer. Prices move fast – ask us to hold a car while you decide."}
+              : "Price-reduced cars first, then our best-value cars from 2016 or newer. Prices move fast – ask us to hold a car while you decide."}
           </p>
         </div>
         <DestinationPicker compact />
       </section>
       {sample && <SampleNotice />}
-      {result && result.items.length > 0 ? (
-        <div className="grid">{result.items.map((v, i) => <VehicleCard key={v.id} v={v} priority={i < 4} />)}</div>
+      {cars.length > 0 ? (
+        <div className="grid">{cars.map((v, i) => <VehicleCard key={v.id} v={v} priority={i < 4} />)}</div>
       ) : (
         <p className="empty">Deals are being updated. Please check back shortly or contact us.</p>
       )}

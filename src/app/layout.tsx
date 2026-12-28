@@ -4,6 +4,7 @@ import { absoluteUrl, blogUrl, site, whatsappHref } from "@/lib/site";
 import { getCatalog } from "@/lib/inventory";
 import { KoreaClock } from "@/components/KoreaClock";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { SavedLink } from "@/components/SavedCars";
 import { QuickSearch } from "@/components/QuickSearch";
 import { HideOn } from "@/components/HideOn";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
@@ -96,8 +97,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 {nav.map((n) => <li key={n.href}>{n.href.startsWith("http") ? <a href={n.href} target="_blank" rel="noopener">{n.label}</a> : <Link href={n.href}>{n.label}</Link>}</li>)}
               </ul>
             </nav>
+            <SavedLink />
             <div className="site-header__cta">
-              <Link href="/signup" className="btn btn--ghost btn--sm btn--pill">Sign up · ${PROMO_AMOUNT_USD} off</Link>
+              <Link href="/signup" className="btn btn--ghost btn--sm btn--pill">Get ${PROMO_AMOUNT_USD} off</Link>
               <WhatsAppButton variant="compact" label="WhatsApp" />
             </div>
           </div>

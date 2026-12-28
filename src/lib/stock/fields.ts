@@ -45,6 +45,12 @@ export const HISTORY_KO: Choice[] = [
   ["Insurance total loss", "전손 보험사고"], ["Flood damage", "침수 보험사고"], ["Theft claim", "도난 보험사고"], ["Government use", "관용 사용"],
   ["Commercial use", "영업용 (일반) 사용"], ["Rental use", "영업용 (대여) 사용"], ["Fuel system converted", "연료 개조"], ["Seats modified", "좌석 개조"],
 ];
+/** 알려진 하자. 도착한 뒤 "사진과 다르다"는 분쟁을 막으려고 손님에게 미리 알린다. */
+export const DEFECT_KO: Choice[] = [
+  ["Scratches or dents", "긁힘 · 찍힘"], ["Rust or corrosion", "녹 · 부식"], ["Repainted or repaired panels", "판금 · 도색한 곳"], ["Oil or fluid leak", "누유 · 누수"],
+  ["Engine or gearbox issue", "엔진 · 변속기 이상"], ["Warning light on", "경고등 켜짐"], ["Air conditioner not working", "에어컨 안 됨"], ["Electrical fault", "전기장치 고장"],
+  ["Damaged glass or lamps", "유리 · 램프 파손"], ["Worn tyres", "타이어 교체 필요"], ["Interior wear or stains", "실내 찢김 · 오염"], ["Smoke smell", "담배 냄새"],
+];
 export const SALE_KO: Choice<"own" | "broker">[] = [["own", "직접매매"], ["broker", "매매알선"]];
 export const OPTION_KO: Choice[] = [
   ["Navigation", "내비게이션"], ["Rear camera", "후방 카메라"], ["360° camera", "어라운드뷰"], ["Sunroof", "선루프"],

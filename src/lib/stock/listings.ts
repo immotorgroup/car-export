@@ -38,6 +38,10 @@ export interface Listing {
   firstRegistered?: string;
   /** 특이정보 (HISTORY_KO의 값). 손님에게 알린다. */
   history?: string[];
+  /** 알려진 하자 (DEFECT_KO의 값). 빈 배열 = 없다고 확인함 */
+  defects?: string[];
+  /** 사이트에 실제로 게시했던, 내리기 전 가격 */
+  wasPriceUsd?: number;
   // ── 비공개 ──
   /** null이면 회사가 직접 등록 */
   dealerId: string | null;
@@ -138,6 +142,7 @@ function toPublicVehicle(l: Listing): Vehicle {
     model: l.model,
     mileageKm: l.mileageKm,
     priceUsd: l.priceUsd,
+    wasPriceUsd: l.wasPriceUsd,
     fuel: LABELS.fuel[l.fuel],
     transmission: LABELS.transmission[l.transmission],
     body: LABELS.body[l.body],
@@ -146,6 +151,7 @@ function toPublicVehicle(l: Listing): Vehicle {
     seats: l.seats,
     firstRegistered: l.firstRegistered?.slice(0, 7),
     history: l.history,
+    defects: l.defects,
     drive: l.drive,
     accidentFree: l.accident === "none" ? true : l.accident === "repaired" ? false : null,
     inspectionAvailable: l.inspection,
@@ -163,6 +169,6 @@ export const publicVehicles = unstable_cache(
     (await readDb()).listings
       .filter((l) => l.status === "available" || l.status === "reserved" || l.status === "sold")
       .map(toPublicVehicle),
-  ["stock-public-v2"],
+  ["stock-public-v3"],
   { tags: [STOCK_TAG], revalidate: 3600 },
 );

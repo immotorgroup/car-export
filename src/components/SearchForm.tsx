@@ -1,9 +1,11 @@
-import { SORT_LABELS, type InventoryCatalog, type ModelOption, type Option, type SearchFilters } from "@/lib/inventory/types";
+import { DRIVES, SORT_LABELS, type InventoryCatalog, type ModelOption, type Option, type SearchFilters } from "@/lib/inventory/types";
 import { MakeModelSelect } from "./MakeModelSelect";
 
 const THIS_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: THIS_YEAR - 2010 + 1 }, (_, i) => THIS_YEAR - i);
 const PRICES = [3000, 5000, 7500, 10000, 15000, 20000, 30000, 40000, 60000];
+const CCS = [1000, 1500, 1600, 2000, 2500, 3000];
+const SEATS = [5, 7, 9, 11];
 const KMS = [30000, 50000, 80000, 100000, 150000, 200000];
 
 /**
@@ -83,6 +85,32 @@ export function SearchForm({ f, catalog, models = [], compact = false }: Props) 
               {KMS.map((k) => <option key={k} value={k}>{k.toLocaleString("en-US")} km</option>)}
             </select>
           </label>
+          {catalog.extended && (
+            <>
+              <label className="field">
+                <span>Drive</span>
+                <select name="drive" defaultValue={f?.drive ?? ""}>
+                  <option value="">Any</option>
+                  <OptionList options={DRIVES} />
+                </select>
+              </label>
+              <label className="field">
+                <span>Engine size</span>
+                <select name="ccMax" defaultValue={f?.ccMax ?? ""}>
+                  <option value="">Any</option>
+                  {CCS.map((c) => <option key={c} value={c}>{`Up to ${c.toLocaleString("en-US")} cc`}</option>)}
+                </select>
+              </label>
+              <label className="field">
+                <span>Seats</span>
+                <select name="seatsMin" defaultValue={f?.seatsMin ?? ""}>
+                  <option value="">Any</option>
+                  {SEATS.map((n) => <option key={n} value={n}>{`${n} or more`}</option>)}
+                </select>
+              </label>
+              <label className="search__check"><input type="checkbox" name="deal" value="1" defaultChecked={Boolean(f?.deal)} /> Price reduced only</label>
+            </>
+          )}
           <label className="field">
             <span>Sort by</span>
             <select name="sort" defaultValue={f?.sort ?? "newest"}>

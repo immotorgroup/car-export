@@ -8,7 +8,7 @@ import { BODY_TYPES, FUEL_TYPES, MAKES, TRANSMISSIONS, baseName } from "@/lib/ca
 import { slugify } from "@/lib/inventory/types";
 import { emailConfigured, sendStockEmail } from "@/lib/notify/email";
 import { dealerFromKey, endAdminSession, isAdmin, passwordMatches, requireAdmin, startAdminSession, tooMany } from "@/lib/stock/auth";
-import { COLOR_KO, DRIVE_KO, HISTORY_KO, MAX_PHOTOS, OPTION_KO, PHOTO_NAME, REGION_KO } from "@/lib/stock/fields";
+import { COLOR_KO, DEFECT_KO, DRIVE_KO, HISTORY_KO, MAX_PHOTOS, OPTION_KO, PHOTO_NAME, REGION_KO } from "@/lib/stock/fields";
 import { STOCK_TAG, deleteListing, dropPhotos, mutateDb, newDealerKey, newListingId, readDb, type Dealer, type Listing } from "@/lib/stock/listings";
 import { decodeVin, isVin, normalizeVin, type VinInfo } from "@/lib/stock/vin";
 
@@ -104,6 +104,7 @@ const listingSchema = z.object({
   memo: optional(z.string().max(500, "500자까지 쓸 수 있습니다")),
   photos: z.array(z.string().regex(PHOTO_NAME)).min(1, "사진을 1장 이상 올려 주세요").max(MAX_PHOTOS, `사진은 ${MAX_PHOTOS}장까지 올릴 수 있습니다`),
   history: z.array(z.string()).min(1, "해당하는 항목을 고르거나 \"모두 해당 없음\"에 체크해 주세요"),
+  defects: z.array(z.string()).min(1, "해당하는 하자를 고르거나 \"알려진 하자 없음\"에 체크해 주세요"),
   consent: z.literal("on", "게시 동의에 체크해 주세요"),
 });
 
@@ -158,11 +159,12 @@ export async function submitListing(_prev: FormState, fd: FormData): Promise<For
   const dealer = await submitter(key);
   if (dealer === undefined) return { status: "error", message: "등록 권한이 없습니다. 링크를 다시 받거나 로그인해 주세요." };
 
-  const names = Object.keys(listingSchema.shape).filter((k) => k !== "photos" && k !== "history");
+  const names = Object.keys(listingSchema.shape).filter((k) => k !== "photos" && k !== "history" && k !== "defects");
   const parsed = listingSchema.safeParse({
     ...Object.fromEntries(names.map((k) => [k, str(fd, k)])),
     photos: [...new Set(fd.getAll("photos").map(String))],
     history: fd.getAll("history").map(String),
+    defects: fd.getAll("defects").map(String),
     ...(id && { consent: "on" }),
   });
   const fieldErrors: Record<string, string> = {};
@@ -172,12 +174,13 @@ export async function submitListing(_prev: FormState, fd: FormData): Promise<For
     return { status: "error", message: "빨간색으로 표시된 항목을 확인해 주세요.", fieldErrors };
   }
 
-  const { consent: _consent, make, model, history, ...rest } = parsed.data;
+  const { consent: _consent, make, model, history, defects, ...rest } = parsed.data;
   const now = new Date().toISOString();
   const content = {
     ...rest,
     ...resolveNames(make, model),
     history: HISTORY_KO.map(([v]) => v).filter((v) => history.includes(v)),
+    defects: DEFECT_KO.map(([v]) => v).filter((v) => defects.includes(v)),
     inspection: fd.get("inspection") === "on",
     options: OPTION_KO.map(([v]) => v).filter((v) => fd.getAll("options").includes(v)),
     updatedAt: now,
@@ -280,7 +283,10 @@ export async function reviewListing(_prev: FormState, fd: FormData): Promise<For
     const now = new Date().toISOString();
     if (edits?.success) {
       const { make, model, trim, priceUsd } = edits.data;
-      Object.assign(l, resolveNames(make, model), { trim, priceUsd });
+      // 게시 중인 차의 가격을 내리면 원래 가격을 남겨 할인으로 보여 준다. 다시 올리면 지운다.
+      const onSite = l.status === "available" || l.status === "reserved";
+      const before = Math.max(l.wasPriceUsd ?? 0, onSite ? l.priceUsd ?? 0 : 0);
+      Object.assign(l, resolveNames(make, model), { trim, priceUsd, wasPriceUsd: before > priceUsd ? before : undefined });
     }
     if (next) {
       // 가격 없이 게시되는 일을 막는다 (예: 승인 전 매물을 바로 "예약"으로 바꾸는 요청)

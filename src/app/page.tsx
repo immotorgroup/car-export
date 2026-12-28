@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { getCatalog, inventory, isSampleInventory, searchVehicles, type InventoryCatalog, type SearchResult } from "@/lib/inventory";
+import { getCatalog, hotDeals, inventory, isSampleInventory, searchVehicles, type InventoryCatalog, type SearchResult, type Vehicle } from "@/lib/inventory";
 import { formatNumber } from "@/lib/format";
 import { site } from "@/lib/site";
 import { SearchForm } from "@/components/SearchForm";
@@ -9,6 +9,7 @@ import { SampleNotice } from "@/components/SampleNotice";
 import { DestinationPicker } from "@/components/DestinationPicker";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { DealAlertForm } from "@/components/DealAlertForm";
+import { RecentlyViewed } from "@/components/SavedCars";
 import { BUYERS, BUY_STEPS, FAQ, TRUST_POINTS } from "@/lib/sales-content";
 import { PROMO_AMOUNT_USD } from "@/lib/promo";
 import { latestPosts } from "@/lib/blog";
@@ -34,13 +35,13 @@ const AGES = [
   { label: "2014 or older", href: "/cars?yearMax=2014" },
 ];
 
-const EMPTY_CATALOG: InventoryCatalog = { makes: [], bodyTypes: [], fuels: [], transmissions: [], sorts: ["newest"], keyword: false };
+const EMPTY_CATALOG: InventoryCatalog = { makes: [], bodyTypes: [], fuels: [], transmissions: [], sorts: ["newest"], keyword: false, extended: false };
 
 export default async function HomePage() {
   const [catalog, latest, deals, counts, posts] = await Promise.all([
     getCatalog().catch(() => EMPTY_CATALOG),
     searchVehicles({ sort: "newest", page: 1 }).catch((): SearchResult | null => null),
-    searchVehicles({ sort: "price_asc", yearMin: 2016, page: 1 }).catch((): SearchResult | null => null),
+    hotDeals().catch((): Vehicle[] => []),
     inventory().then((i) => i.makeCounts?.()).catch(() => undefined),
     latestPosts(3),
   ]);
@@ -76,7 +77,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {deals && deals.items.length > 0 && (
+      <RecentlyViewed />
+
+      {deals.length > 0 && (
         <section className="container section reveal" aria-labelledby="deals-heading">
           <div className="section__head">
             <div>
@@ -87,7 +90,7 @@ export default async function HomePage() {
             <Link href="/hot-deals">See all deals →</Link>
           </div>
           {sample && <SampleNotice />}
-          <div className="grid">{deals.items.slice(0, 8).map((v) => <VehicleCard key={v.id} v={v} />)}</div>
+          <div className="grid">{deals.slice(0, 8).map((v) => <VehicleCard key={v.id} v={v} />)}</div>
         </section>
       )}
 

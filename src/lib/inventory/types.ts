@@ -37,6 +37,8 @@ export interface InventoryCatalog {
   sorts: SortKey[];
   /** 키워드 검색 지원 여부 */
   keyword: boolean;
+  /** 구동·배기량·좌석·할인 조건 지원 여부 */
+  extended: boolean;
 }
 
 export type VehicleStatus = "available" | "reserved" | "sold";
@@ -55,6 +57,8 @@ export interface Vehicle {
   mileageKm: number;
   /** 수출가(FOB, USD). 계산할 수 없으면 null → "가격 문의" */
   priceUsd: number | null;
+  /** 할인 전 가격 (실제로 게시했던 가격) */
+  wasPriceUsd?: number;
   fuel?: string;
   transmission?: string;
   body?: string;
@@ -66,6 +70,8 @@ export interface Vehicle {
   firstRegistered?: string;
   /** 전손·침수·영업용 등 알려야 할 이력 */
   history?: string[];
+  /** 판매자가 알린 하자. 빈 배열 = 없다고 확인, undefined = 미확인 */
+  defects?: string[];
   /** true=무사고, false=사고/수리 이력, null/undefined=미확인 */
   accidentFree?: boolean | null;
   inspectionAvailable?: boolean;
@@ -90,6 +96,11 @@ export interface SearchFilters {
   priceMin?: number;
   priceMax?: number;
   kmMax?: number;
+  drive?: string;
+  ccMax?: number;
+  seatsMin?: number;
+  /** 1 = 가격을 내린 차만 */
+  deal?: number;
   sort: SortKey;
   page: number;
 }
@@ -112,6 +123,16 @@ export interface InventoryProvider {
   makeCounts?(): Promise<Map<string, number>>;
   /** 사이트맵에 넣을 차량 (최신순, 최대 limit) */
   sitemapVehicles(limit: number): Promise<Pick<Vehicle, "slug" | "listedAt" | "makeSlug" | "modelSlug">[]>;
+}
+
+export const DRIVES: Option[] = [{ value: "4wd", label: "4WD / AWD" }, { value: "2wd", label: "2WD" }];
+
+/** 할인 표시. 1% 미만이면 보여주지 않는다. */
+export function saving(v: Pick<Vehicle, "priceUsd" | "wasPriceUsd">): { usd: number; pct: number } | null {
+  if (!v.priceUsd || !v.wasPriceUsd || v.wasPriceUsd <= v.priceUsd) return null;
+  const usd = v.wasPriceUsd - v.priceUsd;
+  const pct = Math.floor((usd / v.wasPriceUsd) * 100);
+  return pct >= 1 ? { usd, pct } : null;
 }
 
 export class InventoryUnavailableError extends Error {

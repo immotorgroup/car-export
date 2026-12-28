@@ -130,7 +130,7 @@ abbr[title] { text-decoration: none; color: var(--c-error); }
 .specs dd { margin: 0; font-weight: 600; text-align: right; }
 .options { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; }
 .options li { background: var(--c-surface); padding: 4px 10px; border-radius: 999px; font-size: .8rem; }
-@media (max-width: 900px) { .detail { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .detail { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 480px) { .specs { grid-template-columns: 1fr; } }
 
 /* inquiry */
@@ -296,11 +296,11 @@ abbr[title] { text-decoration: none; color: var(--c-error); }
 /* vehicle detail buy box */
 .detail__sub { color: var(--c-muted); margin: -4px 0 16px; }
 .detail__h2 { margin-top: 24px; }
-.buybox { border: 2px solid var(--c-accent); border-radius: 14px; padding: 20px; display: grid; gap: 12px; background: #fff; }
+.buybox { grid-template-columns: minmax(0, 1fr); border: 2px solid var(--c-accent); border-radius: 14px; padding: 20px; display: grid; gap: 12px; background: #fff; }
 .buybox__row, .buybox__total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .buybox__row strong { font-size: 1.2rem; }
 .buybox__dest { display: grid; gap: 4px; font-weight: 600; font-size: .9rem; }
-.buybox__dest select { font: inherit; font-weight: 400; min-height: 44px; padding: 8px 10px; border: 1px solid var(--c-border); border-radius: var(--radius); }
+.buybox__dest select { width: 100%; min-width: 0; font: inherit; font-weight: 400; min-height: 44px; padding: 8px 10px; border: 1px solid var(--c-border); border-radius: var(--radius); }
 .buybox__check { display: flex; gap: 8px; align-items: center; font-size: .92rem; }
 .buybox__check input { width: 18px; height: 18px; }
 .buybox__lines { margin: 0; font-size: .88rem; color: var(--c-muted); }
@@ -589,3 +589,45 @@ h1, h2 { overflow-wrap: break-word; }
   .mg__actions { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 480px) { .mg__top { grid-template-columns: 110px minmax(0, 1fr); gap: 12px; } }
+
+/* 찜하기 · 최근 본 차 · 할인 · 하자 · 수입 규정 안내 */
+.card { position: relative; }
+.save { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 44px; height: 44px; border: 0; border-radius: 999px; background: rgb(255 255 255 / .94); color: var(--c-navy); cursor: pointer; font: inherit; font-weight: 600; }
+.save.is-on { color: var(--c-accent); }
+.card > .save { position: absolute; top: 8px; inset-inline-end: 8px; box-shadow: 0 1px 4px rgb(10 26 107 / .22); }
+.save--text { width: 100%; margin-top: 12px; border: 1px solid var(--c-border); border-radius: var(--radius); }
+.saved-link { display: inline-flex; align-items: center; justify-content: center; position: relative; width: 44px; height: 44px; margin-inline-start: auto; color: var(--c-navy); flex: none; }
+.saved-link__count { position: absolute; top: 2px; inset-inline-end: 0; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--c-accent); color: #fff; font-size: .72rem; font-weight: 700; line-height: 18px; text-align: center; }
+.site-header__inner { gap: 8px 14px; }
+.site-nav { gap: 4px 14px; }
+.site-nav a { font-size: .95rem; }
+@media (min-width: 961px) and (max-width: 1240px) { .site-header__cta .btn--pill { display: none; } }
+@media (min-width: 961px) and (max-width: 1120px) { .site-header__cta { display: none; } }
+@media (max-width: 960px) { .site-header__inner > nav { order: 1; width: 100%; } }
+.saved-send { text-align: center; margin: 28px 0 8px; }
+.recent__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(150px, 180px)); }
+.recent__list a { display: grid; gap: 6px; color: inherit; text-decoration: none; font-size: .88rem; font-weight: 600; line-height: 1.35; }
+.recent__photo { position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden; background: var(--c-surface); }
+.badge--off { background: #fdecec; color: #a01616; }
+.card__off { margin: 0 0 2px; font-size: .85rem; color: var(--c-muted); display: flex; gap: 8px; align-items: center; }
+.buybox__off { margin: -4px 0 0; font-size: .9rem; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; color: var(--c-muted); }
+.import-check { margin: 0; padding: 10px 12px; border-radius: var(--radius); font-size: .88rem; line-height: 1.45; background: var(--c-surface); }
+.import-check small { display: block; margin-top: 4px; font-size: .78rem; }
+.import-check--stop { background: #fdecec; color: #8f1414; font-weight: 600; }
+.import-check--stop small { font-weight: 400; }
+.import-check--ok { background: #e7f6ec; color: #0f5c2d; }
+.known { margin-top: 20px; padding: 14px 16px; border-radius: var(--radius); background: #fff4e0; }
+.known--none { background: #e7f6ec; }
+.known h2 { font-size: 1.05rem; margin: 0 0 6px; }
+.known ul { margin: 0 0 6px; padding-inline-start: 20px; font-weight: 600; }
+.known p { margin: 0; font-size: .9rem; }
+.known p.muted { color: #4a4f59; }
+.intent { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-column: 1 / -1; }
+.inquiry .btn { white-space: nowrap; }
+.intent legend { font-weight: 600; margin-bottom: 6px; }
+.intent label { display: flex; gap: 10px; align-items: center; min-height: 48px; padding: 10px 14px; border: 1px solid var(--c-border); border-radius: var(--radius); cursor: pointer; }
+.intent label.is-on { border-color: var(--c-primary); background: var(--c-tint); font-weight: 600; }
+.intent input { width: 18px; height: 18px; flex: none; }
+.search__check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .9rem; }
+.search__check input { width: 18px; height: 18px; }
+@media (max-width: 640px) { .intent { grid-template-columns: minmax(0, 1fr); } }

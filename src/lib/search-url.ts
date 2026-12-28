@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SORTS, type InventoryCatalog, type ModelOption, type SearchFilters } from "./inventory/types";
+import { DRIVES, SORTS, type InventoryCatalog, type ModelOption, type SearchFilters } from "./inventory/types";
 
 export type RawParams = Record<string, string | string[] | undefined>;
 
@@ -29,6 +29,10 @@ const schema = z.object({
   priceMin: optInt(0, 10_000_000),
   priceMax: optInt(0, 10_000_000),
   kmMax: optInt(0, 2_000_000),
+  drive: optStr,
+  ccMax: optInt(500, 20_000),
+  seatsMin: optInt(2, 60),
+  deal: optInt(1, 1),
   sort: z.enum(SORTS).catch("newest"),
   page: optInt(1, 10_000).transform((p) => p ?? 1),
 });
@@ -63,6 +67,7 @@ export function parseFilters(
     priceMin: p.priceMin,
     priceMax: p.priceMax,
     kmMax: p.kmMax,
+    ...(catalog.extended && { drive: oneOf(p.drive, DRIVES), ccMax: p.ccMax, seatsMin: p.seatsMin, deal: p.deal }),
     sort: catalog.sorts.includes(p.sort) ? p.sort : "newest",
     page: p.page,
   };
@@ -71,7 +76,7 @@ export function parseFilters(
 /** 필터에서 make/model 외의 조건(정렬, 페이지 제외)이 있는지 */
 export function hasExtraFilters(f: SearchFilters): boolean {
   return Boolean(
-    f.q || f.body || f.fuel || f.trans || f.yearMin || f.yearMax || f.priceMin || f.priceMax || f.kmMax,
+    f.q || f.body || f.fuel || f.trans || f.yearMin || f.yearMax || f.priceMin || f.priceMax || f.kmMax || f.drive || f.ccMax || f.seatsMin || f.deal,
   );
 }
 
@@ -87,7 +92,7 @@ export function buildSearchUrl(f: Partial<SearchFilters>, overrides: Partial<Sea
   if (g.make && g.model) path += `/${g.model}`;
 
   const qs = new URLSearchParams();
-  const order = ["q", "body", "fuel", "trans", "yearMin", "yearMax", "priceMin", "priceMax", "kmMax"] as const;
+  const order = ["q", "body", "fuel", "trans", "yearMin", "yearMax", "priceMin", "priceMax", "kmMax", "drive", "ccMax", "seatsMin", "deal"] as const;
   for (const key of order) {
     const val = g[key];
     if (val !== undefined && val !== "") qs.set(key, String(val));

@@ -5,7 +5,7 @@ import { submitListing, type FormState, type VinSpec } from "@/app/actions/stock
 import { VinLookupStep, type VinPick } from "@/components/VinLookupStep";
 import { MAKES, baseName } from "@/lib/catalog";
 import {
-  ACCIDENT_KO, BODY_KO, COLOR_KO, DRIVE_KO, FUEL_KO, HISTORY_KO, MAKE_KO, MAX_PHOTOS, OPTION_KO, REGION_KO, SALE_KO, TRANS_KO, photoUrl, type Choice,
+  ACCIDENT_KO, BODY_KO, COLOR_KO, DEFECT_KO, DRIVE_KO, FUEL_KO, HISTORY_KO, MAKE_KO, MAX_PHOTOS, OPTION_KO, REGION_KO, SALE_KO, TRANS_KO, photoUrl, type Choice,
 } from "@/lib/stock/fields";
 import type { Listing } from "@/lib/stock/listings";
 import { stockModels } from "@/lib/stock/models";
@@ -186,10 +186,10 @@ function FormBody({ dealerKey, initial, backTo, onNext }: Props & { onNext: () =
     form.current?.querySelector("#car-info")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  /** "모두 해당 없음"과 나머지 항목은 함께 고를 수 없다 */
-  function historyChange(e: React.ChangeEvent<HTMLInputElement>) {
+  /** "없음"과 나머지 항목은 함께 고를 수 없다 */
+  function noneChange(e: React.ChangeEvent<HTMLInputElement>) {
     if (!e.target.checked) return;
-    for (const box of form.current?.querySelectorAll<HTMLInputElement>("input[name=history]") ?? []) {
+    for (const box of form.current?.querySelectorAll<HTMLInputElement>(`input[name=${e.target.name}]`) ?? []) {
       if ((box.value === "none") !== (e.target.value === "none")) box.checked = false;
     }
   }
@@ -280,22 +280,34 @@ function FormBody({ dealerKey, initial, backTo, onNext }: Props & { onNext: () =
         <p className="muted">해당하는 항목에 모두 체크해 주세요. 사이트에서 손님에게 그대로 알립니다.</p>
         <div className="stock-options">
           {HISTORY_KO.map(([v, ko]) => (
-            <label key={v} className="check"><input type="checkbox" name="history" value={v} defaultChecked={initial?.history?.includes(v)} onChange={historyChange} /> {ko}</label>
+            <label key={v} className="check"><input type="checkbox" name="history" value={v} defaultChecked={initial?.history?.includes(v)} onChange={noneChange} /> {ko}</label>
           ))}
         </div>
-        <label className="check stock-none"><input type="checkbox" name="history" value="none" defaultChecked={initial?.history?.length === 0} onChange={historyChange} /> 모두 해당 없음</label>
+        <label className="check stock-none"><input type="checkbox" name="history" value="none" defaultChecked={initial?.history?.length === 0} onChange={noneChange} /> 모두 해당 없음</label>
         {errors.history && <p className="field__error">{errors.history}</p>}
       </fieldset>
 
       <fieldset className="stock-form__group">
-        <legend>4. 옵션</legend>
+        <legend>4. 알려진 하자 *</legend>
+        <p className="muted">차를 보내고 나서 생기는 분쟁을 막으려고 손님에게 미리 알립니다. 하자가 있는 곳은 사진도 올려 주세요.</p>
+        <div className="stock-options">
+          {DEFECT_KO.map(([v, ko]) => (
+            <label key={v} className="check"><input type="checkbox" name="defects" value={v} defaultChecked={initial?.defects?.includes(v)} onChange={noneChange} /> {ko}</label>
+          ))}
+        </div>
+        <label className="check stock-none"><input type="checkbox" name="defects" value="none" defaultChecked={initial?.defects?.length === 0} onChange={noneChange} /> 알려진 하자 없음</label>
+        {errors.defects && <p className="field__error">{errors.defects}</p>}
+      </fieldset>
+
+      <fieldset className="stock-form__group">
+        <legend>5. 옵션</legend>
         <div className="stock-options">
           {OPTION_KO.map(([v, ko]) => <label key={v} className="check"><input type="checkbox" name="options" value={v} defaultChecked={initial?.options.includes(v)} /> {ko}</label>)}
         </div>
       </fieldset>
 
       <fieldset className="stock-form__group">
-        <legend>5. 사진 ({photos.length}/{MAX_PHOTOS})</legend>
+        <legend>6. 사진 ({photos.length}/{MAX_PHOTOS})</legend>
         <p className="muted">한 번에 여러 장을 고를 수 있습니다. 앞·뒤·옆·실내·계기판·엔진룸·하부를 골고루 올려 주세요. 첫 사진이 대표 사진이 됩니다. 번호판은 가리고 찍어 주세요.</p>
         <ul className="stock-photos">
           {photos.map((p, i) => (
@@ -338,7 +350,7 @@ function FormBody({ dealerKey, initial, backTo, onNext }: Props & { onNext: () =
       </fieldset>
 
       <fieldset className="stock-form__group stock-form__grid">
-        <legend>6. 회사에만 보이는 정보</legend>
+        <legend>7. 회사에만 보이는 정보</legend>
         <p className="muted field--wide">아래 내용은 사이트에 공개하지 않습니다.</p>
         {field("dealerPriceManwon", "희망가 (만원) *", number("dealerPriceManwon", "예: 1250"))}
         {field("discountManwon", "최대 할인 가능액 (만원)", number("discountManwon", "예: 50"))}
