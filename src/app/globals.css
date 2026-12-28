@@ -235,7 +235,7 @@ abbr[title] { text-decoration: none; color: var(--c-error); }
 
 .section--tint { background: var(--c-surface); padding-block: 48px; margin: 0; }
 .section--dark { background: var(--c-navy); color: #fff; padding-block: 56px; margin: 0; }
-.section--dark a { color: #fff; }
+.section--dark a:not(.btn) { color: #fff; }
 .browse { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
 .browse__card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgb(0 0 0 / .06); }
 .browse__card h3 { margin: 0 0 12px; font-size: 1.05rem; }
@@ -388,7 +388,7 @@ html.js-reveal .reveal.is-visible { opacity: 1; transform: none; }
 
 /* footer: dark & compact */
 .site-footer { background: #0b1033; color: #aab3d6; font-size: .82rem; padding-block: 40px 14px; }
-.site-footer a { color: #dfe5ff; text-decoration: none; }
+.site-footer a:not(.btn) { color: #dfe5ff; text-decoration: none; }
 .site-footer a:hover { text-decoration: underline; }
 .site-footer strong { color: #fff; }
 .site-footer nav ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; font-size: .8rem; }
