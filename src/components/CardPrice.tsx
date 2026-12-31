@@ -11,8 +11,8 @@ export function CardPrice({ priceUsd, body }: { priceUsd: number | null; body?: 
   const q = dest ? quote(priceUsd, body, dest) : null;
   if (!q) {
     return (
-      <p className="card__price notranslate" translate="no">
-        {formatUsd(priceUsd)} <small>FOB Korea</small>
+      <p className="card__price">
+        <span className="notranslate" translate="no">{formatUsd(priceUsd)}</span> <small>FOB Korea</small>
       </p>
     );
   }
