@@ -42,7 +42,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     return (
       <Page>
         <h1>매물 수정</h1>
-        <p><Link href="/admin">← 목록으로</Link> · {editing.id} · {STATUS_KO[editing.status]}</p>
+        <p>{/* 저장 전에 나가면 물어보도록 일반 링크를 쓴다 */}<a href="/admin">← 목록으로</a> · {editing.id} · {STATUS_KO[editing.status]}</p>
         <StockForm initial={editing} backTo="/admin" coverPlates={plates === "1"} />
       </Page>
     );

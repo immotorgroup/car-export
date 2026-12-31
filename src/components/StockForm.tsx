@@ -176,11 +176,21 @@ function FormBody({ dealerKey, initial, backTo, coverPlates, onNext }: Props & {
   const covered = photos.filter((p) => p.plates?.length).length;
   const missed = photos.filter((p) => p.plates === null && !p.failed && !p.busy).length;
 
+  // 사진을 바꾸고 저장하지 않은 채 나가려 하면 브라우저가 한 번 물어본다
+  const unsaved = Boolean(initial) && state.status !== "ok" && !pending && (uploading || photos.map((p) => p.name).join() !== initial?.photos.join());
+  useEffect(() => {
+    if (!unsaved) return;
+    const ask = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", ask);
+    return () => window.removeEventListener("beforeunload", ask);
+  }, [unsaved]);
+
   if (state.status === "ok") {
     return (
       <div className="notice notice--ok stock-done" role="status" ref={top}>
         <strong>{initial ? "수정했습니다." : "등록했습니다."} (번호 {state.message})</strong>
         {!initial && <span>회사에서 확인한 뒤 사이트에 올립니다.</span>}
+        {initial && covered > 0 && <span>번호판을 가린 사진 {covered}장을 저장했습니다.</span>}
         {initial ? <a className="btn btn--primary" href={backTo}>목록으로</a> : <button type="button" className="btn btn--primary" onClick={onNext}>다음 차 등록하기</button>}
       </div>
     );
@@ -349,16 +359,16 @@ function FormBody({ dealerKey, initial, backTo, coverPlates, onNext }: Props & {
         <legend>6. 사진 ({photos.length}/{MAX_PHOTOS})</legend>
         <p className="muted">한 번에 여러 장을 고를 수 있습니다. 앞·뒤·옆·실내·계기판·엔진룸·하부를 골고루 올려 주세요. 첫 사진이 대표 사진이 됩니다. <strong>번호판은 자동으로 가립니다.</strong> 빠진 곳이 있으면 사진 아래 &lsquo;번호판&rsquo;을 눌러 직접 가려 주세요.</p>
         {photos.length > 0 && (
-          <div className="plate-bar" role="status">
+          <div className={`plate-bar${scanned ? " plate-bar--on" : ""}`} role="status">
             {uploading ? (
               <span>{scanned ? "번호판을 찾는 중…" : "사진을 준비하는 중…"} {photos.filter((p) => !working(p)).length}/{photos.length}</span>
             ) : scanned || covered > 0 ? (
-              <span>번호판 가린 사진: <strong>{covered}장</strong>. 사진을 한번 확인해 주세요.</span>
+              <span>번호판 가린 사진: <strong>{covered}장</strong>. {scanned && covered > 0 ? <strong className="plate-bar__todo">아직 저장 전입니다.</strong> : "사진을 한번 확인해 주세요."}</span>
             ) : null}
             {!uploading && initial && unchecked.some((p) => typeof p.source === "string" && p.plates === undefined) && (
               <button type="button" className="btn btn--ghost btn--sm" onClick={scan}>번호판 자동으로 가리기</button>
             )}
-            {!uploading && scanned && covered > 0 && <button type="submit" className="btn btn--accent btn--sm" disabled={pending}>{pending ? "저장하는 중…" : "가린 사진 저장하기"}</button>}
+            {!uploading && scanned && covered > 0 && <button type="submit" className="btn btn--accent" disabled={pending}>{pending ? "저장하는 중…" : "가린 사진 저장하기"}</button>}
           </div>
         )}
         {missed > 0 && (
