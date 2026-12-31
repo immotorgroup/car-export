@@ -13,8 +13,7 @@ export default function PrivacyPage() {
     <div className="container prose">
       <h1>Privacy policy</h1>
       <p>
-        {site.legalName} (&quot;we&quot;) runs this website from Seoul, South Korea. This page explains what personal information we
-        collect here and what we do with it.
+        {`${site.legalName} ("we") runs this website from Seoul, South Korea. This page explains what personal information we collect here and what we do with it.`}
       </p>
 
       <h2>What we collect</h2>
@@ -38,7 +37,6 @@ export default function PrivacyPage() {
       <ul>
         <li><strong>Vercel</strong> hosts this website, stores our car listings and photos, and keeps server logs.</li>
         <li><strong>Resend</strong> delivers form messages to our email inbox.</li>
-        <li><strong>Google Translate</strong> receives the page text when you choose a language other than English.</li>
         <li><strong>WhatsApp</strong> handles your chat if you contact us there.</li>
       </ul>
       <p>These services may process data outside your country.</p>

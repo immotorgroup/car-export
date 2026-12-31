@@ -29,19 +29,18 @@ const buyers = ["Ghana", "Libya", "Ethiopia", "Yemen", "Sudan", "Egypt", "Camero
 export default function AboutPage() {
   return (
     <div className="container prose">
-      <h1>About {site.name}</h1>
+      <h1>{`About ${site.name}`}</h1>
       <p>
-        {site.legalName} ({site.localName}) is a Korean vehicle and auto-parts exporter founded in {site.foundingYear}.
-        Led by President {site.president}, we buy, inspect and ship Korean cars and parts to buyers around the world.
+        {`${site.legalName} (${site.localName}) is a Korean vehicle and auto-parts exporter founded in ${site.foundingYear}. Led by President ${site.president}, we buy, inspect and ship Korean cars and parts to buyers around the world.`}
       </p>
 
       <h2>Company profile</h2>
       <dl className="profile">
-        <div><dt>Company</dt><dd>{site.legalName}</dd></div>
-        <div><dt>President</dt><dd>{site.president}</dd></div>
+        <div><dt>Company</dt><dd className="notranslate" translate="no">{site.legalName}</dd></div>
+        <div><dt>President</dt><dd className="notranslate" translate="no">{site.president}</dd></div>
         <div><dt>Founded</dt><dd>{site.foundingYear}</dd></div>
         {site.offices.map((o) => (
-          <div key={o.label}><dt>{o.label}</dt><dd>{o.address}</dd></div>
+          <div key={o.label}><dt>{o.label}</dt><dd className="notranslate" translate="no">{o.address}</dd></div>
         ))}
       </dl>
 
@@ -59,7 +58,8 @@ export default function AboutPage() {
       <p>{partners.join(" · ")}</p>
 
       <h2>Our buyers</h2>
-      <p>We have shipped to buyers in {buyers.join(", ")} and more.</p>
+      <p>We have shipped to buyers in these countries and more:</p>
+      <p>{buyers.join(" · ")}</p>
 
       <h2>How we work</h2>
       <p>

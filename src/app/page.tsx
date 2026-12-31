@@ -53,10 +53,10 @@ export default async function HomePage() {
       <section className="hero">
         <div className="container hero__grid">
           <div>
-            <p className="hero__kicker">Korean used cars · Direct from Seoul since {site.foundingYear}</p>
+            <p className="hero__kicker">{`Korean used cars · Direct from Seoul since ${site.foundingYear}`}</p>
             <h1>Buy quality Korean cars at dealer prices – delivered to your port</h1>
             <p className="hero__lead">
-              {!sample && total > 0 && <><strong>{formatNumber(total)}</strong> {total === 1 ? "car" : "cars"} available in Korea now. </>}
+              {!sample && total > 0 && <><strong>{`${formatNumber(total)} ${total === 1 ? "car" : "cars"} available in Korea now.`}</strong>{" "}</>}
               See the total price to your port, ask for photos or a video before you pay, and pay once – only to our company account in Korea.
             </p>
             <div className="hero__actions">
@@ -64,8 +64,8 @@ export default async function HomePage() {
               <WhatsAppButton label="Get a quote on WhatsApp" />
             </div>
             <ul className="hero__trust">
-              <li><strong>{new Date().getFullYear() - site.foundingYear}+ years</strong> exporting</li>
-              <li><strong>8+ countries</strong> served</li>
+              <li><strong>{`${new Date().getFullYear() - site.foundingYear}+ years exporting`}</strong></li>
+              <li><strong>8+ countries served</strong></li>
               <li><strong>Ro-Ro · Container · Bulk</strong></li>
             </ul>
           </div>
@@ -85,7 +85,7 @@ export default async function HomePage() {
             <div>
               <p className="eyebrow">Best value</p>
               <h2 id="deals-heading">Hot deals</h2>
-              <p className="muted">{sample ? "Best-value cars (2016 or newer)" : "Our best-value cars"} – pick your port above to see the delivered price.</p>
+              <p className="muted">{`${sample ? "Best-value cars (2016 or newer)" : "Our best-value cars"} – pick your port above to see the delivered price.`}</p>
             </div>
             <Link href="/hot-deals">See all deals →</Link>
           </div>
@@ -96,8 +96,8 @@ export default async function HomePage() {
 
       <section className="container reveal">
         <Link href="/signup" className="promo-card">
-          <span className="promo-card__big">US${PROMO_AMOUNT_USD} OFF</span>
-          <span><strong>Sign up free</strong> and get a discount coupon for your first car, plus deal alerts.</span>
+          <span className="promo-card__big">{`US$${PROMO_AMOUNT_USD} OFF`}</span>
+          <span><strong>Sign up free.</strong> Get a discount coupon for your first car, plus deal alerts.</span>
           <span className="btn btn--promo">Sign up now</span>
         </Link>
       </section>
@@ -137,7 +137,7 @@ export default async function HomePage() {
               <div className="browse__card">
                 <h3>Mileage</h3>
                 <ul className="link-list">
-                  {MILEAGE.map((k) => <li key={k}><Link href={`/cars?kmMax=${k}`}>Under {formatNumber(k)} km</Link></li>)}
+                  {MILEAGE.map((k) => <li key={k}><Link href={`/cars?kmMax=${k}`}>{`Under ${formatNumber(k)} km`}</Link></li>)}
                 </ul>
               </div>
               <div className="browse__card">
@@ -207,7 +207,7 @@ export default async function HomePage() {
       <section className="section section--tint reveal" aria-labelledby="why-heading">
         <div className="container">
           <p className="eyebrow">Trust</p>
-          <h2 id="why-heading">Why buyers choose {site.name}</h2>
+          <h2 id="why-heading">{`Why buyers choose ${site.name}`}</h2>
           <ul className="trust-grid">
             {TRUST_POINTS.map((t) => (
               <li key={t.title}><strong>{t.title}</strong><p>{t.body}</p></li>

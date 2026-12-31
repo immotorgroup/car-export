@@ -21,7 +21,7 @@ export default function SignupPage() {
     <div className="container signup">
       <div className="signup__intro">
         <p className="eyebrow">Members only offer</p>
-        <h1>Sign up free &amp; get <span className="text-accent">US${PROMO_AMOUNT_USD}</span> off your first car</h1>
+        <h1>Sign up free &amp; get <span className="text-accent notranslate" translate="no">{`US$${PROMO_AMOUNT_USD}`}</span> off your first car</h1>
         <ul className="perks">{PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
       </div>
       <div className="signup__card">

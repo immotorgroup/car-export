@@ -21,7 +21,7 @@ export function QuickSearch({ catalog }: { catalog: InventoryCatalog }) {
           <span>Max price</span>
           <select name="priceMax" defaultValue="">
             <option value="">Any price</option>
-            {PRICES.map((p) => <option key={p} value={p}>Under ${p.toLocaleString("en-US")}</option>)}
+            {PRICES.map((p) => <option key={p} value={p}>{`Under $${p.toLocaleString("en-US")}`}</option>)}
           </select>
         </label>
         <label className="field">

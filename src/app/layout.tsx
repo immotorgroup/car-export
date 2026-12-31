@@ -81,7 +81,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <div className="topbar">
           <div className="container topbar__inner">
             <p className="topbar__bank">
-              <span aria-hidden="true">🔒</span> Our bank accounts are all in Korea and the beneficiary is always <strong className="notranslate" translate="no">&quot;{site.legalName}&quot;</strong>
+              <span aria-hidden="true">🔒</span> Our bank accounts are all in Korea. The beneficiary is always: <strong className="notranslate" translate="no">&quot;{site.legalName}&quot;</strong>
             </p>
             <KoreaClock />
             <span className="topbar__item">
@@ -103,7 +103,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </nav>
             <SavedLink />
             <div className="site-header__cta">
-              <Link href="/signup" className="btn btn--accent btn--sm btn--pill">Get ${PROMO_AMOUNT_USD} off</Link>
+              <Link href="/signup" className="btn btn--accent btn--sm btn--pill">{`Get $${PROMO_AMOUNT_USD} off`}</Link>
               <WhatsAppButton variant="compact" label="WhatsApp" />
             </div>
           </div>
@@ -147,7 +147,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </nav>
           </div>
           <div className="container"><LanguageSwitcher variant="footer" /></div>
-          <p className="container site-footer__copy">© {new Date().getFullYear()} {site.legalName}</p>
+          <p className="container site-footer__copy notranslate" translate="no">© {new Date().getFullYear()} {site.legalName}</p>
         </footer>
         <WhatsAppButton variant="float" />
         </HideOn>

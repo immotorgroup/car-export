@@ -22,9 +22,9 @@ export default function WhyImPage() {
     <div className="container">
       <section className="page-head page-head--hero">
         <div>
-          <h1>Why choose {site.name}</h1>
+          <h1>{`Why choose ${site.name}`}</h1>
           <p className="hero__lead">
-            Since {site.foundingYear} we have exported Korean cars and auto parts from Seoul to buyers across Africa, the Middle East and beyond.
+            {`Since ${site.foundingYear} we have exported Korean cars and auto parts from Seoul to buyers across Africa, the Middle East and beyond.`}{" "}
             We make importing simple: a clear price to your port, photos before you pay and one clear payment to our company account.
           </p>
           <div className="hero__actions">
@@ -52,7 +52,7 @@ export default function WhyImPage() {
       </section>
 
       <section className="section" aria-labelledby="buyers-heading">
-        <h2 id="buyers-heading">Trusted by buyers in {BUYERS.length}+ countries</h2>
+        <h2 id="buyers-heading">{`Trusted by buyers in ${BUYERS.length}+ countries`}</h2>
         <ul className="buyers">
           {BUYERS.map((b) => (
             <li key={b.img}>

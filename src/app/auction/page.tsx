@@ -49,9 +49,9 @@ export default function AuctionPage() {
         <div className="container">
           <p className="eyebrow eyebrow--light">For professional buyers</p>
           <h1>Buy from Korean car auctions</h1>
-          <p className="auction-deposit">A US${DEPOSIT.toLocaleString("en-US")} deposit is required before bidding.</p>
+          <p className="auction-deposit">{`A US$${DEPOSIT.toLocaleString("en-US")} deposit is required before bidding.`}</p>
           <p className="hero__lead">
-            Thousands of cars go through Korea&apos;s dealer auctions every week. {site.name} gives experienced importers access – we evaluate, bid, pay and ship for you.
+            {`Thousands of cars go through Korea's dealer auctions every week. ${site.name} gives experienced importers access – we evaluate, bid, pay and ship for you.`}
           </p>
           <div className="hero__actions">
             <a href="#auction-request" className="btn btn--accent btn--lg">Request auction access</a>
@@ -97,7 +97,7 @@ export default function AuctionPage() {
           <ul className="trust-grid">
             {RULES.map(([t, b]) => <li key={t}><strong>{t}</strong><p>{b}</p></li>)}
           </ul>
-          <p className="muted">New to importing? Start with a <a href="/cars">normal car order</a> – you approve detailed photos before we ship.</p>
+          <p className="muted">New to importing? Start with a normal order instead – you can ask for photos or a video of the car before you pay. <a href="/cars">Search cars</a></p>
         </section>
 
         <section className="section reveal" id="auction-request" aria-labelledby="req-heading">

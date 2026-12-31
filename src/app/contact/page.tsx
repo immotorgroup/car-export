@@ -20,7 +20,7 @@ export default function ContactPage() {
         <ul>
           <li>Email: <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>
           <li>WhatsApp: <a href={whatsappHref(site.contact.whatsapp)} rel="noopener">{site.contact.whatsapp}</a></li>
-          {site.offices.map((o) => <li key={o.label}>{o.label}: {o.address}</li>)}
+          {site.offices.map((o) => <li key={o.label}>{o.label}: <span className="notranslate" translate="no">{o.address}</span></li>)}
           <li>Facebook: <a href="https://www.facebook.com/immotors" rel="noopener">facebook.com/immotors</a></li>
         </ul>
       </div>

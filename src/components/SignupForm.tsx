@@ -22,7 +22,7 @@ export function SignupForm({ amount }: { amount: number }) {
     return (
       <div className="coupon">
         <p className="coupon__hello">{state.message}</p>
-        <p>Your US${amount} discount coupon:</p>
+        <p>{`Your US$${amount} discount coupon:`}</p>
         <p className="coupon__code notranslate" translate="no">{state.coupon}</p>
         <p className="muted">Quote this code in your inquiry or on WhatsApp. It is valid for your first car purchase. We have also received your details and will send matching cars.</p>
         <div className="hero__actions">

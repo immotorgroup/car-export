@@ -82,7 +82,7 @@ export function SearchForm({ f, catalog, models = [], compact = false }: Props) 
             <span>Max mileage</span>
             <select name="kmMax" defaultValue={f?.kmMax ?? ""}>
               <option value="">Any</option>
-              {KMS.map((k) => <option key={k} value={k}>{k.toLocaleString("en-US")} km</option>)}
+              {KMS.map((k) => <option key={k} value={k}>{`${k.toLocaleString("en-US")} km`}</option>)}
             </select>
           </label>
           {catalog.extended && (
