@@ -90,8 +90,8 @@ export function BuyBox({ priceUsd, body, stockId, title, url, status, sample, wa
       </a>
       <p className="buybox__note">You will not be charged yet. Freight is an estimate – your final price is confirmed in our written quote.</p>
       <ul className="buybox__trust">
-        <li>Approve detailed photos before shipping</li>
-        <li>70% deposit, 30% balance after B/L copy</li>
+        <li>Ask for close-up photos or a video before you pay</li>
+        <li>One full payment by T/T within 48 hours of your invoice</li>
         <li>Payment to our company bank account only</li>
       </ul>
     </div>

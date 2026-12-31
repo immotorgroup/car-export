@@ -1,17 +1,18 @@
-// 판매 페이지에 쓰는 문구·사실. 모두 회사 소개서(IM_Introduction) 기준의 실제 내용만 넣는다.
+// 판매 페이지에 쓰는 문구·사실. 회사 소개서(IM_Introduction) 기준의 실제 내용만 넣는다.
+// 결제 조건만 소개서(70% + 30%)와 다르다: 대표 결정으로 BE FORWARD처럼 100% 한 번에, 48시간 안에 받는다.
 
 export const BUY_STEPS = [
   { title: "Choose & inquire", body: "Pick a car (or tell us the model and budget) and your destination port." },
   { title: "Get your quote", body: "We email the best price, shipping cost and delivery terms – usually within 24 hours." },
-  { title: "Pay 70% deposit", body: "Confirm the order and pay 70% by T/T to our company account within 3 days." },
-  { title: "Approve by photos", body: "We collect the car and send detailed photos. You decide before it ships." },
-  { title: "Ship & pay balance", body: "We ship by Ro-Ro or container and send the B/L copy. Pay the 30% balance; originals follow by DHL/EMS." },
+  { title: "Check the car", body: "Ask for close-up photos or a video of any part. You decide before you pay." },
+  { title: "Pay in full", body: "Confirm the order and pay 100% of the proforma invoice by T/T to our company account within 48 hours." },
+  { title: "We ship", body: "We ship by Ro-Ro or container and send you the shipping schedule. Original documents follow by DHL/EMS." },
 ];
 
 export const TRUST_POINTS = [
   { title: "Since 2010", body: "More than 15 years of exporting Korean vehicles and auto parts from Seoul." },
-  { title: "See it before it ships", body: "Detailed photos of your actual car before shipment – you make the final call." },
-  { title: "Safe payment terms", body: "Only 70% up front. The 30% balance is paid after you receive the B/L copy." },
+  { title: "See it before you pay", body: "Photos of the actual car, plus close-ups or a video of any part on request – you make the final call." },
+  { title: "One clear payment", body: "You pay the total on your proforma invoice once. No balance to settle later." },
   { title: "Company account only", body: "We never ask you to pay a personal account. Bank details are on your proforma invoice." },
   { title: "Official DELKOR supplier", body: "Batteries, engine oil, filters and spare parts can ship in the same container." },
   { title: "Trusted logistics partners", body: "Ro-Ro, container and bulk shipping with major Korean carriers such as Hyundai Glovis." },
@@ -29,10 +30,10 @@ export const BUYERS = [
 ];
 
 export const FAQ = [
-  { q: "How do I pay?", a: "After you confirm the order we send a proforma invoice. Pay 70% by T/T (bank transfer) to our company account within 3 days, and the 30% balance after you receive the B/L copy." },
-  { q: "Can I see the car before it ships?", a: "Yes. After your deposit we collect the car and send you detailed photos. You make the final decision before shipment." },
+  { q: "How do I pay?", a: "After you confirm the order we send a proforma invoice. Pay the full amount in one payment by T/T (bank transfer) to our company account within 48 hours, and email us the T/T copy. We do not accept installments. If we do not receive the T/T copy within 48 hours, the car is released for other buyers." },
+  { q: "Can I see the car before I pay?", a: "Yes. Ask us for close-up photos or a video of any part before you pay. We arrange shipment after your full payment is confirmed." },
   { q: "Is the price on the website the total price?", a: "The car price is FOB Korea. Choose your destination port to see an estimated total including ocean freight and insurance. Your final price is confirmed in our written quote." },
   { q: "How is the car shipped?", a: "By Ro-Ro vessel, in a container, or by bulk vessel for trucks, buses and machinery. We book the space and send you the shipping documents." },
-  { q: "Which documents will I receive?", a: "Commercial invoice, packing list and the original bill of lading (B/L), sent by DHL or EMS after the balance is paid. Other documents can be arranged for your country." },
+  { q: "Which documents will I receive?", a: "Commercial invoice, packing list and the original bill of lading (B/L), sent by DHL or EMS after the car is shipped. Other documents can be arranged for your country." },
   { q: "Can you find a car that is not listed?", a: "Yes. Tell us the model, year and budget – we source from Korea's dealers and auctions every day." },
 ];

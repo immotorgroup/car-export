@@ -7,7 +7,7 @@ import { WhatsAppButton } from "@/components/WhatsAppButton";
 
 export const metadata: Metadata = {
   title: `Why choose ${site.name}`,
-  description: `Why buyers in Africa, the Middle East and beyond import Korean cars with ${site.name}: since ${site.foundingYear}, photo approval before shipping, 70/30 payment terms and trusted shipping partners.`,
+  description: `Why buyers in Africa, the Middle East and beyond import Korean cars with ${site.name}: since ${site.foundingYear}, photos before you pay, one clear payment and trusted shipping partners.`,
   alternates: { canonical: "/why-im" },
 };
 
@@ -25,7 +25,7 @@ export default function WhyImPage() {
           <h1>Why choose {site.name}</h1>
           <p className="hero__lead">
             Since {site.foundingYear} we have exported Korean cars and auto parts from Seoul to buyers across Africa, the Middle East and beyond.
-            We make importing simple: a clear price to your port, photos before shipping and safe payment terms.
+            We make importing simple: a clear price to your port, photos before you pay and one clear payment to our company account.
           </p>
           <div className="hero__actions">
             <Link href="/cars" className="btn btn--accent">Browse cars</Link>

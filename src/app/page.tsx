@@ -57,7 +57,7 @@ export default async function HomePage() {
             <h1>Buy quality Korean cars at dealer prices – delivered to your port</h1>
             <p className="hero__lead">
               {!sample && total > 0 && <><strong>{formatNumber(total)}</strong> {total === 1 ? "car" : "cars"} available in Korea now. </>}
-              See the total price to your port, approve detailed photos before shipping, and pay only 70% up front.
+              See the total price to your port, ask for photos or a video before you pay, and pay once – only to our company account in Korea.
             </p>
             <div className="hero__actions">
               <Link href="/hot-deals" className="btn btn--accent btn--lg">View hot deals</Link>

@@ -3,17 +3,17 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "How to buy and import a used car from Korea",
-  description: "Step-by-step: choosing a car, quotation, 70/30 T/T payment, export documents, Ro-Ro, container or bulk shipping and arrival at your port.",
+  description: "Step-by-step: choosing a car, quotation, full T/T payment, export documents, Ro-Ro, container or bulk shipping and arrival at your port.",
   alternates: { canonical: "/how-it-works" },
 };
 
 const steps = [
   ["Choose a car", "Search our inventory, or send us a link from Encar, KB Chachacha or a Korean auction. We can source cars we don't list."],
   ["Inspection and quotation", "Our staff inspect the vehicle in person and send you detailed photos, a condition report and a CIF price to your port."],
-  ["Order and 70% deposit", "Confirm the order and we send a proforma invoice. Pay 70% by T/T to our registered company account within 3 days and email us the T/T receipt. We never ask for payment to a personal account."],
-  ["Vehicle collection", "We collect the vehicles to your specification and send detailed photos so you can make the final selection."],
+  ["Order and full payment", "Ask any last questions about the car, then confirm the order and we send a proforma invoice. Pay 100% in one payment by T/T to our registered company account within 48 hours and email us the T/T copy. If we do not receive it in time, the car is released for other buyers. We do not accept installments, and we never ask for payment to a personal account."],
+  ["Vehicle collection", "As soon as your payment is confirmed we collect the car and prepare it for export."],
   ["Export documents", "We deregister the car, issue the export certificate and clear Korean export customs."],
-  ["Shipping and balance", "We book Ro-Ro, container or bulk space and send you copies of the shipping documents, including the B/L. The 30% balance is due on receipt of the B/L copy; originals (commercial invoice, packing list, B/L) follow by EMS or DHL."],
+  ["Shipping and documents", "We book Ro-Ro, container or bulk space and send you the shipping schedule, then copies of the shipping documents, including the B/L. The originals (commercial invoice, packing list, B/L) follow by EMS or DHL."],
   ["Arrival", "Your clearing agent receives the car at the destination port. We stay available for any questions."],
 ];
 
