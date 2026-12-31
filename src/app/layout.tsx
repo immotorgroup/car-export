@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 // 반응형 단일 사이트: 확대를 막지 않는다 (접근성)
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0a1a6b" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0f1e5c" };
 
 const nav = [
   { href: "/cars", label: "Search cars" },
@@ -54,6 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             alternateName: site.localName,
             foundingDate: String(site.foundingYear),
             url: site.url,
+            logo: absoluteUrl("/brand/im-icon.png"),
             sameAs: [...site.social, ...(blogUrl ? [blogUrl] : [])],
             email: site.contact.email,
             telephone: site.contact.whatsapp,
@@ -89,8 +90,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <header className="site-header">
           <div className="container site-header__inner">
             <Link href="/" className="logo" aria-label={`${site.name} – home`}>
-              <img src="/brand/logo.png" alt="" width={44} height={44} className="logo__img" />
-              <span className="notranslate" translate="no">IM MOTOR GROUP</span>
+              <img src="/brand/im-logo.svg" alt="" width={74} height={44} className="logo__img" />
             </Link>
             <nav aria-label="Main">
               <ul className="site-nav">
@@ -125,7 +125,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
           <div className="container site-footer__inner">
             <div>
-              <img src="/brand/logo.png" alt={site.name} width={56} height={56} />
+              <img src="/brand/im-logo-dark.svg" alt={site.name} width={95} height={56} />
               <p>{site.tagline}</p>
             </div>
             <address className="notranslate" translate="no">
