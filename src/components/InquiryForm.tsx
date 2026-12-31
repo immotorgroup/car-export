@@ -92,7 +92,7 @@ export function InquiryForm({ token, vehicleId, defaultSubject, canBuy }: Props)
 
       {q && <p className="notice notice--info"><span>Your estimate will be attached:</span> <span className="notranslate" translate="no">{quoteSummary(q)}</span></p>}
       {state.status === "error" && <p className="notice notice--error" role="alert">{state.message}</p>}
-      <button type="submit" className="btn btn--primary" disabled={pending}>
+      <button type="submit" className="btn btn--accent" disabled={pending}>
         <span key={pending ? "p" : intent}>{pending ? "Sending…" : intent === "buy" ? "Request proforma invoice" : intent === "notify" ? "Notify me" : "Send inquiry"}</span>
       </button>
       <p className="muted field--wide">We use your details only to answer you. <a href="/privacy">Privacy policy</a></p>

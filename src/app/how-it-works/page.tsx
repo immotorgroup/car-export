@@ -32,7 +32,7 @@ export default function HowItWorksPage() {
         <li><strong>Container.</strong> Vehicles are packed into containers. Regular sailings to ports worldwide.</li>
         <li><strong>Bulk vessel.</strong> For heavy machinery, buses and large trucks. Irregular schedule and limited ports.</li>
       </ul>
-      <p><Link href="/cars" className="btn btn--primary">Start searching</Link></p>
+      <p><Link href="/cars" className="btn btn--accent">Start searching</Link></p>
     </div>
   );
 }

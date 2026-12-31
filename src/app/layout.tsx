@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import Link from "next/link";
 import { absoluteUrl, blogUrl, site, whatsappHref } from "@/lib/site";
 import { getCatalog } from "@/lib/inventory";
@@ -15,6 +16,9 @@ import { usdKrw } from "@/lib/fx";
 import { JsonLd } from "@/components/JsonLd";
 import "./globals.css";
 
+// 제목 글꼴: 로고와 같은 둥근 기하학 글꼴 (OFL, fonts/OFL.txt)
+const outfit = localFont({ src: "./fonts/outfit.woff2", weight: "100 900", variable: "--font-outfit", display: "swap" });
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name} | Used Car Exporter from South Korea`, template: `%s | ${site.name}` },
@@ -25,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 // 반응형 단일 사이트: 확대를 막지 않는다 (접근성)
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0f1e5c" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1a35c8" };
 
 const nav = [
   { href: "/cars", label: "Search cars" },
@@ -43,7 +47,7 @@ const STAFF_PAGES = ["/admin", "/dealer"];
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [catalog, fx] = await Promise.all([getCatalog().catch(() => null), usdKrw()]);
   return (
-    <html lang="en">
+    <html lang="en" className={outfit.variable}>
       <body>
         <JsonLd
           data={{
@@ -99,7 +103,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </nav>
             <SavedLink />
             <div className="site-header__cta">
-              <Link href="/signup" className="btn btn--ghost btn--sm btn--pill">Get ${PROMO_AMOUNT_USD} off</Link>
+              <Link href="/signup" className="btn btn--accent btn--sm btn--pill">Get ${PROMO_AMOUNT_USD} off</Link>
               <WhatsAppButton variant="compact" label="WhatsApp" />
             </div>
           </div>

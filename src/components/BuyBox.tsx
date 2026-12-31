@@ -4,6 +4,7 @@ import { formatUsd } from "@/lib/format";
 import { DESTINATIONS, destLabel, freightFactor, INSPECTION_USD, INSURANCE_PCT } from "@/lib/shipping";
 import { site, whatsappHref } from "@/lib/site";
 import { saving, type VehicleStatus } from "@/lib/inventory/types";
+import { WhatsAppIcon } from "./WhatsAppButton";
 import { useQuote } from "./QuoteContext";
 
 interface Props {
@@ -85,7 +86,7 @@ export function BuyBox({ priceUsd, body, stockId, title, url, status, sample, wa
         {sample ? "Find me a car like this" : status === "sold" ? "Find me a similar car" : status === "reserved" ? "Notify me if it becomes available" : "Ask a question"}
       </a>
       <a href={whatsappHref(site.contact.whatsapp, waText)} className="btn btn--wa btn--block" target="_blank" rel="noopener">
-        Ask on WhatsApp
+        <WhatsAppIcon /> Ask on WhatsApp
       </a>
       <p className="buybox__note">You will not be charged yet. Freight is an estimate – your final price is confirmed in our written quote.</p>
       <ul className="buybox__trust">

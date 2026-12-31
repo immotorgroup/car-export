@@ -120,7 +120,7 @@ export function SearchForm({ f, catalog, models = [], compact = false }: Props) 
         </>
       )}
       <div className="search__actions">
-        <button type="submit" className="btn btn--primary">Search cars</button>
+        <button type="submit" className="btn btn--accent">Search cars</button>
         {!compact && <a href="/cars" className="btn btn--ghost">Reset</a>}
       </div>
     </form>

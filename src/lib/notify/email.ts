@@ -41,7 +41,7 @@ export async function sendInquiryEmail(r: InquiryRecord): Promise<boolean> {
       ${filled.map(([k, v]) => `<tr><td style="color:#5b6270">${k}</td><td><strong>${esc(v)}</strong></td></tr>`).join("")}
     </table>
     ${vehicleUrl ? `<p><a href="${esc(vehicleUrl)}">Open vehicle page</a></p>` : ""}
-    <p style="white-space:pre-wrap;border-left:3px solid #1d4ed8;padding-left:12px">${esc(r.message ?? "")}</p>
+    <p style="white-space:pre-wrap;border-left:3px solid #1a35c8;padding-left:12px">${esc(r.message ?? "")}</p>
     <p style="color:#5b6270;font-size:12px">Reply to this email to answer the customer directly.</p>`;
   const text = [...filled.map(([k, v]) => `${k}: ${v}`), vehicleUrl ?? "", "", r.message ?? ""].join("\n");
 

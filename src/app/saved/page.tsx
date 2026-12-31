@@ -5,6 +5,7 @@ import { MAX_SAVED_IDS } from "@/lib/saved-limit";
 import { absoluteUrl, site, whatsappHref } from "@/lib/site";
 import { DestinationPicker } from "@/components/DestinationPicker";
 import { SavedSync } from "@/components/SavedCars";
+import { WhatsAppIcon } from "@/components/WhatsAppButton";
 import { VehicleCard } from "@/components/VehicleCard";
 
 export const metadata: Metadata = {
@@ -38,13 +39,13 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
       {cars.length > 0 ? (
         <>
           <div className="grid">{cars.map((v) => <VehicleCard key={v.id} v={v} />)}</div>
-          <p className="saved-send"><a href={whatsappHref(site.contact.whatsapp, text)} className="btn btn--wa btn--lg" target="_blank" rel="noopener">Send this list on WhatsApp</a></p>
+          <p className="saved-send"><a href={whatsappHref(site.contact.whatsapp, text)} className="btn btn--wa btn--lg" target="_blank" rel="noopener"><WhatsAppIcon /> Send this list on WhatsApp</a></p>
         </>
       ) : (
         <div className="empty">
           <h2>No saved cars yet</h2>
           <p>Tap the heart on any car to keep it here. No sign-up needed.</p>
-          <p><Link href="/cars" className="btn btn--primary">Search cars</Link></p>
+          <p><Link href="/cars" className="btn btn--accent">Search cars</Link></p>
         </div>
       )}
     </div>
