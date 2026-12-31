@@ -22,7 +22,6 @@ const business: [string, string][] = [
   ["Auto parts and supplies", "Engine oil, brake pads, oil/air/cabin filters, batteries and spare parts, recommended for your market, with exclusive supply contracts available."],
 ];
 
-const partners = ["Hyundai Glovis", "Daewoo International", "GS Caltex", "SpeedMate"];
 const buyers = ["Ghana", "Libya", "Ethiopia", "Yemen", "Sudan", "Egypt", "Cameroon", "Morocco"];
 
 export default function AboutPage() {
@@ -54,7 +53,7 @@ export default function AboutPage() {
       </ul>
 
       <h2>Partners</h2>
-      <p>{partners.join(" · ")}</p>
+      <p>Hyundai Glovis</p>
 
       <h2>Our buyers</h2>
       <p>We have shipped to buyers in these countries and more:</p>

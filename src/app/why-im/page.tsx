@@ -80,7 +80,7 @@ export default function WhyImPage() {
 
       <section className="section" aria-labelledby="partners-heading">
         <h2 id="partners-heading">Partners</h2>
-        <p>Hyundai Glovis · Daewoo International · GS Caltex · SpeedMate</p>
+        <p>Hyundai Glovis</p>
         <p><Link href="/about">Company profile and history →</Link></p>
       </section>
     </div>
