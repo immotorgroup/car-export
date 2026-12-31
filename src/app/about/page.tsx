@@ -10,7 +10,6 @@ export const metadata: Metadata = {
 
 const history: [string, string][] = [
   ["2010", "IM MOTOR GROUP Co., Ltd. established"],
-  ["Sep 2012", "Became an official supplier of DELKOR batteries"],
   ["Oct 2012", "Invited by the Korea Chamber of Commerce and Industry to lecture on selling cars online"],
   ["2013", "Began supplying ambulances to the Government of Ghana"],
   ["2014", "Signed a market MOU for Cambodia"],
@@ -23,7 +22,7 @@ const business: [string, string][] = [
   ["Auto parts and supplies", "Engine oil, brake pads, oil/air/cabin filters, batteries and spare parts, recommended for your market, with exclusive supply contracts available."],
 ];
 
-const partners = ["Hyundai Glovis", "DELKOR (official supplier)", "Daewoo International", "GS Caltex", "SpeedMate"];
+const partners = ["Hyundai Glovis", "Daewoo International", "GS Caltex", "SpeedMate"];
 const buyers = ["Ghana", "Libya", "Ethiopia", "Yemen", "Sudan", "Egypt", "Cameroon", "Morocco"];
 
 export default function AboutPage() {

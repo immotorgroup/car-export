@@ -42,7 +42,7 @@ h1 { font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.2; margin: 0 0 .5em; 
 h2 { font-size: 1.4rem; margin: 0 0 .75em; }
 h1, h2, h3, .card__title, .promo-bar__big, .promo-card__big, .footer-cta__title, .buybox__total strong, .card__total, .buy-steps__num, .step-cards__num { font-family: var(--font-head); letter-spacing: -.01em; }
 :focus-visible { outline: 3px solid var(--c-primary); outline-offset: 2px; }
-:is(.hero, .auction-hero, .section--dark, .link-box, .site-footer, .topbar, .promo-bar, .promo-card) :focus-visible { outline-color: #fff; }
+:is(.hero, .auction-hero, .section--dark, .link-box, .why-hero, .site-footer, .topbar, .promo-bar, .promo-card) :focus-visible { outline-color: #fff; }
 :is(.site-links, .link-form, .hero__search, .site-footer .btn, .hero .btn) :focus-visible { outline-color: var(--c-primary); }
 
 .container { width: min(1200px, 100% - 2 * var(--space)); margin-inline: auto; }
@@ -243,7 +243,6 @@ abbr[title] { text-decoration: none; color: var(--c-error); }
 .hero__search .search--compact { box-shadow: none; padding: 0; grid-template-columns: 1fr 1fr; }
 .hero__search .search__actions { grid-column: 1 / -1; }
 .hero__search .search__actions .btn--accent { min-height: 48px; font-size: 1rem; }
-.page-head--hero .hero__lead { color: var(--c-muted); }
 
 .dest-picker { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 600; margin-top: 14px; }
 .dest-picker select { font: inherit; font-weight: 400; min-height: 44px; padding: 8px 10px; border: 2px solid var(--c-primary); border-radius: var(--radius); background: #fff; }
@@ -285,7 +284,7 @@ abbr[title] { text-decoration: none; color: var(--c-error); }
 .buyers img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .buyers span { position: absolute; left: 10px; bottom: 10px; background: rgb(15 30 92 / .85); color: #fff; font-weight: 700; font-size: .85rem; padding: 4px 10px; border-radius: 999px; }
 
-.trust-grid { list-style: none; padding: 0; margin: 0 0 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.trust-grid { list-style: none; padding: 0; margin: 0 0 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
 .trust-grid li { background: #fff; border: 1px solid var(--c-border); border-radius: var(--radius-lg); padding: 20px; }
 .trust-grid strong { font-size: 1.05rem; color: var(--c-navy); }
 .trust-grid p { margin: 6px 0 0; color: var(--c-muted); }
@@ -696,7 +695,7 @@ h1, h2 { overflow-wrap: break-word; }
 .step-art { display: block; width: 100%; height: auto; overflow: visible; }
 .journey__num { position: absolute; top: 12px; inset-inline-start: 12px; width: 40px; height: 40px; border-radius: 50%; background: var(--c-primary); color: #fff; font: 700 1.25rem/40px var(--font-head); text-align: center; }
 .journey__text { padding: 16px 18px 20px; }
-.journey__text h2 { font-size: 1.2rem; margin: 8px 0 6px; }
+.journey__text h2, .journey__text h3 { font-size: 1.2rem; margin: 8px 0 6px; }
 .journey__text p { margin: 0; color: var(--c-muted); }
 .journey__end { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; height: 100%; padding: 24px 18px; border-radius: var(--radius-lg); color: #fff; text-align: center; text-decoration: none; background: var(--wave-hero) right top / 170px 110px no-repeat, linear-gradient(150deg, var(--c-navy) 0%, var(--c-primary) 85%); }
 .journey__end strong { font: 700 1.5rem/1.25 var(--font-head); }
@@ -755,10 +754,23 @@ h1, h2 { overflow-wrap: break-word; }
   .journey__pic { margin: 14px 0 14px; margin-inline-start: 14px; border-radius: var(--radius); }
   .journey__num { top: 5px; inset-inline-start: 5px; width: 28px; height: 28px; font-size: 1rem; line-height: 28px; }
   .journey__text { padding: 12px 14px; }
-  .journey__text h2 { font-size: 1.1rem; margin: 6px 0 2px; }
+  .journey__text h2, .journey__text h3 { font-size: 1.1rem; margin: 6px 0 2px; }
   .journey__text p { font-size: .95rem; }
   .journey__end { background-size: 112px 72px, auto; }
   .pay-rules { grid-auto-rows: auto; }
+}
+
+/* 선택하는 이유: 자동차 전문회사 소개 */
+.why-hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); margin-block: 28px 8px; border-radius: var(--radius-lg); overflow: hidden; color: #fff; background: linear-gradient(130deg, var(--c-navy) 0%, var(--c-primary) 80%); }
+.why-hero__text { padding: 40px 36px; }
+.why-hero__kicker { display: inline-block; margin: 0 0 14px; padding: 6px 16px; border-radius: 999px; background: var(--c-accent); font: 700 1.15rem/1.4 var(--font-head); }
+.why-hero .hero__lead { color: var(--c-on-dark); font-size: 1.1rem; margin-top: 0; }
+.why-hero__pic { position: relative; min-height: 220px; background: #d5e0ff; }
+.why-hero__pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (max-width: 960px) {
+  .why-hero { grid-template-columns: minmax(0, 1fr); }
+  .why-hero__pic { min-height: 0; aspect-ratio: 2.1; order: -1; }
+  .why-hero__text { padding: 24px 20px; }
 }
 
 /* 차량 사진 크게 보기 */

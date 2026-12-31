@@ -17,7 +17,7 @@ for (const l of only ? [only] : ["ar", "fr", "es", "ru", "pt", "sw", "am", "ko"]
       if (nums(k) !== nums(d[k])) say("numbers differ", `${k}  =>  ${d[k]}`);
       if (!d[k] && k !== "& get" && k !== "off your first car") say("empty", k);
       if (/→|←/.test(k) && !/→|←/.test(d[k])) say("arrow lost", k);
-      for (const w of ["FOB", "T/T", "B/L", "WhatsApp", "DHL", "EMS", "CIF", "IM Motor Group", "IM MOTOR GROUP Co., Ltd.", "DELKOR", "US$"]) if (k.includes(w) && !d[k].includes(w)) say(`"${w}" lost`, `${k}  =>  ${d[k]}`);
+      for (const w of ["FOB", "T/T", "B/L", "WhatsApp", "DHL", "EMS", "CIF", "IM Motor Group", "IM MOTOR GROUP Co., Ltd.", "US$"]) if (k.includes(w) && !d[k].includes(w)) say(`"${w}" lost`, `${k}  =>  ${d[k]}`);
     }
   }
   for (const k of Object.keys(d)) if (!en.includes(k)) say("not used", k);

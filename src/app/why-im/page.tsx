@@ -4,29 +4,56 @@ import Link from "next/link";
 import { site } from "@/lib/site";
 import { BUYERS, TRUST_POINTS } from "@/lib/sales-content";
 import { ShippingCards } from "@/components/ShippingCards";
+import { StepArt, StockArt, type StepArtName } from "@/components/StepArt";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 
 export const metadata: Metadata = {
   title: `Why choose ${site.name}`,
-  description: `Why buyers in Africa, the Middle East and beyond import Korean cars with ${site.name}: since ${site.foundingYear}, photos before you pay, one clear payment and trusted shipping partners.`,
+  description: `Korean car export specialists. Why buyers in Africa, the Middle East and beyond import cars with ${site.name}: since ${site.foundingYear}, photos before you pay, one clear payment and trusted shipping partners.`,
   alternates: { canonical: "/why-im" },
 };
+
+const WORK: { art: StepArtName; title: string; body: string }[] = [
+  { art: "choose", title: "We find the car", body: "Tell us the model and budget – we source from Korea's dealers and auctions every day." },
+  { art: "inspect", title: "We inspect it in person", body: "Our staff inspect the vehicle in person and send you detailed photos, a condition report and a CIF price to your port." },
+  { art: "documents", title: "We prepare the export papers", body: "We deregister the car, issue the export certificate and clear Korean export customs." },
+  { art: "ship", title: "We ship it to your port", body: "By Ro-Ro vessel or in a container. We book the space and send you the shipping documents." },
+];
 
 export default function WhyImPage() {
   return (
     <div className="container">
-      <section className="page-head page-head--hero">
-        <div>
+      <section className="why-hero">
+        <div className="why-hero__text">
+          <p className="why-hero__kicker">Korean car specialists</p>
           <h1>{`Why choose ${site.name}`}</h1>
           <p className="hero__lead">
-            {`Since ${site.foundingYear} we have exported Korean cars and auto parts from Seoul to buyers across Africa, the Middle East and beyond.`}{" "}
+            {`Since ${site.foundingYear} we have exported Korean cars from Seoul to buyers across Africa, the Middle East and beyond.`}{" "}
             We make importing simple: a clear price to your port, photos before you pay and one clear payment to our company account.
           </p>
           <div className="hero__actions">
             <Link href="/cars" className="btn btn--accent">Browse cars</Link>
             <WhatsAppButton />
           </div>
+          <ul className="hero__trust">
+            <li><strong>{`${new Date().getFullYear() - site.foundingYear}+ years exporting`}</strong></li>
+            <li><strong>{`${BUYERS.length}+ countries served`}</strong></li>
+            <li><strong>Ro-Ro · Container</strong></li>
+          </ul>
         </div>
+        <div className="why-hero__pic"><StockArt /></div>
+      </section>
+
+      <section className="section" aria-labelledby="work-heading">
+        <h2 id="work-heading">Car specialists from start to finish</h2>
+        <ul className="journey">
+          {WORK.map((w) => (
+            <li key={w.art} className="journey__step">
+              <div className="journey__pic"><StepArt name={w.art} /></div>
+              <div className="journey__text"><h3>{w.title}</h3><p>{w.body}</p></div>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <ul className="trust-grid">
@@ -53,7 +80,7 @@ export default function WhyImPage() {
 
       <section className="section" aria-labelledby="partners-heading">
         <h2 id="partners-heading">Partners</h2>
-        <p>Hyundai Glovis · DELKOR (official supplier) · Daewoo International · GS Caltex · SpeedMate</p>
+        <p>Hyundai Glovis · Daewoo International · GS Caltex · SpeedMate</p>
         <p><Link href="/about">Company profile and history →</Link></p>
       </section>
     </div>
