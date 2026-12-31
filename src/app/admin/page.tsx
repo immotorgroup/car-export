@@ -18,8 +18,8 @@ const Page = ({ children }: { children: React.ReactNode }) => (
 );
 const day = (iso: string) => new Date(iso).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", year: "2-digit", month: "2-digit", day: "2-digit" }).replace(/\s/g, "").replace(/\.$/, "");
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ sort?: string; edit?: string }> }) {
-  const { sort = "new", edit } = await searchParams;
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ sort?: string; edit?: string; plates?: string }> }) {
+  const { sort = "new", edit, plates } = await searchParams;
   if (!adminReady() || !storageReady()) {
     return (
       <Page>
@@ -43,7 +43,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <Page>
         <h1>매물 수정</h1>
         <p><Link href="/admin">← 목록으로</Link> · {editing.id} · {STATUS_KO[editing.status]}</p>
-        <StockForm initial={editing} backTo="/admin" />
+        <StockForm initial={editing} backTo="/admin" coverPlates={plates === "1"} />
       </Page>
     );
   }

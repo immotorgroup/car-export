@@ -1,44 +1,49 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { submitListing, type FormState, type VinSpec } from "@/app/actions/stock";
+import { PlateEditor } from "@/components/PlateEditor";
 import { VinLookupStep, type VinPick } from "@/components/VinLookupStep";
 import { MAKES, baseName } from "@/lib/catalog";
 import {
   ACCIDENT_KO, BODY_KO, COLOR_KO, DEFECT_KO, DRIVE_KO, FUEL_KO, HISTORY_KO, MAKE_KO, MAX_PHOTOS, OPTION_KO, REGION_KO, SALE_KO, TRANS_KO, photoUrl, type Choice,
 } from "@/lib/stock/fields";
+import { drawCovers, findPlates, type PlateBox } from "@/lib/plates";
 import type { Listing } from "@/lib/stock/listings";
 import { stockModels } from "@/lib/stock/models";
 
 interface Photo {
   id: number;
-  /** 수정할 때 이미 올라가 있던 사진이면 없다 */
-  file?: File;
+  /** 가리기 전 사진: 새로 고른 파일, 또는 수정할 때 이미 올라가 있던 사진 이름 */
+  source: File | string;
   /** 화면에 보일 작은 미리보기 (원본 60장을 그대로 띄우면 휴대폰 메모리가 부족해진다) */
   preview?: string;
+  /** 올라간 사진 이름 */
   name?: string;
+  busy?: boolean;
   failed?: boolean;
+  /** 가린 곳. undefined = 아직 안 찾음, null = 자동으로 찾지 못함 */
+  plates?: PlateBox[] | null;
 }
 
 const OTHER = "__other";
 
-function toJpeg(bitmap: ImageBitmap, maxSide: number): Promise<Blob> {
+async function toJpeg(bitmap: ImageBitmap, maxSide: number, plates: PlateBox[]): Promise<Blob> {
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const ctx = canvas.getContext("2d")!;
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  await drawCovers(ctx, plates);
   return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error("encode"))), "image/jpeg", 0.8));
 }
 
-/** 휴대폰 사진을 1600px JPEG로 줄인다. 다시 그리므로 사진 속 위치정보(EXIF)도 빠진다. */
-async function shrink(file: File): Promise<{ full: Blob; small: Blob }> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  try {
-    return { full: await toJpeg(bitmap, 1600), small: await toJpeg(bitmap, 320) };
-  } finally {
-    bitmap.close();
-  }
+async function openPhoto(source: File | string): Promise<ImageBitmap> {
+  if (typeof source !== "string") return createImageBitmap(source, { imageOrientation: "from-image" });
+  const res = await fetch(photoUrl(source));
+  if (!res.ok) throw new Error(String(res.status));
+  return createImageBitmap(await res.blob());
 }
 
 /** 이동 중 통신이 끊겨도 이어지도록 두 번 더 시도한다. */
@@ -62,6 +67,8 @@ interface Props {
   initial?: Listing;
   /** 수정을 마치고 돌아갈 주소 */
   backTo?: string;
+  /** 열자마자 올라가 있는 사진의 번호판을 찾아 가린다 */
+  coverPlates?: boolean;
 }
 
 /** 매물 등록·수정 양식 */
@@ -72,7 +79,7 @@ export function StockForm(props: Props) {
 
 const makeKo = (name: string) => MAKE_KO[MAKES.find((m) => baseName(m.name) === name)?.slug ?? ""] ?? name;
 
-function FormBody({ dealerKey, initial, backTo, onNext }: Props & { onNext: () => void }) {
+function FormBody({ dealerKey, initial, backTo, coverPlates, onNext }: Props & { onNext: () => void }) {
   const [state, action, pending] = useActionState<FormState, FormData>(submitListing, { status: "idle" });
   const form = useRef<HTMLFormElement>(null);
   const known = (makeName: string) => MAKES.some((m) => baseName(m.name) === makeName);
@@ -89,9 +96,13 @@ function FormBody({ dealerKey, initial, backTo, onNext }: Props & { onNext: () =
   }
   const { make, model } = car;
   const [body, setBody] = useState<string>(initial?.body ?? "");
-  const [photos, setPhotos] = useState<Photo[]>(() => (initial?.photos ?? []).map((name, i) => ({ id: -1 - i, name, preview: photoUrl(name) })));
+  const [photos, setPhotos] = useState<Photo[]>(() => (initial?.photos ?? []).map((name, i) => ({ id: -1 - i, source: name, name, preview: photoUrl(name) })));
   const [skipped, setSkipped] = useState(0);
   const nextId = useRef(0);
+  const photoArea = useRef<HTMLFieldSetElement>(null);
+  const scanStarted = useRef(false);
+  const [scanned, setScanned] = useState(false);
+  const [editId, setEditId] = useState<number | null>(null);
   const top = useRef<HTMLDivElement>(null);
   // 오류가 난 뒤 고친 칸은 빨간 표시를 바로 지운다
   const [touched, setTouched] = useState<{ state: FormState; names: string[] }>({ state, names: [] });
@@ -102,40 +113,68 @@ function FormBody({ dealerKey, initial, backTo, onNext }: Props & { onNext: () =
     if (state.status !== "idle") top.current?.scrollIntoView({ block: "center" });
   }, [state]);
 
-  const uploading = photos.some((p) => !p.name && !p.failed);
+  const working = (p: Photo) => p.busy || (!p.name && !p.failed);
+  const uploading = photos.some(working);
 
   const update = (id: number, change: Partial<Photo>) => setPhotos((all) => all.map((p) => (p.id === id ? { ...p, ...change } : p)));
 
-  async function uploadAll(queue: Photo[]) {
-    const worker = async () => {
-      for (let job = queue.shift(); job; job = queue.shift()) {
-        const { id, file } = job;
-        if (!file) continue;
-        try {
-          const { full, small } = await shrink(file);
-          update(id, { preview: URL.createObjectURL(small) });
-          update(id, { name: await send(full, dealerKey) });
-        } catch {
-          update(id, { failed: true });
-        }
+  /** 번호판을 가리고 1600px JPEG로 줄여 올린다. 다시 그리므로 사진 속 위치정보(EXIF)도 빠진다. */
+  async function prepare({ id, source, plates: chosen }: Photo) {
+    try {
+      const bitmap = await openPhoto(source);
+      try {
+        const plates = chosen ?? (await findPlates(bitmap).catch(() => null));
+        update(id, { plates });
+        // 이미 올라간 사진에 가릴 곳이 없으면 다시 올리지 않는다
+        if (typeof source === "string" && !plates?.length) return update(id, { name: source, preview: photoUrl(source), busy: false });
+        update(id, { preview: URL.createObjectURL(await toJpeg(bitmap, 320, plates ?? [])) });
+        update(id, { name: await send(await toJpeg(bitmap, 1600, plates ?? []), dealerKey), busy: false });
+      } finally {
+        bitmap.close();
       }
+    } catch {
+      update(id, { failed: true, busy: false });
+    }
+  }
+
+  async function prepareAll(list: Photo[]) {
+    const ids = new Set(list.map((p) => p.id));
+    setPhotos((all) => all.map((p) => (ids.has(p.id) ? { ...p, busy: true, failed: false } : p)));
+    const queue = [...list];
+    const lane = async () => {
+      for (let p = queue.shift(); p; p = queue.shift()) await prepare(p);
     };
-    await Promise.all([worker(), worker(), worker()]);
+    await Promise.all([lane(), lane(), lane()]);
   }
 
   function addPhotos(files: FileList | null) {
     const all = [...(files ?? [])];
-    const picked = all.slice(0, MAX_PHOTOS - photos.length).map((file): Photo => ({ file, id: nextId.current++ }));
+    const picked = all.slice(0, MAX_PHOTOS - photos.length).map((source): Photo => ({ source, id: nextId.current++ }));
     setSkipped(all.length - picked.length);
     setPhotos((now) => [...now, ...picked]);
-    void uploadAll([...picked]);
+    void prepareAll(picked);
   }
 
-  function retryFailed() {
-    const failed = photos.filter((p) => p.failed);
-    setPhotos((all) => all.map((p) => (p.failed ? { ...p, failed: false } : p)));
-    void uploadAll(failed);
+  /** 이미 올라간 사진의 번호판을 찾아 가린다. 저장하기 전까지는 사이트가 바뀌지 않는다. */
+  const unchecked = photos.filter((p) => !p.plates && p.name && !p.busy);
+  function scan() {
+    setScanned(true);
+    void prepareAll(unchecked);
   }
+
+  useEffect(() => {
+    if (!coverPlates || scanStarted.current) return;
+    scanStarted.current = true;
+    photoArea.current?.scrollIntoView({ block: "start" });
+    scan();
+    // 처음 열릴 때 한 번만
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const editing = photos.find((p) => p.id === editId);
+  const editSrc = useMemo(() => (editing ? (typeof editing.source === "string" ? photoUrl(editing.source) : URL.createObjectURL(editing.source)) : ""), [editing?.source]); // eslint-disable-line react-hooks/exhaustive-deps
+  const covered = photos.filter((p) => p.plates?.length).length;
+  const missed = photos.filter((p) => p.plates === null && !p.failed && !p.busy).length;
 
   if (state.status === "ok") {
     return (
@@ -306,18 +345,38 @@ function FormBody({ dealerKey, initial, backTo, onNext }: Props & { onNext: () =
         </div>
       </fieldset>
 
-      <fieldset className="stock-form__group">
+      <fieldset className="stock-form__group" ref={photoArea}>
         <legend>6. 사진 ({photos.length}/{MAX_PHOTOS})</legend>
-        <p className="muted">한 번에 여러 장을 고를 수 있습니다. 앞·뒤·옆·실내·계기판·엔진룸·하부를 골고루 올려 주세요. 첫 사진이 대표 사진이 됩니다. 번호판은 가리고 찍어 주세요.</p>
+        <p className="muted">한 번에 여러 장을 고를 수 있습니다. 앞·뒤·옆·실내·계기판·엔진룸·하부를 골고루 올려 주세요. 첫 사진이 대표 사진이 됩니다. <strong>번호판은 자동으로 가립니다.</strong> 빠진 곳이 있으면 사진 아래 &lsquo;번호판&rsquo;을 눌러 직접 가려 주세요.</p>
+        {photos.length > 0 && (
+          <div className="plate-bar" role="status">
+            {uploading ? (
+              <span>{scanned ? "번호판을 찾는 중…" : "사진을 준비하는 중…"} {photos.filter((p) => !working(p)).length}/{photos.length}</span>
+            ) : scanned || covered > 0 ? (
+              <span>번호판 가린 사진: <strong>{covered}장</strong>. 사진을 한번 확인해 주세요.</span>
+            ) : null}
+            {!uploading && initial && unchecked.some((p) => typeof p.source === "string" && p.plates === undefined) && (
+              <button type="button" className="btn btn--ghost btn--sm" onClick={scan}>번호판 자동으로 가리기</button>
+            )}
+            {!uploading && scanned && covered > 0 && <button type="submit" className="btn btn--accent btn--sm" disabled={pending}>{pending ? "저장하는 중…" : "가린 사진 저장하기"}</button>}
+          </div>
+        )}
+        {missed > 0 && (
+          <p className="field__error">
+            {missed}장은 번호판을 자동으로 확인하지 못했습니다. 사진 아래 &lsquo;번호판&rsquo;을 눌러 직접 가리거나{" "}
+            <button type="button" className="btn btn--ghost btn--sm" onClick={scan}>다시 찾기</button>
+          </p>
+        )}
         <ul className="stock-photos">
           {photos.map((p, i) => (
-            <li key={p.id} className={p.failed ? "is-failed" : p.name ? "" : "is-loading"}>
+            <li key={p.id} className={p.failed ? "is-failed" : working(p) ? "is-loading" : ""}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {p.preview ? <img src={p.preview} alt={`사진 ${i + 1}`} /> : <span className="stock-photos__blank" />}
               {p.name && <input type="hidden" name="photos" value={p.name} />}
-              <span className="stock-photos__state">{p.failed ? "실패" : !p.name ? "올리는 중" : i === 0 ? "대표" : ""}</span>
+              <span className="stock-photos__state">{p.failed ? "실패" : working(p) ? "준비 중" : [i === 0 && "대표", p.plates?.length && "번호판 가림"].filter(Boolean).join(" · ")}</span>
               <span className="stock-photos__actions">
-                {i > 0 && p.name && <button type="button" onClick={() => setPhotos((all) => [p, ...all.filter((x) => x.id !== p.id)])}>대표로</button>}
+                {i > 0 && p.name && <button type="button" onClick={() => setPhotos((all) => [all.find((x) => x.id === p.id) ?? p, ...all.filter((x) => x.id !== p.id)])}>대표로</button>}
+                {!working(p) && <button type="button" onClick={() => setEditId(p.id)}>번호판</button>}
                 <button type="button" onClick={() => setPhotos((all) => all.filter((x) => x.id !== p.id))}>삭제</button>
               </span>
             </li>
@@ -343,10 +402,22 @@ function FormBody({ dealerKey, initial, backTo, onNext }: Props & { onNext: () =
         {!uploading && photos.some((p) => p.failed) && (
           <p className="field__error">
             {photos.filter((p) => p.failed).length}장을 올리지 못했습니다.{" "}
-            <button type="button" className="btn btn--ghost btn--sm" onClick={retryFailed}>다시 올리기</button>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => void prepareAll(photos.filter((p) => p.failed))}>다시 올리기</button>
           </p>
         )}
         {errors.photos && <p className="field__error">{errors.photos}</p>}
+        {editing && (
+          <PlateEditor
+            key={editing.id}
+            src={editSrc}
+            plates={editing.plates ?? []}
+            onClose={() => setEditId(null)}
+            onSave={(plates) => {
+              setEditId(null);
+              void prepareAll([{ ...editing, plates }]);
+            }}
+          />
+        )}
       </fieldset>
 
       <fieldset className="stock-form__group stock-form__grid">
@@ -366,7 +437,7 @@ function FormBody({ dealerKey, initial, backTo, onNext }: Props & { onNext: () =
       {errors.consent && <p className="field__error">{errors.consent}</p>}
 
       <button type="submit" className="btn btn--accent btn--lg btn--block" disabled={pending || uploading}>
-        {uploading ? `사진을 올리는 중… (${photos.filter((p) => p.name).length}/${photos.length})` : pending ? "저장하는 중…" : initial ? "수정 저장하기" : "매물 등록하기"}
+        {uploading ? `사진을 준비하는 중… (${photos.filter((p) => !working(p)).length}/${photos.length})` : pending ? "저장하는 중…" : initial ? "수정 저장하기" : "매물 등록하기"}
       </button>
     </form>
   );

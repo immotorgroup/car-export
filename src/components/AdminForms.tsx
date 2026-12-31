@@ -168,6 +168,7 @@ export function ReviewForm({ id, status, make, model, trim, priceUsd, costUsd, i
               </button>
             ))}
             <a className="btn btn--sm btn--ghost" href={`/admin?edit=${id}`}>내용 수정</a>
+            <a className="btn btn--sm btn--ghost" href={`/admin?edit=${id}&plates=1`}>번호판 가리기</a>
           </>
         )}
       </div>

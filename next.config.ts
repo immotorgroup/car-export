@@ -35,6 +35,9 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      // 번호판 찾기 프로그램(WebAssembly)은 이 작업자 파일 안에서만 허용하고, 사이트 화면의 규칙은 그대로 둔다
+      { source: "/plate/worker.js", headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'" }] },
+      { source: "/plate/:file(plate-640.onnx|ort.*)", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
     ];
   },
 };
