@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { CarLinkForm } from "@/components/CarLinkForm";
 import { ShippingCards } from "@/components/ShippingCards";
-import { LinkArt, StepArt, type StepArtName } from "@/components/StepArt";
+import { LinkArt, StepArt, StockArt, type StepArtName } from "@/components/StepArt";
 import { formatNumber } from "@/lib/format";
 import { usdKrw } from "@/lib/fx";
 import { KOREAN_CAR_SITES } from "@/lib/sales-content";
@@ -70,7 +69,7 @@ export default async function HowItWorksPage() {
 
       <div className="start">
         <Link href="/cars" className="start__stock">
-          <span className="start__pic"><Image src="/brand/yard-cars.jpg" alt="" fill sizes="(max-width: 960px) 100vw, 640px" priority /></span>
+          <span className="start__pic"><StockArt /></span>
           <span className="start__text">
             <h2>Search our stock</h2>
             <span className="btn btn--accent btn--lg">Start searching</span>

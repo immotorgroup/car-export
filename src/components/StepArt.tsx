@@ -4,10 +4,10 @@
 const RED = "#e5323e", BLUE = "#1a35c8", NAVY = "#0f1e5c", SKY = "#e9eefd", MID = "#b9c6f7", LINE = "#dbe0f0";
 
 /** 옆에서 본 승용차. 바퀴 아래가 y=46, 폭 104 */
-function Car({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+function Car({ x, y, s = 1, fill = RED }: { x: number; y: number; s?: number; fill?: string }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <path d="M5 38c-3 0-5-2-5-5v-6c0-4 3-7 7-8l15-3 13-11c3-3 7-4 11-4h17c5 0 9 2 12 5l11 10 10 2c5 1 8 5 8 9v6c0 3-2 5-5 5z" fill={RED} />
+      <path d="M5 38c-3 0-5-2-5-5v-6c0-4 3-7 7-8l15-3 13-11c3-3 7-4 11-4h17c5 0 9 2 12 5l11 10 10 2c5 1 8 5 8 9v6c0 3-2 5-5 5z" fill={fill} />
       <path d="M29 16 39 7c2-2 5-3 8-3h4v12zM56 4h8c3 0 6 1 8 3l9 9H56z" fill="#fff" />
       <path d="M100 22c2 1 3 3 3 5h-6v-5z" fill="#ffd9a0" />
       <path d="M1 25h5v4H0c0-2 0-3 1-4Z" fill="#fff" opacity=".7" />
@@ -136,6 +136,39 @@ export function StepArt({ name }: { name: StepArtName }) {
     <svg viewBox="0 0 240 160" className="step-art" aria-hidden="true" focusable="false">
       <rect width="240" height="160" fill={SKY} />
       {ART[name]}
+    </svg>
+  );
+}
+
+/** 옆에서 본 SUV. 크기는 Car와 같다 */
+function Suv({ x, y, s = 1, fill, edge }: { x: number; y: number; s?: number; fill: string; edge?: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M6 38c-4 0-6-2-6-6V13C0 5 4 0 12 0h46c5 0 9 2 12 5l10 10 14 3c6 1 10 5 10 11v4c0 3-2 5-5 5z" fill={fill} stroke={edge} strokeWidth="1.6" />
+      <path d="M8 15v-5c0-3 2-5 5-5h12v10zM30 5h20v10H30zM55 5h3c3 0 6 1 8 3l7 7H55z" fill={edge ? MID : "#fff"} />
+      <path d="M99 23c3 1 5 3 5 6h-7v-6z" fill="#ffd9a0" /><path d="M0 21h5v6H0z" fill={RED} />
+      {[23, 81].map((cx) => <g key={cx}><circle cx={cx} cy="36" r="10.500" fill={NAVY} /><circle cx={cx} cy="36" r="4.500" fill="#fff" /></g>)}
+    </g>
+  );
+}
+
+/** 우리 매물이 있는 매장. 넓은 칸에서는 위쪽이, 좁은 칸에서는 양옆이 잘리므로 차는 아래 가운데에 모은다. */
+export function StockArt() {
+  return (
+    <svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <rect width="360" height="240" fill="#d5e0ff" />
+      <circle cx="298" cy="42" r="19" fill="#ffd166" />
+      <Cloud x={44} y={26} /><Cloud x={262} y={50} /><Cloud x={150} y={14} />
+      <path d="M58 76h244v124H58z" fill={MID} /><path d="M50 62h260v22a4 4 0 0 1-4 4H54a4 4 0 0 1-4-4z" fill={BLUE} />
+      {Array.from({ length: 10 }, (_, i) => <path key={i} d={`M${50 + i * 26} 88h26v11a13 13 0 0 1-26 0z`} fill={i % 2 ? "#fff" : RED} />)}
+      {[72, 146, 220].map((x) => <g key={x}><rect x={x} y="120" width="68" height="80" rx="4" fill="#f1f5ff" /><path d={`m${x + 12} 164 34-44h12l-46 60z`} fill="#fff" /></g>)}
+      <path d="M0 186h360v54H0z" fill={MID} /><path d="M0 186h360v5H0z" fill="#fff" />
+      <path d="m30 240 18-44M118 240l8-44M242 240l-8-44M330 240l-18-44" stroke="#fff" strokeWidth="4" />
+      <Suv x={30} y={146} s={1.12} fill={BLUE} />
+      <Suv x={214} y={146} s={1.12} fill="#fff" edge={BLUE} />
+      <Car x={96} y={156} s={1.6} />
+      <g transform="translate(180 128)"><circle r="18" fill={RED} stroke="#fff" strokeWidth="3" /><path d="M0-4c-3-5-10-3-10 3 0 5 6 8 10 11 4-3 10-6 10-11 0-6-7-8-10-3Z" fill="#fff" /></g>
+      <Check x={64} y={128} r={12} /><Check x={296} y={128} r={12} />
     </svg>
   );
 }
