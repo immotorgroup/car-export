@@ -129,7 +129,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
           <div className="container site-footer__inner">
             <div>
-              <img src="/brand/im-logo-dark.svg" alt={site.name} width={95} height={56} />
+              <img src="/brand/im-logo-text-dark.svg" alt={`${site.name} – Korean used cars`} width={150} height={111} />
               <p>{site.tagline}</p>
             </div>
             <address className="notranslate" translate="no">
