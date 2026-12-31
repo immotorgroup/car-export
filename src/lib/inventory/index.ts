@@ -50,13 +50,16 @@ export const getVehicle = cache(async (id: string) =>
 const searchCached = cache(async (key: string) => (await inventory()).search(JSON.parse(key) as SearchFilters, PAGE_SIZE));
 export const searchVehicles = (f: SearchFilters) => searchCached(JSON.stringify(f));
 
-/** 가격을 내린 차를 먼저, 그다음 2016년식 이후의 싼 차 */
+const MIN_DEALS = 8;
+
+/** 가격을 내린 차 → 2016년식 이후의 싼 차 → (매물이 적으면) 나머지 싼 차. 매물이 있는데 비어 보이지 않게 한다 */
 export async function hotDeals(): Promise<Vehicle[]> {
   const best = searchVehicles({ sort: "price_asc", yearMin: 2016, page: 1 });
   if (!(await getCatalog()).extended) return (await best).items;
-  const reduced = (await searchVehicles({ sort: "price_asc", deal: 1, page: 1 })).items;
-  const seen = new Set(reduced.map((v) => v.id));
-  return [...reduced, ...(await best).items.filter((v) => !seen.has(v.id))].slice(0, PAGE_SIZE);
+  const lists = await Promise.all([searchVehicles({ sort: "price_asc", deal: 1, page: 1 }), best, searchVehicles({ sort: "price_asc", page: 1 })]);
+  const newer = new Map([...lists[0].items, ...lists[1].items].map((v) => [v.id, v]));
+  if (newer.size < MIN_DEALS) for (const v of lists[2].items) if (newer.size < MIN_DEALS) newer.set(v.id, v);
+  return [...newer.values()].slice(0, PAGE_SIZE);
 }
 
 /** slug(예: e42662587-2022-kia-sportage-...)에서 재고번호를 꺼낸다 */

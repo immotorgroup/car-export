@@ -153,7 +153,7 @@ export async function SearchView({ ctx }: { ctx: SearchContext }) {
             <h1 id="results-heading">{heading}</h1>
             {result && (
               <p aria-live="polite">
-                {`${formatNumber(result.total)} ${sample ? "example listings" : "vehicles found"}${result.pageCount > 1 ? ` · page ${result.page} of ${formatNumber(result.pageCount)}` : ""}`}
+                {`${formatNumber(result.total)} ${sample ? "example listings" : result.total === 1 ? "vehicle found" : "vehicles found"}${result.pageCount > 1 ? ` · page ${result.page} of ${formatNumber(result.pageCount)}` : ""}`}
               </p>
             )}
           </header>

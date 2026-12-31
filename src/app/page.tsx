@@ -85,7 +85,7 @@ export default async function HomePage() {
             <div>
               <p className="eyebrow">Best value</p>
               <h2 id="deals-heading">Hot deals</h2>
-              <p className="muted">Best-value cars (2016 or newer) – pick your port above to see the delivered price.</p>
+              <p className="muted">{sample ? "Best-value cars (2016 or newer)" : "Our best-value cars"} – pick your port above to see the delivered price.</p>
             </div>
             <Link href="/hot-deals">See all deals →</Link>
           </div>
@@ -114,7 +114,7 @@ export default async function HomePage() {
                     <li key={m.slug}>
                       <Link href={`/cars/${m.slug}`}>
                         <span className="brand-grid__name notranslate" translate="no">{m.name}</span>
-                        {!sample && counts?.has(m.slug) && <small>{formatNumber(counts.get(m.slug)!)} cars</small>}
+                        {!sample && counts?.has(m.slug) && <small>{`${formatNumber(counts.get(m.slug)!)} ${counts.get(m.slug) === 1 ? "car" : "cars"}`}</small>}
                       </Link>
                     </li>
                   ))}
@@ -158,7 +158,8 @@ export default async function HomePage() {
         </section>
       )}
 
-      {latest && latest.items.length > 0 && (
+      {/* 매물이 8대 이하면 위 Hot deals에 모두 나오므로 같은 차를 두 번 보여 주지 않는다 */}
+      {latest && latest.items.length > 0 && (sample || total > 8 || deals.length === 0) && (
         <section className="container section reveal" aria-labelledby="latest-heading">
           <div className="section__head">
             <div><p className="eyebrow">{sample ? "Examples" : "Just listed"}</p><h2 id="latest-heading">{sample ? "Popular models" : "New arrivals"}</h2></div>
