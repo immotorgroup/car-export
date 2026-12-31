@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { CarLinkForm } from "@/components/CarLinkForm";
 import { ShippingCards } from "@/components/ShippingCards";
@@ -30,11 +31,11 @@ const PAYMENT_RULES = [
   { d: "M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6zM8.500 12l2.500 2.500 4.500-5", title: "Company account only", body: "We never ask you to pay a personal account. Bank details are on your proforma invoice." },
 ];
 
-/** 1단계 옆에 붙는 상자: 한국 사이트에서 찾은 차의 링크를 보내게 한다. */
+/** 한국 사이트에서 찾은 차의 링크를 보내게 한다. */
 function KoreanSites({ rate }: { rate: number }) {
   return (
     <section id="korean-sites" className="link-box" aria-labelledby="sites-heading">
-      <h3 id="sites-heading">Found a car on a Korean website?</h3>
+      <h2 id="sites-heading">Found a car on a Korean website?</h2>
       <p>Send us the link. We check the car and quote the full price to your port.</p>
       <p className="link-box__step"><LinkArt name="open" /> <strong>Open a website and choose a car</strong></p>
       <ul className="site-links">
@@ -47,15 +48,13 @@ function KoreanSites({ rate }: { rate: number }) {
           </li>
         ))}
       </ul>
-      <p className="link-box__step"><LinkArt name="copy" /> <strong>Copy the link of the car</strong></p>
-      <p className="link-box__step"><LinkArt name="send" /> <strong>Paste the link below and send it</strong></p>
       <CarLinkForm />
-      <div className="won-tip">
-        <strong>How to read the prices</strong>
+      <details className="won-tip">
+        <summary>How to read the prices</summary>
         <p>Prices on these websites are in units of 10,000 Korean won.</p>
         <p className="won-tip__eq notranslate" translate="no" dir="ltr"><span lang="ko">1,000만원</span> = ₩10,000,000 ≈ US${formatNumber(Math.round(1e7 / rate / 10) * 10)}</p>
         <p className="won-tip__note">Export costs and freight are not included. These websites belong to other companies, and a car may already be sold.</p>
-      </div>
+      </details>
     </section>
   );
 }
@@ -69,9 +68,20 @@ export default async function HowItWorksPage() {
         <p className="guide__lead">You do 3 things. We do the rest.</p>
       </header>
 
+      <div className="start">
+        <Link href="/cars" className="start__stock">
+          <span className="start__pic"><Image src="/brand/yard-cars.jpg" alt="" fill sizes="(max-width: 960px) 100vw, 640px" priority /></span>
+          <span className="start__text">
+            <h2>Search our stock</h2>
+            <span className="btn btn--accent btn--lg">Start searching</span>
+          </span>
+        </Link>
+        <KoreanSites rate={rate} />
+      </div>
+
       <ol className="journey">
         {STEPS.map((s, i) => (
-          <li key={s.art} className={`journey__step journey__step--${s.art}`}>
+          <li key={s.art} className="journey__step">
             <div className="journey__pic">
               <StepArt name={s.art} />
               <span className="journey__num notranslate" translate="no">{i + 1}</span>
@@ -80,31 +90,34 @@ export default async function HowItWorksPage() {
               <span className={s.you ? "who who--you" : "who"}>{s.you ? "You do this" : "We do this"}</span>
               <h2>{s.title}</h2>
               <p>{s.body}</p>
-              {s.art === "choose" && (
-                <p className="journey__links"><Link href="/cars" className="btn btn--accent">Search our stock</Link></p>
-              )}
-              {s.art === "pay" && (
-                <ul className="pay-rules">
-                  {PAYMENT_RULES.map((r) => (
-                    <li key={r.title}>
-                      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={r.d} /></svg>
-                      <div><strong>{r.title}</strong><p>{r.body}</p></div>
-                    </li>
-                  ))}
-                </ul>
-              )}
             </div>
-            {s.art === "choose" && <KoreanSites rate={rate} />}
           </li>
         ))}
+        <li>
+          <Link href="/cars" className="journey__end">
+            <strong>Search our stock</strong>
+            <span className="btn btn--accent">Start searching</span>
+          </Link>
+        </li>
       </ol>
+
+      <section className="section" aria-labelledby="pay-heading">
+        <h2 id="pay-heading">Order and full payment</h2>
+        <ul className="pay-rules">
+          {PAYMENT_RULES.map((r) => (
+            <li key={r.title}>
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={r.d} /></svg>
+              <strong>{r.title}</strong>
+              <p>{r.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section className="section" aria-labelledby="ship-heading">
         <h2 id="ship-heading">Two ways to ship</h2>
         <ShippingCards />
       </section>
-
-      <p className="guide__end"><Link href="/cars" className="btn btn--accent btn--lg">Start searching</Link></p>
     </div>
   );
 }

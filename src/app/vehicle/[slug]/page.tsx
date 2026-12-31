@@ -7,6 +7,7 @@ import { getVehicle, idFromSlug, inventory, vehicleTitle, type Vehicle } from "@
 import { absoluteUrl, site } from "@/lib/site";
 import { issueFormToken } from "@/lib/form-token";
 import { JsonLd } from "@/components/JsonLd";
+import { PhotoViewer } from "@/components/PhotoViewer";
 import { VehiclePhoto } from "@/components/VehiclePhoto";
 import { VehicleCard } from "@/components/VehicleCard";
 import { SampleNotice } from "@/components/SampleNotice";
@@ -70,7 +71,7 @@ function Gallery({ photos, from, to, title }: { photos: string[]; from: number; 
       {photos.slice(from, to).map((p, i) => {
         const alt = `${title} – photo ${from + i + 1}`;
         return (
-          <a key={p} href={p} target="_blank" rel="noopener noreferrer">
+          <a key={p} href={p} data-photo={from + i}>
             {p.startsWith("/") ? (
               <Image src={p} alt={alt} width={160} height={120} sizes="110px" />
             ) : (
@@ -94,6 +95,7 @@ export default async function VehiclePage({ params }: Props) {
   const sample = Boolean(v.sample);
   const similar = await inventory().then((i) => i.similar(v, 4)).catch(() => []);
 
+  const mainPhoto = <VehiclePhoto src={v.photos[0]} alt={`${title} – photo 1`} label={`${v.make} ${v.model}`} priority sizes="(max-width: 900px) 100vw, 60vw" />;
   return (
     <div className="container">
       {!sample && <JsonLd
@@ -147,8 +149,15 @@ export default async function VehiclePage({ params }: Props) {
       <TrackView car={{ id: v.id, slug: v.slug, title, photo: v.photos[0] }} />
       <QuoteProvider priceUsd={v.priceUsd} body={v.body} year={v.year} fuel={v.fuel} firstRegistered={v.firstRegistered} initialIntent={!sample && v.status === "reserved" ? "notify" : "quote"}>
       <div className="detail">
-        <div className="detail__media">
-          <VehiclePhoto src={v.photos[0]} alt={`${title} – photo 1`} label={`${v.make} ${v.model}`} priority sizes="(max-width: 900px) 100vw, 60vw" />
+        <PhotoViewer photos={v.photos} title={title} className="detail__media" small>
+          {v.photos.length > 0 ? (
+            <a href={v.photos[0]} data-photo={0} className="photo-open">
+              {mainPhoto}
+              <span className="photo-open__count notranslate" translate="no" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg> {v.photos.length}
+              </span>
+            </a>
+          ) : mainPhoto}
           {v.photos.length > 1 && <Gallery photos={v.photos} from={1} to={GALLERY_FIRST} title={title} />}
           {v.photos.length > GALLERY_FIRST && (
             <details className="gallery-more">
@@ -157,7 +166,7 @@ export default async function VehiclePage({ params }: Props) {
             </details>
           )}
           {!sample && <p className="muted">{v.inspectionAvailable ? "More photos and the inspection report are available on request." : "More photos are available on request."}</p>}
-        </div>
+        </PhotoViewer>
 
         <div className="detail__summary">
           <h1 className="notranslate" translate="no">{title}</h1>

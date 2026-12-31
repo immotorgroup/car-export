@@ -598,12 +598,10 @@
  "Within {0} hours": "В течение {0} ч",
  "Email us the T/T copy in time. If not, the car is released for other buyers.": "Вовремя пришлите нам на email копию платёжного документа (T/T). Иначе автомобиль снова станет доступен другим покупателям.",
  "Open a website and choose a car": "Откройте сайт и выберите авто",
- "Copy the link of the car": "Скопируйте ссылку на авто",
  "Paste the link below and send it": "Вставьте ссылку ниже и отправьте",
  "Found a car on a Korean website?": "Нашли авто на корейском сайте?",
  "Send us the link. We check the car and quote the full price to your port.": "Пришлите нам ссылку. Мы проверим авто и рассчитаем полную цену до вашего порта.",
  "Open website": "Открыть сайт",
- "Link of the car you found": "Ссылка на найденное авто",
  "Paste the link here": "Вставьте ссылку сюда",
  "Get a quote for this car": "Узнать цену этого авто",
  "Send on WhatsApp": "Отправить в WhatsApp",
@@ -613,5 +611,8 @@
  "Two ways to ship": "Два способа доставки",
  "We will quote the ocean freight for this vehicle to your port.": "Рассчитаем фрахт этого автомобиля до вашего порта.",
  "Ro-Ro and container shipping with major Korean carriers such as Hyundai Glovis.": "Перевозка судами Ro-Ro и в контейнерах с крупными корейскими перевозчиками, например Hyundai Glovis.",
- "By Ro-Ro vessel or in a container. We book the space and send you the shipping documents.": "Судном Ro-Ro или в контейнере. Мы бронируем место и отправляем вам отгрузочные документы."
+ "By Ro-Ro vessel or in a container. We book the space and send you the shipping documents.": "Судном Ro-Ro или в контейнере. Мы бронируем место и отправляем вам отгрузочные документы.",
+ "Close photos": "Закрыть фото",
+ "Previous photo": "Предыдущее фото",
+ "Next photo": "Следующее фото"
 }

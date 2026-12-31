@@ -598,12 +598,10 @@
  "Within {0} hours": "Sous {0} heures",
  "Email us the T/T copy in time. If not, the car is released for other buyers.": "Envoyez-nous la copie du T/T par e-mail dans ce délai. Sinon, la voiture est remise à la disposition d’autres acheteurs.",
  "Open a website and choose a car": "Ouvrez un site et choisissez une voiture",
- "Copy the link of the car": "Copiez le lien de la voiture",
  "Paste the link below and send it": "Collez le lien ci-dessous et envoyez-le",
  "Found a car on a Korean website?": "Vous avez trouvé une voiture sur un site coréen ?",
  "Send us the link. We check the car and quote the full price to your port.": "Envoyez-nous le lien. Nous vérifions la voiture et vous donnons le prix complet jusqu’à votre port.",
  "Open website": "Ouvrir le site",
- "Link of the car you found": "Lien de la voiture trouvée",
  "Paste the link here": "Collez le lien ici",
  "Get a quote for this car": "Demander un devis",
  "Send on WhatsApp": "Envoyer par WhatsApp",
@@ -613,5 +611,8 @@
  "Two ways to ship": "Deux modes d’expédition",
  "We will quote the ocean freight for this vehicle to your port.": "Nous vous ferons un devis de fret maritime pour ce véhicule jusqu’à votre port.",
  "Ro-Ro and container shipping with major Korean carriers such as Hyundai Glovis.": "Transport en Ro-Ro et en conteneur avec de grands transporteurs coréens comme Hyundai Glovis.",
- "By Ro-Ro vessel or in a container. We book the space and send you the shipping documents.": "Par navire Ro-Ro ou en conteneur. Nous réservons la place et vous envoyons les documents d’expédition."
+ "By Ro-Ro vessel or in a container. We book the space and send you the shipping documents.": "Par navire Ro-Ro ou en conteneur. Nous réservons la place et vous envoyons les documents d’expédition.",
+ "Close photos": "Fermer les photos",
+ "Previous photo": "Photo précédente",
+ "Next photo": "Photo suivante"
 }

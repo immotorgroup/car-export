@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { logoutAdmin, toggleDealer } from "@/app/actions/stock";
 import { CopyLink, DealerForm, LoginForm, MemoForm, ReviewForm, SortSelect } from "@/components/AdminForms";
+import { PhotoViewer } from "@/components/PhotoViewer";
 import { StockForm } from "@/components/StockForm";
 import { usdKrw } from "@/lib/fx";
 import { EXPORT_ADD_USD } from "@/lib/pricing";
@@ -149,11 +150,11 @@ function ListingCard({ l, dealer, rate }: { l: Listing; dealer?: Dealer; rate: n
     ["올린 사람", l.dealerId ? (dealer ? `${dealer.name} ${dealer.phone}` : "알 수 없는 딜러") : "본사"],
   ];
   const info = (
-    <>
+    <PhotoViewer photos={l.photos.map(photoUrl)} title={`${l.year} ${l.make} ${l.model}`} labels={{ close: "사진 닫기", prev: "이전 사진", next: "다음 사진" }}>
       <div className="mg__top">
         <div className="mg__photo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <a href={photoUrl(l.photos[0])} target="_blank" rel="noopener"><img src={photoUrl(l.photos[0])} alt="" loading="lazy" width={180} height={135} /></a>
+          <a href={photoUrl(l.photos[0])} data-photo={0}><img src={photoUrl(l.photos[0])} alt="" loading="lazy" width={180} height={135} /></a>
           <span className={`badge badge--${l.status}`}>{STATUS_KO[l.status]}</span>
         </div>
         <div>
@@ -175,15 +176,15 @@ function ListingCard({ l, dealer, rate }: { l: Listing; dealer?: Dealer; rate: n
         {l.memo && <p>메모: {l.memo}</p>}
         {l.options.length > 0 && <p>{l.options.map((o) => ko(OPTION_KO, o)).join(", ")}</p>}
         <div className="stock-card__photos">
-          {l.photos.map((p) => (
-            <a key={p} href={photoUrl(p)} target="_blank" rel="noopener">
+          {l.photos.map((p, i) => (
+            <a key={p} href={photoUrl(p)} data-photo={i}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={photoUrl(p)} alt="" loading="lazy" width={120} height={90} />
             </a>
           ))}
         </div>
       </details>
-    </>
+    </PhotoViewer>
   );
   return (
     <article className="stock-card">

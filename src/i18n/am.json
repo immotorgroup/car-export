@@ -598,12 +598,10 @@
  "Within {0} hours": "በ{0} ሰዓት ውስጥ",
  "Email us the T/T copy in time. If not, the car is released for other buyers.": "የT/T ቅጂውን በጊዜው በኢሜይል ይላኩልን። ካልደረሰን መኪናው ለሌሎች ገዢዎች ይለቀቃል።",
  "Open a website and choose a car": "ድረ ገጽ ከፍተው መኪና ይምረጡ",
- "Copy the link of the car": "የመኪናውን ሊንክ ይቅዱ",
  "Paste the link below and send it": "ሊንኩን ከታች ለጥፈው ይላኩ",
  "Found a car on a Korean website?": "በኮሪያ ድረ ገጽ ላይ መኪና አገኙ?",
  "Send us the link. We check the car and quote the full price to your port.": "ሊንኩን ይላኩልን። መኪናውን አጣርተን እስከ ወደብዎ ያለውን ሙሉ ዋጋ እንልክልዎታለን።",
  "Open website": "ድረ ገጹን ክፈት",
- "Link of the car you found": "ያገኙት መኪና ሊንክ",
  "Paste the link here": "ሊንኩን እዚህ ይለጥፉ",
  "Get a quote for this car": "የዚህን መኪና ዋጋ ይጠይቁ",
  "Send on WhatsApp": "በWhatsApp ይላኩ",
@@ -613,5 +611,8 @@
  "Two ways to ship": "ሁለት የማጓጓዣ መንገዶች",
  "We will quote the ocean freight for this vehicle to your port.": "የዚህን ተሽከርካሪ የባህር ማጓጓዣ ዋጋ እስከ ወደብዎ እናሳውቅዎታለን።",
  "Ro-Ro and container shipping with major Korean carriers such as Hyundai Glovis.": "እንደ Hyundai Glovis ካሉ ዋና ዋና የኮሪያ አጓጓዦች ጋር በRo-Roና በኮንቴይነር እንልካለን።",
- "By Ro-Ro vessel or in a container. We book the space and send you the shipping documents.": "በRo-Ro መርከብ ወይም በኮንቴይነር። ቦታውን እኛ እንይዛለን፣ የጭነት ሰነዶቹንም እንልክልዎታለን።"
+ "By Ro-Ro vessel or in a container. We book the space and send you the shipping documents.": "በRo-Ro መርከብ ወይም በኮንቴይነር። ቦታውን እኛ እንይዛለን፣ የጭነት ሰነዶቹንም እንልክልዎታለን።",
+ "Close photos": "ፎቶዎችን ዝጋ",
+ "Previous photo": "ቀዳሚ ፎቶ",
+ "Next photo": "ቀጣይ ፎቶ"
 }

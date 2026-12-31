@@ -598,12 +598,10 @@
  "Within {0} hours": "Ndani ya saa {0}",
  "Email us the T/T copy in time. If not, the car is released for other buyers.": "Tutumie nakala ya T/T kwa barua pepe kwa wakati. Usipofanya hivyo, gari litaachiliwa kwa wanunuzi wengine.",
  "Open a website and choose a car": "Fungua tovuti na uchague gari",
- "Copy the link of the car": "Nakili kiungo cha gari",
  "Paste the link below and send it": "Bandika kiungo hapa chini na ukitume",
  "Found a car on a Korean website?": "Umepata gari kwenye tovuti ya Korea?",
  "Send us the link. We check the car and quote the full price to your port.": "Tutumie kiungo. Tunakagua gari na kukupa bei kamili hadi bandari yako.",
  "Open website": "Fungua tovuti",
- "Link of the car you found": "Kiungo cha gari ulilopata",
  "Paste the link here": "Bandika kiungo hapa",
  "Get a quote for this car": "Pata bei ya gari hili",
  "Send on WhatsApp": "Tuma kwa WhatsApp",
@@ -613,5 +611,8 @@
  "Two ways to ship": "Njia mbili za kusafirisha",
  "We will quote the ocean freight for this vehicle to your port.": "Tutakupa bei ya usafiri wa meli wa gari hili hadi bandari yako.",
  "Ro-Ro and container shipping with major Korean carriers such as Hyundai Glovis.": "Usafirishaji wa Ro-Ro na kontena na kampuni kubwa za meli za Korea kama Hyundai Glovis.",
- "By Ro-Ro vessel or in a container. We book the space and send you the shipping documents.": "Kwa meli ya Ro-Ro au ndani ya kontena. Tunahifadhi nafasi melini na kukutumia hati za usafirishaji."
+ "By Ro-Ro vessel or in a container. We book the space and send you the shipping documents.": "Kwa meli ya Ro-Ro au ndani ya kontena. Tunahifadhi nafasi melini na kukutumia hati za usafirishaji.",
+ "Close photos": "Funga picha",
+ "Previous photo": "Picha iliyotangulia",
+ "Next photo": "Picha inayofuata"
 }

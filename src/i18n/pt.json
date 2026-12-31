@@ -598,12 +598,10 @@
  "Within {0} hours": "No prazo de {0} horas",
  "Email us the T/T copy in time. If not, the car is released for other buyers.": "Envie-nos a cópia do T/T por e-mail dentro do prazo. Caso contrário, o carro volta a ficar disponível para outros compradores.",
  "Open a website and choose a car": "Abra um site e escolha um carro",
- "Copy the link of the car": "Copie o link do carro",
  "Paste the link below and send it": "Cole o link abaixo e envie",
  "Found a car on a Korean website?": "Encontrou um carro num site coreano?",
  "Send us the link. We check the car and quote the full price to your port.": "Envie-nos o link. Verificamos o carro e fazemos a cotação do preço completo até ao seu porto.",
  "Open website": "Abrir o site",
- "Link of the car you found": "Link do carro que encontrou",
  "Paste the link here": "Cole o link aqui",
  "Get a quote for this car": "Pedir cotação deste carro",
  "Send on WhatsApp": "Enviar pelo WhatsApp",
@@ -613,5 +611,8 @@
  "Two ways to ship": "Duas formas de envio",
  "We will quote the ocean freight for this vehicle to your port.": "Faremos a cotação do frete marítimo deste veículo para o seu porto.",
  "Ro-Ro and container shipping with major Korean carriers such as Hyundai Glovis.": "Transporte Ro-Ro e em container com grandes transportadoras coreanas, como a Hyundai Glovis.",
- "By Ro-Ro vessel or in a container. We book the space and send you the shipping documents.": "Em navio Ro-Ro ou em container. Reservamos o espaço e enviamos os documentos de embarque."
+ "By Ro-Ro vessel or in a container. We book the space and send you the shipping documents.": "Em navio Ro-Ro ou em container. Reservamos o espaço e enviamos os documentos de embarque.",
+ "Close photos": "Fechar as fotos",
+ "Previous photo": "Foto anterior",
+ "Next photo": "Foto seguinte"
 }

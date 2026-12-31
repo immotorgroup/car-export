@@ -598,12 +598,10 @@
  "Within {0} hours": "",
  "Email us the T/T copy in time. If not, the car is released for other buyers.": "",
  "Open a website and choose a car": "",
- "Copy the link of the car": "",
  "Paste the link below and send it": "",
  "Found a car on a Korean website?": "",
  "Send us the link. We check the car and quote the full price to your port.": "",
  "Open website": "",
- "Link of the car you found": "",
  "Paste the link here": "",
  "Get a quote for this car": "",
  "Send on WhatsApp": "",
@@ -613,5 +611,8 @@
  "Two ways to ship": "",
  "We will quote the ocean freight for this vehicle to your port.": "",
  "Ro-Ro and container shipping with major Korean carriers such as Hyundai Glovis.": "",
- "By Ro-Ro vessel or in a container. We book the space and send you the shipping documents.": ""
+ "By Ro-Ro vessel or in a container. We book the space and send you the shipping documents.": "",
+ "Close photos": "",
+ "Previous photo": "",
+ "Next photo": ""
 }

@@ -598,12 +598,10 @@
  "Within {0} hours": "خلال {0} ساعة",
  "Email us the T/T copy in time. If not, the car is released for other buyers.": "أرسل إلينا نسخة إيصال التحويل (T/T) بالبريد الإلكتروني في الموعد المحدد. وإلا تُتاح السيارة لمشترين آخرين.",
  "Open a website and choose a car": "افتح أحد المواقع واختر سيارة",
- "Copy the link of the car": "انسخ رابط السيارة",
  "Paste the link below and send it": "الصق الرابط أدناه وأرسله",
  "Found a car on a Korean website?": "هل وجدت سيارة على موقع كوري؟",
  "Send us the link. We check the car and quote the full price to your port.": "أرسل إلينا الرابط. نتحقق من السيارة ونرسل إليك السعر الكامل حتى مينائك.",
  "Open website": "افتح الموقع",
- "Link of the car you found": "رابط السيارة التي وجدتها",
  "Paste the link here": "الصق الرابط هنا",
  "Get a quote for this car": "اطلب عرض سعر لهذه السيارة",
  "Send on WhatsApp": "أرسل عبر WhatsApp",
@@ -613,5 +611,8 @@
  "Two ways to ship": "طريقتان للشحن",
  "We will quote the ocean freight for this vehicle to your port.": "سنرسل إليك سعر الشحن البحري لهذه المركبة إلى مينائك.",
  "Ro-Ro and container shipping with major Korean carriers such as Hyundai Glovis.": "شحن بنظام Ro-Ro وفي حاويات مع كبرى شركات النقل الكورية مثل Hyundai Glovis.",
- "By Ro-Ro vessel or in a container. We book the space and send you the shipping documents.": "على سفينة Ro-Ro أو في حاوية. نحجز المساحة ونرسل إليك مستندات الشحن."
+ "By Ro-Ro vessel or in a container. We book the space and send you the shipping documents.": "على سفينة Ro-Ro أو في حاوية. نحجز المساحة ونرسل إليك مستندات الشحن.",
+ "Close photos": "إغلاق الصور",
+ "Previous photo": "الصورة السابقة",
+ "Next photo": "الصورة التالية"
 }
