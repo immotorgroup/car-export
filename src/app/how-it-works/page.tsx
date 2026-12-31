@@ -30,11 +30,35 @@ const PAYMENT_RULES = [
   { d: "M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6zM8.500 12l2.500 2.500 4.500-5", title: "Company account only", body: "We never ask you to pay a personal account. Bank details are on your proforma invoice." },
 ];
 
-const LINK_STEPS = [
-  ["open", "Open a website and choose a car"],
-  ["copy", "Copy the link of the car"],
-  ["send", "Paste the link below and send it"],
-] as const;
+/** 1단계 옆에 붙는 상자: 한국 사이트에서 찾은 차의 링크를 보내게 한다. */
+function KoreanSites({ rate }: { rate: number }) {
+  return (
+    <section id="korean-sites" className="link-box" aria-labelledby="sites-heading">
+      <h3 id="sites-heading">Found a car on a Korean website?</h3>
+      <p>Send us the link. We check the car and quote the full price to your port.</p>
+      <p className="link-box__step"><LinkArt name="open" /> <strong>Open a website and choose a car</strong></p>
+      <ul className="site-links">
+        {KOREAN_CAR_SITES.map((s) => (
+          <li key={s.name}>
+            <a href={s.url} target="_blank" rel="noopener noreferrer nofollow">
+              <span className="notranslate" translate="no"><strong>{s.name}</strong> <span lang="ko">{s.local}</span></span>
+              <span className="site-links__go"><span className="sr-only">Open website</span><span aria-hidden="true">↗</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="link-box__step"><LinkArt name="copy" /> <strong>Copy the link of the car</strong></p>
+      <p className="link-box__step"><LinkArt name="send" /> <strong>Paste the link below and send it</strong></p>
+      <CarLinkForm />
+      <div className="won-tip">
+        <strong>How to read the prices</strong>
+        <p>Prices on these websites are in units of 10,000 Korean won.</p>
+        <p className="won-tip__eq notranslate" translate="no" dir="ltr"><span lang="ko">1,000만원</span> = ₩10,000,000 ≈ US${formatNumber(Math.round(1e7 / rate / 10) * 10)}</p>
+        <p className="won-tip__note">Export costs and freight are not included. These websites belong to other companies, and a car may already be sold.</p>
+      </div>
+    </section>
+  );
+}
 
 export default async function HowItWorksPage() {
   const { rate } = await usdKrw();
@@ -57,7 +81,7 @@ export default async function HowItWorksPage() {
               <h2>{s.title}</h2>
               <p>{s.body}</p>
               {s.art === "choose" && (
-                <p className="journey__links"><Link href="/cars" className="btn btn--accent btn--sm">Search our stock</Link> <a href="#korean-sites" className="btn btn--ghost btn--sm">Korean car websites</a></p>
+                <p className="journey__links"><Link href="/cars" className="btn btn--accent">Search our stock</Link></p>
               )}
               {s.art === "pay" && (
                 <ul className="pay-rules">
@@ -70,34 +94,10 @@ export default async function HowItWorksPage() {
                 </ul>
               )}
             </div>
+            {s.art === "choose" && <KoreanSites rate={rate} />}
           </li>
         ))}
       </ol>
-
-      <section id="korean-sites" className="section link-box" aria-labelledby="sites-heading">
-        <h2 id="sites-heading">Found a car on a Korean website?</h2>
-        <p>Send us the link. We check the car and quote the full price to your port.</p>
-        <ol className="link-steps">
-          {LINK_STEPS.map(([art, text]) => <li key={art}><LinkArt name={art} /> <span>{text}</span></li>)}
-        </ol>
-        <ul className="site-links">
-          {KOREAN_CAR_SITES.map((s) => (
-            <li key={s.name}>
-              <a href={s.url} target="_blank" rel="noopener noreferrer nofollow">
-                <span className="notranslate" translate="no"><strong>{s.name}</strong> <span lang="ko">{s.local}</span></span>
-                <span className="site-links__go">Open website <span aria-hidden="true">↗</span></span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <CarLinkForm />
-        <div className="won-tip">
-          <strong>How to read the prices</strong>
-          <p>Prices on these websites are in units of 10,000 Korean won.</p>
-          <p className="won-tip__eq notranslate" translate="no" dir="ltr"><span lang="ko">1,000만원</span> = ₩10,000,000 ≈ US${formatNumber(Math.round(1e7 / rate / 10) * 10)}</p>
-          <p className="muted">Export costs and freight are not included. These websites belong to other companies, and a car may already be sold.</p>
-        </div>
-      </section>
 
       <section className="section" aria-labelledby="ship-heading">
         <h2 id="ship-heading">Two ways to ship</h2>

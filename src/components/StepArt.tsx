@@ -143,7 +143,7 @@ export function StepArt({ name }: { name: StepArtName }) {
 /** 한국 중고차 사이트에서 링크를 복사해 보내는 3단계 그림 */
 export function LinkArt({ name }: { name: "open" | "copy" | "send" }) {
   return (
-    <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true" focusable="false">
       <rect width="64" height="64" rx="16" fill={SKY} />
       {name === "open" && <><rect x="12" y="15" width="40" height="34" rx="5" fill="#fff" stroke={NAVY} strokeWidth="3" /><path d="M12 24h40" stroke={NAVY} strokeWidth="3" /><Car x={17} y={29} s={0.29} /></>}
       {name === "copy" && <g fill="none" stroke={BLUE} strokeWidth="5" strokeLinecap="round"><path d="m28 36 8-8" /><path d="m30 22 4-4a9 9 0 0 1 12.700 12.700l-4 4" /><path d="m34 42-4 4a9 9 0 0 1-12.700-12.700l4-4" /></g>}

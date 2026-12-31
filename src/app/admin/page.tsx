@@ -4,6 +4,7 @@ import { logoutAdmin, toggleDealer } from "@/app/actions/stock";
 import { CopyLink, DealerForm, LoginForm, MemoForm, ReviewForm, SortSelect } from "@/components/AdminForms";
 import { StockForm } from "@/components/StockForm";
 import { usdKrw } from "@/lib/fx";
+import { EXPORT_ADD_USD } from "@/lib/pricing";
 import { absoluteUrl } from "@/lib/site";
 import { MIN_PASSWORD, adminReady, dealerKey, isAdmin } from "@/lib/stock/auth";
 import { ACCIDENT_KO, BODY_KO, COLOR_KO, DEFECT_KO, DRIVE_KO, FUEL_KO, HISTORY_KO, OPTION_KO, REGION_KO, SALE_KO, STATUS_KO, TRANS_KO, ko, photoUrl } from "@/lib/stock/fields";
@@ -187,7 +188,7 @@ function ListingCard({ l, dealer, rate }: { l: Listing; dealer?: Dealer; rate: n
   return (
     <article className="stock-card">
       <ReviewForm
-        id={l.id} status={l.status} make={l.make} model={l.model} trim={l.trim} priceUsd={l.priceUsd} costUsd={costUsd} info={info}
+        id={l.id} status={l.status} make={l.make} model={l.model} trim={l.trim} priceUsd={l.priceUsd} costUsd={costUsd} addUsd={EXPORT_ADD_USD} info={info}
         dates={<dl>{dates.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
       />
       <MemoForm id={l.id} memo={l.adminMemo} />

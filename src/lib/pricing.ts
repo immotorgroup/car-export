@@ -15,6 +15,9 @@ export const pricing = {
   fixedFeeKrw: Number(process.env.PRICE_FIXED_FEE_KRW ?? 0) || 0,
 };
 
+/** 관리 화면에서 새 매물의 수출가를 자동으로 채울 때 딜러 희망가(달러 환산)에 더하는 금액 */
+export const EXPORT_ADD_USD = 250;
+
 /** 이번 요청에 쓰는 환율. PRICE_KRW_PER_USD가 없으면 실시간 환율로 갱신된다 (lib/fx.ts). */
 let activeKrwPerUsd = pricing.krwPerUsd;
 export function setActiveRate(rate: number) {

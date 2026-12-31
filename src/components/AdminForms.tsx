@@ -100,6 +100,8 @@ interface ReviewProps {
   priceUsd: number | null;
   /** 마진을 뺀 희망가 환산액 */
   costUsd: number;
+  /** 희망가에 자동으로 더하는 금액 (USD) */
+  addUsd: number;
   /** 차량정보 칸 */
   info: React.ReactNode;
   /** 등록정보 칸 */
@@ -107,9 +109,11 @@ interface ReviewProps {
 }
 
 /** 매물 한 줄: 차량정보 | 등록정보 | 관리 */
-export function ReviewForm({ id, status, make, model, trim, priceUsd, costUsd, info, dates }: ReviewProps) {
+export function ReviewForm({ id, status, make, model, trim, priceUsd, costUsd, addUsd, info, dates }: ReviewProps) {
   const [state, action, pending] = useActionState(reviewListing, idle);
-  const [price, setPrice] = useState(priceUsd ? String(priceUsd) : "");
+  const auto = costUsd + addUsd;
+  // 아직 가격을 정하지 않은 매물은 자동 가격을 미리 채운다. 이미 정한 가격은 바꾸지 않는다.
+  const [price, setPrice] = useState(String(priceUsd ?? auto));
   const [names, setNames] = useState({ make, model, trim: trim ?? "" });
   const [selling, setSelling] = useState(false);
   const margin = Number(price.replace(/[,\s]/g, "")) - costUsd;
@@ -124,15 +128,20 @@ export function ReviewForm({ id, status, make, model, trim, priceUsd, costUsd, i
       <div className="mg__info">
         {info}
         <div className="mg__fields">
-          <label className="field">
-            <span>수출가 FOB (USD) *</span>
-            <input name="priceUsd" inputMode="numeric" autoComplete="off" value={price} onChange={(e) => setPrice(e.target.value)} placeholder={`원가 ${costUsd.toLocaleString("en-US")} + 비용 + 마진`} />
-            <span className={price && margin < 0 ? "field__error" : "muted"}>
-              {price && Number.isFinite(margin)
-                ? `희망가와 차이: ${margin < 0 ? "-" : "+"}$${Math.abs(margin).toLocaleString("en-US")}`
-                : `희망가는 약 $${costUsd.toLocaleString("en-US")}입니다`}
-            </span>
-          </label>
+          <div className="mg__price">
+            <label className="field">
+              <span>수출가 FOB (USD) *</span>
+              <input name="priceUsd" inputMode="numeric" autoComplete="off" value={price} onChange={(e) => setPrice(e.target.value)} placeholder={`자동 가격 ${auto.toLocaleString("en-US")}`} />
+              <span className={price && margin < 0 ? "field__error" : "muted"}>
+                {margin === addUsd
+                  ? `자동 가격: 희망가 $${costUsd.toLocaleString("en-US")} + $${addUsd}`
+                  : price && Number.isFinite(margin)
+                    ? `희망가와 차이: ${margin < 0 ? "-" : "+"}$${Math.abs(margin).toLocaleString("en-US")}`
+                    : `희망가는 약 $${costUsd.toLocaleString("en-US")}입니다`}
+              </span>
+            </label>
+            {margin !== addUsd && <button type="button" className="btn btn--ghost btn--sm" onClick={() => setPrice(String(auto))}>{`자동 가격 $${auto.toLocaleString("en-US")} 넣기`}</button>}
+          </div>
           {text("make", "제조사 (영어)")}
           {text("model", "모델 (영어)")}
           {text("trim", "등급 (영어)")}
