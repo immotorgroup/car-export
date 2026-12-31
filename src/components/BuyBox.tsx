@@ -77,7 +77,7 @@ export function BuyBox({ priceUsd, body, stockId, title, url, status, sample, wa
           )}
         </>
       ) : null}
-      {quoteOnly && <p className="muted">Trucks, buses and machinery ship by container or bulk vessel – we will quote the freight for your port.</p>}
+      {quoteOnly && <p className="muted">We will quote the ocean freight for this vehicle to your port.</p>}
 
       {canBuy && (
         <a href="#inquiry" className="btn btn--accent btn--block" onClick={() => setIntent("buy")}>Buy this car – request invoice</a>

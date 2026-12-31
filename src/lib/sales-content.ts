@@ -15,7 +15,20 @@ export const TRUST_POINTS = [
   { title: "One clear payment", body: "You pay the total on your proforma invoice once. No balance to settle later." },
   { title: "Company account only", body: "We never ask you to pay a personal account. Bank details are on your proforma invoice." },
   { title: "Official DELKOR supplier", body: "Batteries, engine oil, filters and spare parts can ship in the same container." },
-  { title: "Trusted logistics partners", body: "Ro-Ro, container and bulk shipping with major Korean carriers such as Hyundai Glovis." },
+  { title: "Trusted logistics partners", body: "Ro-Ro and container shipping with major Korean carriers such as Hyundai Glovis." },
+];
+
+export const SHIPPING_METHODS = [
+  { title: "Ro-Ro", img: "/brand/roro.jpg", body: "Cars are driven onto the vessel – the most cost-effective option for ports with Ro-Ro service." },
+  { title: "Container", img: "/brand/container.jpg", body: "Regular sailings to ports worldwide. Share a container and add parts to the same shipment." },
+];
+
+/** 바이어가 직접 차를 찾아볼 수 있는 한국 중고차 사이트(첫 화면 주소). 수출 경쟁 업체는 넣지 않는다. */
+export const KOREAN_CAR_SITES = [
+  { name: "Encar", local: "엔카", url: "https://www.encar.com" },
+  { name: "KB Chachacha", local: "KB차차차", url: "https://www.kbchachacha.com" },
+  { name: "K Car", local: "케이카", url: "https://www.kcar.com" },
+  { name: "Bobaedream", local: "보배드림", url: "https://www.bobaedream.co.kr" },
 ];
 
 export const BUYERS = [
@@ -33,7 +46,7 @@ export const FAQ = [
   { q: "How do I pay?", a: "After you confirm the order we send a proforma invoice. Pay the full amount in one payment by T/T (bank transfer) to our company account within 48 hours, and email us the T/T copy. We do not accept installments. If we do not receive the T/T copy within 48 hours, the car is released for other buyers." },
   { q: "Can I see the car before I pay?", a: "Yes. Ask us for close-up photos or a video of any part before you pay. We arrange shipment after your full payment is confirmed." },
   { q: "Is the price on the website the total price?", a: "The car price is FOB Korea. Choose your destination port to see an estimated total including ocean freight and insurance. Your final price is confirmed in our written quote." },
-  { q: "How is the car shipped?", a: "By Ro-Ro vessel, in a container, or by bulk vessel for trucks, buses and machinery. We book the space and send you the shipping documents." },
+  { q: "How is the car shipped?", a: "By Ro-Ro vessel or in a container. We book the space and send you the shipping documents." },
   { q: "Which documents will I receive?", a: "Commercial invoice, packing list and the original bill of lading (B/L), sent by DHL or EMS after the car is shipped. Other documents can be arranged for your country." },
   { q: "Can you find a car that is not listed?", a: "Yes. Tell us the model, year and budget – we source from Korea's dealers and auctions every day." },
 ];

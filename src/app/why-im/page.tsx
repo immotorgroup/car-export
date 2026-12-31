@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { BUYERS, TRUST_POINTS } from "@/lib/sales-content";
+import { ShippingCards } from "@/components/ShippingCards";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 
 export const metadata: Metadata = {
@@ -10,12 +11,6 @@ export const metadata: Metadata = {
   description: `Why buyers in Africa, the Middle East and beyond import Korean cars with ${site.name}: since ${site.foundingYear}, photos before you pay, one clear payment and trusted shipping partners.`,
   alternates: { canonical: "/why-im" },
 };
-
-const SHIPPING = [
-  { title: "Ro-Ro", img: "/brand/roro.jpg", body: "Cars are driven onto the vessel – the most cost-effective option for ports with Ro-Ro service." },
-  { title: "Container", img: "/brand/container.jpg", body: "Regular sailings to ports worldwide. Share a container and add parts to the same shipment." },
-  { title: "Bulk vessel", img: "/brand/bulk.jpg", body: "For heavy machinery, buses and large trucks that don't fit Ro-Ro or containers." },
-];
 
 export default function WhyImPage() {
   return (
@@ -39,16 +34,8 @@ export default function WhyImPage() {
       </ul>
 
       <section className="section" aria-labelledby="ship-heading">
-        <h2 id="ship-heading">Three ways to ship</h2>
-        <ul className="ship-cards">
-          {SHIPPING.map((s) => (
-            <li key={s.title}>
-              <Image src={s.img} alt={`${s.title} shipping`} width={480} height={320} sizes="(max-width: 800px) 100vw, 33vw" />
-              <strong>{s.title}</strong>
-              <p>{s.body}</p>
-            </li>
-          ))}
-        </ul>
+        <h2 id="ship-heading">Two ways to ship</h2>
+        <ShippingCards />
       </section>
 
       <section className="section" aria-labelledby="buyers-heading">

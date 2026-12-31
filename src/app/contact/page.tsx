@@ -11,7 +11,10 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic"; // 폼 토큰을 요청마다 새로 발급
 
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ car?: string | string[] }> }) {
+  // 구매 방법 페이지에서 붙여 넣은 차량 링크
+  const { car } = await searchParams;
+  const link = typeof car === "string" ? car.replace(/\s+/g, " ").trim().slice(0, 500) : "";
   return (
     <div className="container contact">
       <div className="prose">
@@ -24,7 +27,7 @@ export default function ContactPage() {
           <li>Facebook: <a href="https://www.facebook.com/immotors" rel="noopener">facebook.com/immotors</a></li>
         </ul>
       </div>
-      <InquiryForm token={issueFormToken()} defaultSubject="" />
+      <InquiryForm token={issueFormToken()} defaultSubject={link && "Quote for a car I found in Korea"} defaultMessage={link && `Please send me a quote for this car:\n${link}\n`} />
     </div>
   );
 }

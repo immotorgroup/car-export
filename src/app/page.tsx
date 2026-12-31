@@ -66,7 +66,7 @@ export default async function HomePage() {
             <ul className="hero__trust">
               <li><strong>{`${new Date().getFullYear() - site.foundingYear}+ years exporting`}</strong></li>
               <li><strong>8+ countries served</strong></li>
-              <li><strong>Ro-Ro · Container · Bulk</strong></li>
+              <li><strong>Ro-Ro · Container</strong></li>
             </ul>
           </div>
           <div className="hero__search">

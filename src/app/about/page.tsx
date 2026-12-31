@@ -64,7 +64,7 @@ export default function AboutPage() {
       <h2>How we work</h2>
       <p>
         Our vision rests on three things: operational expertise, taking on new markets, and teamwork.
-        We find buyers through overseas exhibitions and long-term local partners, and we ship by Ro-Ro, container or bulk vessel.
+        We find buyers through overseas exhibitions and long-term local partners, and we ship by Ro-Ro or container.
       </p>
       <p><Link href="/how-it-works">See how ordering works</Link> · <Link href="/contact">Contact us</Link></p>
     </div>

@@ -165,14 +165,6 @@ abbr[title] { text-decoration: none; color: var(--c-error); }
 
 /* content pages */
 .prose { max-width: 760px; margin-top: 32px; }
-.steps { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); padding-left: 1.2em; }
-.steps strong { display: block; }
-.steps--vertical { grid-template-columns: 1fr; }
-.steps--vertical { list-style: none; padding: 0; counter-reset: step; gap: 20px; }
-.steps--vertical > li { position: relative; padding-inline-start: 56px; counter-increment: step; }
-.steps--vertical > li::before { content: counter(step); position: absolute; inset-inline-start: 0; top: 0; width: 38px; height: 38px; border-radius: 50%; background: var(--c-primary); color: #fff; font: 700 1.05rem/38px var(--font-head); text-align: center; }
-.steps--vertical h2 { font-size: 1.15rem; margin-bottom: 4px; padding-top: 5px; }
-.steps--vertical p { margin: 0; color: var(--c-muted); }
 
 /* filter panel (모바일 접힘) */
 .filter-panel > summary { list-style: none; cursor: pointer; font-weight: 700; display: none; align-items: center; gap: 8px; min-height: 44px; }
@@ -675,3 +667,61 @@ h1, h2 { overflow-wrap: break-word; }
   --wave-card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none' viewBox='0 0 600 120'%3E%3Cg transform='matrix(-1 0 0 1 600 0)'%3E%3Cpath fill='%231a35c8' d='M0 120C70 118 120 104 180 78C260 43 330 60 410 48C500 34 550 14 600 0V120Z'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='4' vector-effect='non-scaling-stroke' d='M0 120C70 118 120 104 180 78C260 43 330 60 410 48C500 34 550 14 600 0'/%3E%3C/g%3E%3C/svg%3E");
 }
 @media (min-width: 961px) { [dir="rtl"] :is(.hero, .auction-hero) { background-position: left top, 0 0; } [dir="rtl"] .promo-card { background-position: left bottom, 0 0; } }
+
+/* 구매 방법: 그림 안내 */
+.guide__head { padding-block: 32px 20px; }
+.guide__head h1 { margin-bottom: 8px; }
+.guide__lead { margin: 0; font: 600 1.25rem/1.4 var(--font-head); color: var(--c-primary); }
+.journey { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.journey__step { grid-column: span 2; border: 1px solid var(--c-border); border-radius: var(--radius-lg); overflow: hidden; background: #fff; }
+.journey__step--choose, .journey__step--inspect { grid-column: span 3; }
+.journey__step--pay, .journey__step--arrive { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.journey__pic { position: relative; overflow: hidden; background: #e9eefd; display: flex; align-items: center; }
+.step-art { display: block; width: 100%; height: auto; overflow: visible; }
+.journey__step--choose .step-art, .journey__step--inspect .step-art { max-width: 440px; margin-inline: auto; }
+.journey__num { position: absolute; top: 14px; inset-inline-start: 14px; width: 44px; height: 44px; border-radius: 50%; background: var(--c-primary); color: #fff; font: 700 1.35rem/44px var(--font-head); text-align: center; }
+.journey__text { padding: 18px 20px 20px; align-self: center; }
+.journey__text h2 { font-size: 1.25rem; margin: 8px 0 6px; }
+.journey__text p { margin: 0; color: var(--c-muted); }
+.journey__links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px !important; }
+.who { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: .85rem; font-weight: 700; background: var(--c-tint); color: var(--c-navy); }
+.who--you { background: var(--c-navy); color: #fff; }
+.pay-rules { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 14px 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pay-rules li { display: flex; gap: 10px; align-items: flex-start; }
+.pay-rules svg { flex: none; color: var(--c-primary); }
+.pay-rules strong { display: block; line-height: 1.4; }
+.pay-rules p { font-size: .92rem; }
+.link-box { background: var(--c-surface); border-radius: var(--radius-lg); padding: 28px; scroll-margin-top: 90px; }
+.link-box h2 { margin-bottom: 4px; }
+.link-box > p { margin: 0 0 20px; }
+.link-steps { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 14px 20px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.link-steps li { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.link-steps svg { flex: none; }
+.site-links { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.site-links a { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 14px 16px; border: 1px solid #b9c4ee; border-radius: var(--radius); background: #fff; color: var(--c-text); text-decoration: none; }
+.site-links a:hover { border-color: var(--c-primary); background: var(--c-tint); }
+.site-links strong { font-size: 1.1rem; }
+.site-links [lang="ko"] { display: block; color: var(--c-muted); font-size: .9rem; white-space: nowrap; }
+.site-links__go { margin-top: auto; color: var(--c-primary); font-weight: 600; font-size: .92rem; }
+.link-form { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) auto auto; align-items: end; }
+.link-form .field span { font-weight: 600; }
+.won-tip { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--c-border); }
+.won-tip p { margin: 4px 0 0; }
+.won-tip__eq { font: 700 1.15rem/1.5 var(--font-head); color: var(--c-primary); }
+.guide .ship-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.ship-cards img { aspect-ratio: 5 / 3; }
+.guide__end { text-align: center; margin-block: 0 48px; }
+@media (max-width: 960px) {
+  .journey__step { grid-column: span 3; }
+  .journey__step--ship { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .site-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .link-form { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .guide__head { padding-block: 24px 14px; }
+  .journey { gap: 14px; }
+  .journey .journey__step { grid-column: 1 / -1; display: block; }
+  .pay-rules, .link-steps { grid-template-columns: minmax(0, 1fr); }
+  .link-box { padding: 20px 16px; }
+}
+[dir="rtl"] .site-links .notranslate { text-align: right; }

@@ -1,0 +1,21 @@
+"use client";
+
+import { useState } from "react";
+import { site, whatsappHref } from "@/lib/site";
+import { WhatsAppIcon } from "./WhatsAppButton";
+
+/** 한국 사이트에서 복사한 차량 링크를 붙여 넣어 견적을 요청한다. JS가 없어도 문의 페이지로는 넘어간다. */
+export function CarLinkForm() {
+  const [link, setLink] = useState("");
+  const text = `Hello ${site.name}, please send me a quote for this car from Korea: ${link.trim()}`.trim();
+  return (
+    <form action="/contact" className="link-form">
+      <label className="field">
+        <span>Link of the car you found</span>
+        <input name="car" value={link} onChange={(e) => setLink(e.target.value)} placeholder="Paste the link here" inputMode="url" autoComplete="off" maxLength={500} required dir="ltr" />
+      </label>
+      <button className="btn btn--accent">Get a quote for this car</button>
+      <a className="btn btn--wa" href={whatsappHref(site.contact.whatsapp, text)} target="_blank" rel="noopener"><WhatsAppIcon /> <span>Send on WhatsApp</span></a>
+    </form>
+  );
+}

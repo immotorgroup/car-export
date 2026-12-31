@@ -9,7 +9,7 @@ export const site = {
   timeZone: "Asia/Seoul",
   tagline: "Korean used cars, new cars and auto parts, exported worldwide since 2010",
   description:
-    "IM Motor Group exports inspected Korean used cars, new cars and auto parts worldwide. Search our stock, get a quotation and ship by Ro-Ro, container or bulk vessel.",
+    "IM Motor Group exports inspected Korean used cars, new cars and auto parts worldwide. Search our stock, get a quotation and ship by Ro-Ro or container.",
   // 우선순위: 직접 지정한 주소 → Vercel 프로덕션 주소(자동 제공) → 로컬
   url: (
     process.env.NEXT_PUBLIC_SITE_URL ||

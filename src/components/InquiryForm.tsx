@@ -11,13 +11,14 @@ interface Props {
   token?: string;
   vehicleId?: string;
   defaultSubject?: string;
+  defaultMessage?: string;
   /** 바로 살 수 있는 차면 "구매 신청"을 고를 수 있게 한다 */
   canBuy?: boolean;
 }
 
 const initial: InquiryState = { status: "idle" };
 
-export function InquiryForm({ token, vehicleId, defaultSubject, canBuy }: Props) {
+export function InquiryForm({ token, vehicleId, defaultSubject, defaultMessage, canBuy }: Props) {
   const [state, action, pending] = useActionState(submitInquiry, initial);
   const err = (k: string) => state.fieldErrors?.[k];
   const [tok, setTok] = useState(token ?? "");
@@ -86,7 +87,7 @@ export function InquiryForm({ token, vehicleId, defaultSubject, canBuy }: Props)
       {field("subject", "Subject", { required: true, defaultValue: defaultSubject, maxLength: 150 })}
       <label className="field field--wide">
         <span>Message{intent === "quote" ? <abbr key="req" title="required"> *</abbr> : <span key="opt"> (optional)</span>}</span>
-        <textarea name="message" rows={5} defaultValue={state.values?.message} maxLength={3000} aria-invalid={Boolean(err("message"))} aria-describedby={err("message") ? "message-err" : undefined} />
+        <textarea name="message" rows={5} defaultValue={state.values?.message ?? defaultMessage} maxLength={3000} aria-invalid={Boolean(err("message"))} aria-describedby={err("message") ? "message-err" : undefined} />
         {err("message") && <small id="message-err" className="field__error">{err("message")}</small>}
       </label>
 
