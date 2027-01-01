@@ -360,7 +360,7 @@ function FormBody({ dealerKey, initial, backTo, coverPlates, onNext }: Props & {
 
       <fieldset className="stock-form__group" ref={photoArea}>
         <legend>6. 사진 ({photos.length}/{MAX_PHOTOS})</legend>
-        <p className="muted">한 번에 여러 장을 고를 수 있습니다. 앞·뒤·옆·실내·계기판·엔진룸·하부를 골고루 올려 주세요. 첫 사진이 대표 사진이 됩니다. <strong>번호판은 자동으로 가립니다.</strong> 빠진 곳이 있으면 사진 아래 &lsquo;번호판&rsquo;을 눌러 직접 가려 주세요. <strong>차대번호가 보이는 사진은 직접 가려 주세요.</strong> 사진 아래 &lsquo;번호판&rsquo;을 누르면 어디든 가릴 수 있습니다.</p>
+        <p className="muted">한 번에 여러 장을 고를 수 있습니다. 앞·뒤·옆·실내·계기판·엔진룸·하부를 골고루 올려 주세요. 첫 사진이 대표 사진이 됩니다. <strong>번호판은 자동으로 가립니다.</strong> 빠진 곳이 있으면 사진 아래 &lsquo;번호판&rsquo;을 눌러 직접 가려 주세요. 차대번호는 가리지 않아도 됩니다.</p>
         {photos.length > 0 && (
           <div className={`plate-bar${scanned ? " plate-bar--on" : ""}`} role="status">
             {uploading ? (
