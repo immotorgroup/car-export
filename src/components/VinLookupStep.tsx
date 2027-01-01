@@ -60,7 +60,7 @@ export function VinLookupStep({ dealerKey, defaultValue = "", error, makeKo, onP
   return (
     <fieldset className="stock-form__group vin-step">
       <legend>1. 차량정보 조회</legend>
-      <p className="muted">자동차등록증이나 말소증의 차대번호 17자리를 넣으면 제조사, 모델, 연식을 채워 드립니다.</p>
+      <p className="muted">자동차등록증이나 말소증의 차대번호 17자리를 넣으면 제조사, 모델, 연식을 채워 드립니다. 차대번호는 손님이 보는 차량 화면에 나옵니다.</p>
       <div className="vin-step__row">
         <input
           name="vin"

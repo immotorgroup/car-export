@@ -74,7 +74,7 @@ export default async function DealerPage({ params, searchParams }: { params: Pro
       </section>
 
       <p className="muted">
-        이름, 전화번호, 차량번호, 차대번호, 희망가는 매물 확인과 거래 연락에만 쓰고 사이트에 공개하지 않습니다. 삭제를 원하면 {site.contact.email}로 알려 주세요.
+        이름, 전화번호, 차량번호, 희망가는 매물 확인과 거래 연락에만 쓰고 사이트에 공개하지 않습니다. 차대번호는 손님이 차를 확인할 수 있게 사이트에 공개합니다. 삭제를 원하면 {site.contact.email}로 알려 주세요.
       </p>
     </div>
   );

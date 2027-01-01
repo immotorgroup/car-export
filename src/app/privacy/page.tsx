@@ -21,7 +21,7 @@ export default function PrivacyPage() {
         <li><strong>Inquiries:</strong> name, email, phone or WhatsApp number, country, destination port, coupon code and your message. If you ask for a proforma invoice, also the name and address for the documents.</li>
         <li><strong>Free sign-up:</strong> name, email, phone or WhatsApp number, country, buyer type and the car you are looking for.</li>
         <li><strong>Deal alerts:</strong> email, country and the car you are looking for.</li>
-        <li><strong>Partner dealers in Korea:</strong> name, phone number, and the registration number, chassis number (VIN) and asking price of the cars they offer. We do not show these on the website.</li>
+        <li><strong>Partner dealers in Korea:</strong> name, phone number, and the registration number, chassis number (VIN) and asking price of the cars they offer. Of these, we show only the chassis number on the website.</li>
         <li><strong>Technical data:</strong> your IP address when you send a form, used to stop spam.</li>
         <li><strong>Visitor statistics:</strong> pages viewed, country, device type and the website you came from. We use no cookies for this and cannot identify you.</li>
       </ul>

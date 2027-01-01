@@ -156,6 +156,7 @@ abbr[title] { text-decoration: none; color: var(--c-error); }
 .detail__price { font-size: 1.8rem; font-weight: 800; margin: 0 0 4px; }
 .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin: 0 0 20px; }
 .specs div { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--c-border); font-size: 1rem; }
+.specs .specs__wide { grid-column: 1 / -1; }
 .specs dt { color: var(--c-muted); }
 .specs dd { margin: 0; font-weight: 600; text-align: end; }
 .options { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; }

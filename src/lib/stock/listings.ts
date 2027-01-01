@@ -36,6 +36,8 @@ export interface Listing {
   priceUsd: number | null;
   /** 최초 등록일 (YYYY-MM-DD) */
   firstRegistered?: string;
+  /** 차대번호. 손님에게 공개한다 (차량번호는 비공개) */
+  vin?: string;
   /** 특이정보 (HISTORY_KO의 값). 손님에게 알린다. */
   history?: string[];
   /** 알려진 하자 (DEFECT_KO의 값). 빈 배열 = 없다고 확인함 */
@@ -47,7 +49,6 @@ export interface Listing {
   dealerId: string | null;
   dealerPriceManwon: number;
   plate: string;
-  vin?: string;
   saleType?: "own" | "broker";
   /** 최대 할인 가능액 (만원) */
   discountManwon?: number;
@@ -150,6 +151,7 @@ function toPublicVehicle(l: Listing): Vehicle {
     engineCc: l.engineCc,
     seats: l.seats,
     firstRegistered: l.firstRegistered?.slice(0, 7),
+    vin: l.vin,
     history: l.history,
     defects: l.defects,
     drive: l.drive,
@@ -175,6 +177,6 @@ export const publicVehicles = unstable_cache(
     (await readDb()).listings
       .filter((l) => l.status === "available" || l.status === "reserved" || l.status === "sold")
       .map(toPublicVehicle),
-  ["stock-public-v3"],
+  ["stock-public-v4"],
   { tags: [STOCK_TAG], revalidate: 3600 },
 );

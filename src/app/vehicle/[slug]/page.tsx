@@ -51,6 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function specsOf(v: Vehicle, sample: boolean): [string, string][] {
   const rows: [string, string | undefined][] = [
+    ["Chassis number (VIN)", sample ? undefined : v.vin ?? "Available on request"],
     ["Stock #", sample ? undefined : v.id],
     ["Year", v.year ? String(v.year) : undefined],
     ["First registered", v.firstRegistered ? new Date(`${v.firstRegistered}-01T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", year: "numeric" }) : undefined],
@@ -113,6 +114,7 @@ export default async function VehiclePage({ params }: Props) {
           "@type": ["Product", "Car"],
           name: title,
           sku: v.id,
+          ...(v.vin && { vehicleIdentificationNumber: v.vin }),
           url: absoluteUrl(`/vehicle/${v.slug}`),
           brand: { "@type": "Brand", name: v.make },
           model: v.model,
@@ -214,7 +216,7 @@ export default async function VehiclePage({ params }: Props) {
           <h2>Specifications</h2>
           <dl className="specs">
             {specsOf(v, sample).map(([k, val]) => (
-              <div key={k}><dt>{k}</dt><dd>{val}</dd></div>
+              <div key={k} className={k.startsWith("Chassis") ? "specs__wide" : undefined}><dt>{k}</dt><dd>{val}</dd></div>
             ))}
           </dl>
           {v.options.length > 0 && (

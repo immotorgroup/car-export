@@ -445,7 +445,7 @@ function FormBody({ dealerKey, initial, backTo, coverPlates, onNext }: Props & {
 
       {!initial && <label className="check stock-consent">
         <input type="checkbox" name="consent" aria-invalid={invalid("consent")} />
-        <span>이 차를 팔 권한이 있고 내용이 사실입니다. 사진과 차량 정보를 IM MOTOR GROUP 사이트에 올리는 데 동의합니다. *</span>
+        <span>이 차를 팔 권한이 있고 내용이 사실입니다. 사진과 차량 정보(차대번호 포함)를 IM MOTOR GROUP 사이트에 올리는 데 동의합니다. *</span>
       </label>}
       {errors.consent && <p className="field__error">{errors.consent}</p>}
 

@@ -70,6 +70,8 @@ export interface Vehicle {
   drive?: string;
   /** 최초 등록 연월 (YYYY-MM) */
   firstRegistered?: string;
+  /** 차대번호. 차량 상세 화면에만 보인다 */
+  vin?: string;
   /** 전손·침수·영업용 등 알려야 할 이력 */
   history?: string[];
   /** 판매자가 알린 하자. 빈 배열 = 없다고 확인, undefined = 미확인 */
