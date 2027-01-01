@@ -19,7 +19,7 @@ export default function PrivacyPage() {
       <h2>What we collect</h2>
       <ul>
         <li><strong>Inquiries:</strong> name, email, phone or WhatsApp number, country, destination port, coupon code and your message. If you ask for a proforma invoice, also the name and address for the documents.</li>
-        <li><strong>Free sign-up:</strong> name, email, WhatsApp number, country, buyer type and the car you are looking for.</li>
+        <li><strong>Free sign-up:</strong> name, email, phone or WhatsApp number, country, buyer type and the car you are looking for.</li>
         <li><strong>Deal alerts:</strong> email, country and the car you are looking for.</li>
         <li><strong>Partner dealers in Korea:</strong> name, phone number, and the registration number, chassis number (VIN) and asking price of the cars they offer. We do not show these on the website.</li>
         <li><strong>Technical data:</strong> your IP address when you send a form, used to stop spam.</li>

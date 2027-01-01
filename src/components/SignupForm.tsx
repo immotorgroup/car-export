@@ -49,7 +49,7 @@ export function SignupForm({ amount }: { amount: number }) {
       <div className="hp" aria-hidden="true"><label>Website <input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       {field("name", "Full name", { required: true, autoComplete: "name", maxLength: 80 })}
       {field("email", "Email", { required: true, type: "email", autoComplete: "email", maxLength: 120 })}
-      {field("whatsapp", "WhatsApp number", { type: "tel", autoComplete: "tel", maxLength: 30, placeholder: "+233 …" })}
+      {field("whatsapp", "Phone / WhatsApp", { required: true, type: "tel", autoComplete: "tel", maxLength: 30, placeholder: "+233 …" })}
       {field("country", "Country", { required: true, autoComplete: "country-name", maxLength: 60 })}
       <fieldset className="field field--wide signup-form__type">
         <legend>I am buying as</legend>
