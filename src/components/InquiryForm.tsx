@@ -5,6 +5,7 @@ import { submitInquiry, type InquiryState } from "@/app/actions/inquiry";
 import { DESTINATIONS } from "@/lib/shipping";
 import { useDestination } from "@/lib/useDestination";
 import { CountryField } from "./CountryField";
+import { PhoneField } from "./PhoneField";
 import { quoteSummary, useQuote } from "./QuoteContext";
 
 interface Props {
@@ -23,6 +24,7 @@ export function InquiryForm({ token, vehicleId, defaultSubject, defaultMessage, 
   const [state, action, pending] = useActionState(submitInquiry, initial);
   const err = (k: string) => state.fieldErrors?.[k];
   const [tok, setTok] = useState(token ?? "");
+  const [dial, setDial] = useState("");
   useEffect(() => {
     if (token) return;
     fetch("/api/form-token", { cache: "no-store" }).then((r) => r.json()).then((d) => setTok(d.token)).catch(() => {});
@@ -73,9 +75,9 @@ export function InquiryForm({ token, vehicleId, defaultSubject, defaultMessage, 
 
       {field("name", "Full name", { required: true, autoComplete: "name", maxLength: 80 })}
       {field("email", "Email", { required: true, type: "email", autoComplete: "email", maxLength: 120 })}
-      {field("phone", "Phone / WhatsApp", { required: true, type: "tel", autoComplete: "tel", maxLength: 30, placeholder: "+233 …" })}
-      <span key={`c-${destId}`} style={{ display: "contents" }}>
-        <CountryField label="Country" required defaultValue={state.values?.country ?? dest?.country} error={err("country")} />
+      <CountryField key={`c-${destId}`} label="Country" required defaultValue={state.values?.country ?? dest?.country} error={err("country")} onDial={setDial} />
+      <PhoneField name="phone" dial={dial} defaultValue={state.values?.phone} error={err("phone")} />
+      <span key={`p-${destId}`} style={{ display: "contents" }}>
         {field("port", "Destination port", { required: true, maxLength: 60, placeholder: "e.g. Tema, Mombasa", defaultValue: dest?.port })}
       </span>
       {intent === "buy" && (

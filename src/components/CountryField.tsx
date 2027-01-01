@@ -8,9 +8,9 @@ const FINALS = "ᆨᆫᆮᆯᆷᆸᆺᆼᆽᆾᆿᇀᇁᇂ", INITIALS = "ᄀᄂ�
 const norm = (s: string) =>
   s.normalize("NFKD").replace(/\p{M}/gu, "").replace(/[ᆨ-ᇂ]/g, (c) => INITIALS[FINALS.indexOf(c)] ?? c).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
-const DATA = COUNTRIES.map(([code, en]) => {
+const DATA = COUNTRIES.map(([code, en, dial]) => {
   const [, base, alias] = /^(.*?)(?: \((.*)\))?$/.exec(en)!;
-  return { code, en, key: norm(en), exact: [en, base, ...(alias?.split(",") ?? [])].map(norm) };
+  return { code, en, dial, key: norm(en), exact: [en, base, ...(alias?.split(",") ?? [])].map(norm) };
 });
 
 const watchLang = (cb: () => void) => {
@@ -25,10 +25,12 @@ interface Props {
   /** 나라 이름(영어·줄임말). 목록에 없으면 적힌 그대로 둔다 */
   defaultValue?: string;
   error?: string;
+  /** 나라가 정해질 때마다 국가번호를 알려 준다 (전화번호 칸 자동 입력용) */
+  onDial?: (dial: string) => void;
 }
 
 /** 나라 고르기: 누르면 전체가 가나다(알파벳) 순으로 나오고, 글자를 치면 좁혀진다. 서버에는 영어 이름을 보낸다. */
-export function CountryField({ label, required, defaultValue = "", error }: Props) {
+export function CountryField({ label, required, defaultValue = "", error, onDial }: Props) {
   const id = useId();
   const lang = useSyncExternalStore(watchLang, () => document.documentElement.lang || "en", () => "en");
   const items = useMemo(() => {
@@ -50,6 +52,8 @@ export function CountryField({ label, required, defaultValue = "", error }: Prop
   const box = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const picked = items.find((i) => i.code === code);
+  const dial = picked?.dial;
+  useEffect(() => { if (dial) onDial?.(dial); }, [dial, onDial]);
 
   const q = typed ? norm(text) : "";
   let shown = items;
