@@ -434,6 +434,7 @@
  "Please enter a valid email": "",
  "Digits, spaces, + - ( ) only": "hint under a phone number field",
  "Please enter your country": "",
+ "Type or choose a country": "",
  "Please enter your destination port. Not sure? Write the nearest port": "",
  "e.g. Tema, Mombasa": "",
  "Please add a subject": "",

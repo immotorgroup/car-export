@@ -3,6 +3,7 @@ import Image from "next/image";
 import { getCatalog, hotDeals, inventory, isSampleInventory, searchVehicles, type InventoryCatalog, type SearchResult, type Vehicle } from "@/lib/inventory";
 import { formatNumber } from "@/lib/format";
 import { site } from "@/lib/site";
+import { BodyArt, FilterArt } from "@/components/BrowseArt";
 import { SearchForm } from "@/components/SearchForm";
 import { VehicleCard } from "@/components/VehicleCard";
 import { SampleNotice } from "@/components/SampleNotice";
@@ -27,13 +28,14 @@ const BUDGETS = [
   { label: "$20,000 – $30,000", href: "/cars?priceMin=20000&priceMax=30000" },
   { label: "Over $30,000", href: "/cars?priceMin=30000" },
 ];
-const MILEAGE = [30000, 50000, 80000, 100000, 150000];
+const MILEAGE = [30000, 50000, 80000, 100000, 150000, 200000].map((k) => ({ label: `Under ${formatNumber(k)} km`, href: `/cars?kmMax=${k}` }));
 const AGES = [
   { label: "2024 or newer", href: "/cars?yearMin=2024" },
   { label: "2021 – 2023", href: "/cars?yearMin=2021&yearMax=2023" },
   { label: "2018 – 2020", href: "/cars?yearMin=2018&yearMax=2020" },
   { label: "2015 – 2017", href: "/cars?yearMin=2015&yearMax=2017" },
-  { label: "2014 or older", href: "/cars?yearMax=2014" },
+  { label: "2012 – 2014", href: "/cars?yearMin=2012&yearMax=2014" },
+  { label: "2011 or older", href: "/cars?yearMax=2011" },
 ];
 
 const EMPTY_CATALOG: InventoryCatalog = { makes: [], bodyTypes: [], fuels: [], transmissions: [], sorts: ["newest"], keyword: false, extended: false };
@@ -48,6 +50,19 @@ export default async function HomePage() {
   ]);
   const total = latest?.total ?? 0;
   const sample = await isSampleInventory();
+  const filters = [
+    { art: "price", title: "Price range", links: BUDGETS },
+    { art: "mileage", title: "Mileage", links: MILEAGE },
+    { art: "year", title: "Year", links: AGES },
+    {
+      art: "fuel",
+      title: "Fuel & transmission",
+      links: [
+        ...catalog.fuels.map((f) => ({ label: f.label, href: `/cars?fuel=${f.value}` })),
+        ...catalog.transmissions.map((t) => ({ label: t.label, href: `/cars?trans=${t.value}` })),
+      ],
+    },
+  ] as const;
 
   return (
     <>
@@ -107,53 +122,38 @@ export default async function HomePage() {
         <section className="section section--tint reveal" aria-labelledby="browse-heading">
           <div className="container">
             <h2 id="browse-heading">Explore Korean used cars</h2>
-            <div className="browse">
-              <div className="browse__card">
-                <h3>Shop by brand</h3>
-                <ul className="brand-grid">
-                  {catalog.makes.map((m) => (
+            <div className="browse__card">
+              <h3>Shop by brand</h3>
+              <ul className="brand-grid">
+                {catalog.makes.map((m) => {
+                  const n = sample ? 0 : counts?.get(m.slug) ?? 0;
+                  const [, name, alt] = /^(.*?)\s*(\(.+\))?$/.exec(m.name) ?? [, m.name];
+                  return (
                     <li key={m.slug}>
-                      <Link href={`/cars/${m.slug}`}>
-                        <span className="brand-grid__name notranslate" translate="no">{m.name}</span>
-                        {!sample && counts?.has(m.slug) && <small>{`${formatNumber(counts.get(m.slug)!)} ${counts.get(m.slug) === 1 ? "car" : "cars"}`}</small>}
+                      <Link href={`/cars/${m.slug}`} className={n ? "has-cars" : undefined}>
+                        <span className="brand-grid__name notranslate" translate="no">{name}{alt && <small>{` ${alt}`}</small>}</span>
+                        {n > 0 && <span className="brand-grid__count">{`${formatNumber(n)} ${n === 1 ? "car" : "cars"}`}</span>}
                       </Link>
                     </li>
-                  ))}
-                </ul>
-              </div>
-              {catalog.bodyTypes.length > 0 && (
-                <div className="browse__card">
-                  <h3>Vehicle type</h3>
-                  <ul className="link-list">
-                    {catalog.bodyTypes.map((b) => <li key={b.value}><Link href={`/cars?body=${b.value}`}>{b.label}</Link></li>)}
-                  </ul>
-                </div>
-              )}
+                  );
+                })}
+              </ul>
             </div>
-            <div className="quick-filters">
+            {catalog.bodyTypes.length > 0 && (
               <div className="browse__card">
-                <h3>Price range</h3>
-                <ul className="link-list">{BUDGETS.map((b) => <li key={b.href}><Link href={b.href}>{b.label}</Link></li>)}</ul>
-              </div>
-              <div className="browse__card">
-                <h3>Mileage</h3>
-                <ul className="link-list">
-                  {MILEAGE.map((k) => <li key={k}><Link href={`/cars?kmMax=${k}`}>{`Under ${formatNumber(k)} km`}</Link></li>)}
+                <h3>Vehicle type</h3>
+                <ul className="type-grid">
+                  {catalog.bodyTypes.map((b) => <li key={b.value}><Link href={`/cars?body=${b.value}`}><BodyArt type={b.value} /><span>{b.label}</span></Link></li>)}
                 </ul>
               </div>
-              <div className="browse__card">
-                <h3>Year</h3>
-                <ul className="link-list">{AGES.map((a) => <li key={a.href}><Link href={a.href}>{a.label}</Link></li>)}</ul>
-              </div>
-              {(catalog.fuels.length > 0 || catalog.transmissions.length > 0) && (
-                <div className="browse__card">
-                  <h3>Fuel &amp; transmission</h3>
-                  <ul className="link-list">
-                    {catalog.fuels.map((f) => <li key={f.value}><Link href={`/cars?fuel=${f.value}`}>{f.label}</Link></li>)}
-                    {catalog.transmissions.map((t) => <li key={t.value}><Link href={`/cars?trans=${t.value}`}>{t.label}</Link></li>)}
-                  </ul>
+            )}
+            <div className="quick-filters">
+              {filters.filter((f) => f.links.length > 0).map((f) => (
+                <div className="browse__card" key={f.art}>
+                  <h3><FilterArt name={f.art} /> <span>{f.title}</span></h3>
+                  <ul className={`chips${f.links.length > 6 ? " chips--4" : ""}`}>{f.links.map((l) => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}</ul>
                 </div>
-              )}
+              ))}
             </div>
           </div>
         </section>

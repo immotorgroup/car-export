@@ -1,10 +1,10 @@
 // 구매 방법 그림. 글자 대신 그림으로 이해하게 하는 것이 목적이라, 같은 빨간 차가 1단계부터 7단계까지 따라간다.
 // 그림 안에는 글자를 넣지 않는다(8개 언어). 색은 로고 색만 쓴다.
 
-const RED = "#e5323e", BLUE = "#1a35c8", NAVY = "#0f1e5c", SKY = "#e9eefd", MID = "#b9c6f7", LINE = "#dbe0f0";
+export const RED = "#e5323e", BLUE = "#1a35c8", NAVY = "#0f1e5c", SKY = "#e9eefd", MID = "#b9c6f7", LINE = "#dbe0f0";
 
 /** 옆에서 본 승용차. 바퀴 아래가 y=46, 폭 104 */
-function Car({ x, y, s = 1, fill = RED }: { x: number; y: number; s?: number; fill?: string }) {
+export function Car({ x, y, s = 1, fill = RED }: { x: number; y: number; s?: number; fill?: string }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <path d="M5 38c-3 0-5-2-5-5v-6c0-4 3-7 7-8l15-3 13-11c3-3 7-4 11-4h17c5 0 9 2 12 5l11 10 10 2c5 1 8 5 8 9v6c0 3-2 5-5 5z" fill={fill} />
@@ -141,7 +141,7 @@ export function StepArt({ name }: { name: StepArtName }) {
 }
 
 /** 옆에서 본 SUV. 크기는 Car와 같다 */
-function Suv({ x, y, s = 1, fill, edge }: { x: number; y: number; s?: number; fill: string; edge?: string }) {
+export function Suv({ x, y, s = 1, fill, edge }: { x: number; y: number; s?: number; fill: string; edge?: string }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <path d="M6 38c-4 0-6-2-6-6V13C0 5 4 0 12 0h46c5 0 9 2 12 5l10 10 14 3c6 1 10 5 10 11v4c0 3-2 5-5 5z" fill={fill} stroke={edge} strokeWidth="1.6" />

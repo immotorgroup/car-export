@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { subscribeDealAlert, type DealAlertState } from "@/app/actions/deal-alert";
+import { CountryField } from "./CountryField";
 
 const initial: DealAlertState = { status: "idle" };
 
@@ -27,10 +28,7 @@ export function DealAlertForm() {
         <span>Looking for</span>
         <input name="wants" maxLength={200} placeholder="e.g. Hyundai Tucson 2019+, under $12,000" />
       </label>
-      <label className="field">
-        <span>Country</span>
-        <input name="country" autoComplete="country-name" maxLength={60} />
-      </label>
+      <CountryField label="Country" />
       {state.status === "error" && <p className="notice notice--error" role="alert">{state.message}</p>}
       <button type="submit" className="btn btn--accent" disabled={pending || !token}>{pending ? "Sending…" : "Send me deals"}</button>
       <p className="muted alert-form__privacy"><a href="/privacy">Privacy policy</a></p>

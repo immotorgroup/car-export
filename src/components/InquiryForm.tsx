@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { submitInquiry, type InquiryState } from "@/app/actions/inquiry";
 import { DESTINATIONS } from "@/lib/shipping";
 import { useDestination } from "@/lib/useDestination";
+import { CountryField } from "./CountryField";
 import { quoteSummary, useQuote } from "./QuoteContext";
 
 interface Props {
@@ -74,7 +75,7 @@ export function InquiryForm({ token, vehicleId, defaultSubject, defaultMessage, 
       {field("email", "Email", { required: true, type: "email", autoComplete: "email", maxLength: 120 })}
       {field("phone", "Phone / WhatsApp", { required: true, type: "tel", autoComplete: "tel", maxLength: 30, placeholder: "+233 …" })}
       <span key={`c-${destId}`} style={{ display: "contents" }}>
-        {field("country", "Country", { required: true, autoComplete: "country-name", maxLength: 60, defaultValue: dest?.country })}
+        <CountryField label="Country" required defaultValue={state.values?.country ?? dest?.country} error={err("country")} />
         {field("port", "Destination port", { required: true, maxLength: 60, placeholder: "e.g. Tema, Mombasa", defaultValue: dest?.port })}
       </span>
       {intent === "buy" && (

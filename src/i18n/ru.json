@@ -434,6 +434,7 @@
  "Please enter a valid email": "Введите корректный email",
  "Digits, spaces, + - ( ) only": "Только цифры, пробелы, + - ( )",
  "Please enter your country": "Укажите вашу страну",
+ "Type or choose a country": "Введите или выберите страну",
  "Please enter your destination port. Not sure? Write the nearest port": "Укажите порт назначения. Не уверены? Напишите ближайший порт",
  "e.g. Tema, Mombasa": "например: Tema, Mombasa",
  "Please add a subject": "Укажите тему",

@@ -23,7 +23,7 @@
   --radius: 10px;
   --radius-lg: 16px;
   --space: 16px;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+  --font: -apple-system, "Segoe UI", system-ui, Roboto, "Noto Sans KR", sans-serif;
   --font-head: var(--font-outfit), var(--font);
   --wave-hero: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none' viewBox='0 0 600 520'%3E%3Cpath fill='%23e5323e' d='M0 0C46 14 78 60 122 118C186 202 250 196 330 236C420 281 480 372 600 356V0Z'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='5' vector-effect='non-scaling-stroke' d='M0 0C46 14 78 60 122 118C186 202 250 196 330 236C420 281 480 372 600 356'/%3E%3C/svg%3E");
   --wave-strip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none' viewBox='0 0 1200 90'%3E%3Cpath fill='%23e5323e' d='M0 44C160 8 300 8 460 34C640 63 780 78 940 60C1060 46 1130 28 1200 26V90H0Z'/%3E%3Cpath fill='%23fff' d='M0 66C160 34 300 36 460 58C640 83 780 94 940 78C1060 66 1130 52 1200 50V90H0Z'/%3E%3C/svg%3E");
@@ -79,6 +79,14 @@ h1, h2, h3, .card__title, .promo-bar__big, .promo-card__big, .footer-cta__title,
 .field input, .field select, .field textarea { font: inherit; font-weight: 400; min-height: 44px; padding: 8px 10px; border: 1px solid var(--c-border); border-radius: var(--radius); background: #fff; color: var(--c-text); width: 100%; }
 .field [aria-invalid="true"] { border-color: var(--c-error); }
 .field__error { color: var(--c-error); font-weight: 400; }
+/* 나라 고르기 */
+.country__box { position: relative; scroll-margin-top: 110px; }
+.field .country__input { padding-inline-end: 36px; text-overflow: ellipsis; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1.500 5 5 5-5' fill='none' stroke='%231a35c8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 12px center / 12px 8px no-repeat; }
+[dir="rtl"] .field .country__input { background-position: left 12px center; }
+.country__list { position: absolute; z-index: 40; top: calc(100% + 4px); inset-inline: 0; max-height: 264px; margin: 0; padding: 4px; overflow-y: auto; overscroll-behavior: contain; list-style: none; border: 2px solid var(--c-primary); border-radius: 12px; background: #fff; color: var(--c-text); box-shadow: 0 14px 34px rgb(10 20 64 / .22); }
+.country__list li { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 8px; font-size: 1rem; line-height: 1.25; cursor: pointer; }
+.country__list li:hover, .country__list .is-active { background: var(--c-tint); }
+.country__list [aria-selected="true"] { color: var(--c-primary); font-weight: 700; }
 .field--range { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .field--range legend { grid-column: 1 / -1; }
 .field--wide { grid-column: 1 / -1; }
@@ -253,18 +261,49 @@ abbr[title] { text-decoration: none; color: var(--c-error); }
 .section--tint { background: var(--c-surface); padding-block: 48px; margin: 0; }
 .section--dark { background: linear-gradient(120deg, var(--c-navy), var(--c-primary)); color: #fff; padding-block: 56px; margin: 0; }
 .section--dark a:not(.btn) { color: #fff; }
-.browse { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
-.browse__card { background: #fff; border-radius: var(--radius-lg); padding: 20px; box-shadow: 0 1px 3px rgb(0 0 0 / .06); }
-.browse__card h3 { margin: 0 0 12px; font-size: 1.05rem; }
-.brand-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
-.brand-grid a { display: flex; flex-direction: column; padding: 12px; border: 1px solid var(--c-border); border-radius: 10px; text-decoration: none; color: var(--c-text); }
-.brand-grid a:hover { border-color: var(--c-primary); background: var(--c-tint); }
-.brand-grid__name { font-weight: 700; }
-.brand-grid small { color: var(--c-muted); }
+/* 첫 화면 차 찾기: 같은 크기의 큰 버튼과 그림 */
+#browse-heading { font-size: 2rem; line-height: 1.2; }
+.browse__card { background: #fff; border-radius: var(--radius-lg); padding: 24px; box-shadow: 0 6px 20px rgb(10 20 64 / .08); }
+.browse__card + .browse__card, .quick-filters { margin-top: 16px; }
+.browse__card h3 { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; font-size: 1.45rem; line-height: 1.25; color: var(--c-primary); }
+.browse__card h3 svg { flex: none; }
+.brand-grid, .type-grid, .chips { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-auto-rows: 1fr; }
+.brand-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.type-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.chips--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+:is(.brand-grid, .type-grid, .chips) a { display: flex; align-items: center; height: 100%; border: 2px solid var(--c-border); border-radius: 12px; background: #fff; color: var(--c-navy); font-family: var(--font-head); font-weight: 700; line-height: 1.2; text-decoration: none; transition: background .15s, border-color .15s; }
+:is(.brand-grid, .type-grid) a:hover { border-color: var(--c-primary); background: var(--c-tint); }
+.brand-grid a { flex-wrap: wrap; justify-content: space-between; align-content: center; gap: 6px 8px; min-height: 76px; padding: 12px 16px; font-size: 1.25rem; }
+.brand-grid a.has-cars { border-color: var(--c-primary); background: var(--c-tint); }
+.brand-grid__name { min-width: 0; }
+.brand-grid__name small { display: block; font-size: .82rem; font-weight: 600; color: var(--c-muted); }
+.brand-grid__count { padding: 4px 11px; border-radius: 999px; background: var(--c-primary); color: #fff; font-size: .9rem; white-space: nowrap; }
+.type-grid a { flex-direction: column; justify-content: center; gap: 12px; padding: 18px 8px 14px; font-size: 1.1rem; text-align: center; }
+.type-grid svg { width: 100%; max-width: 124px; height: auto; }
+.type-grid span { min-height: 1.2em; }
+.chips a { justify-content: center; min-height: 52px; padding: 8px; border-color: transparent; background: var(--c-tint); font-size: 1.05rem; text-align: center; }
+.chips a:hover { background: var(--c-primary); color: #fff; }
+.quick-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.quick-filters .browse__card { margin: 0; }
+@media (max-width: 960px) {
+  .brand-grid, .type-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .quick-filters { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  #browse-heading { font-size: 1.6rem; }
+  .browse__card { padding: 18px 14px; }
+  .browse__card h3 { font-size: 1.3rem; }
+  .brand-grid, .type-grid, .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chips a { padding: 6px 2px; font-size: 1rem; }
+  .brand-grid { gap: 14px 10px; }
+  .brand-grid a { position: relative; min-height: 70px; padding: 10px 12px; font-size: 1.1rem; }
+  .brand-grid__count { position: absolute; top: -11px; inset-inline-end: 8px; padding: 3px 10px; font-size: .85rem; }
+  .type-grid a { gap: 8px; padding: 14px 6px 12px; font-size: 1rem; }
+}
 .link-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
 .link-list a { display: block; padding: 6px 0; color: var(--c-text); text-decoration: none; }
 .link-list a:hover { color: var(--c-primary); text-decoration: underline; }
-.quick-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 16px; }
 
 .card { transition: box-shadow .15s, transform .15s; }
 .card:hover { box-shadow: 0 8px 24px rgb(15 30 92 / .12); transform: translateY(-2px); }
@@ -332,7 +371,7 @@ abbr[title] { text-decoration: none; color: var(--c-error); }
 
 @media (max-width: 960px) {
   .hero { background: var(--wave-strip) bottom / 100% 64px no-repeat, linear-gradient(160deg, var(--c-navy) 0%, var(--c-primary) 60%); padding-bottom: 88px; }
-  .hero__grid, .browse, .alert-box { grid-template-columns: minmax(0, 1fr); }
+  .hero__grid, .alert-box { grid-template-columns: minmax(0, 1fr); }
   .buyers { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 640px) {

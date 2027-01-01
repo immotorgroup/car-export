@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { signup, type SignupState } from "@/app/actions/signup";
+import { CountryField } from "./CountryField";
 
 const initial: SignupState = { status: "idle" };
 
@@ -50,7 +51,7 @@ export function SignupForm({ amount }: { amount: number }) {
       {field("name", "Full name", { required: true, autoComplete: "name", maxLength: 80 })}
       {field("email", "Email", { required: true, type: "email", autoComplete: "email", maxLength: 120 })}
       {field("whatsapp", "Phone / WhatsApp", { required: true, type: "tel", autoComplete: "tel", maxLength: 30, placeholder: "+233 …" })}
-      {field("country", "Country", { required: true, autoComplete: "country-name", maxLength: 60 })}
+      <CountryField label="Country" required defaultValue={v("country")} error={err("country")} />
       <fieldset className="field field--wide signup-form__type">
         <legend>I am buying as</legend>
         <label><input type="radio" name="buyerType" value="personal" defaultChecked={v("buyerType") !== "dealer"} /> Personal buyer</label>
