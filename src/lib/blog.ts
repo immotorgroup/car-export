@@ -24,7 +24,7 @@ const strip = (html: string) =>
 /** 워드프레스에 작은 사진을 달라고 한다 (원본은 장당 300KB가 넘는다) */
 function small(url: string): string {
   const u = new URL(url);
-  if (u.hostname.endsWith(".wordpress.com")) u.search = "?w=640";
+  if (u.hostname.endsWith(".wordpress.com") || (blogUrl && u.hostname === new URL(blogUrl).hostname)) u.search = "?w=640";
   return u.href;
 }
 
@@ -45,13 +45,16 @@ export async function latestPosts(limit = 3): Promise<BlogPost[]> {
     const res = await fetch(api, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(4000) });
     if (!res.ok) return [];
     const data = (await res.json()) as { posts?: { title: string; URL: string; excerpt: string; featured_image?: string; date: string }[] };
+    // 자체 도메인을 연결한 블로그는 API가 글 주소를 http로 준다. 실제 글은 https로 열리므로 바꿔서 쓴다.
+    const https = (url?: string) => url?.replace(/^http:\/\//, "https://") ?? "";
     return (data.posts ?? [])
-      .filter((p) => p.URL?.startsWith("https://"))
+      .map((p) => ({ ...p, URL: https(p.URL), featured_image: https(p.featured_image) }))
+      .filter((p) => p.URL.startsWith("https://"))
       .map((p) => ({
         title: strip(p.title),
         url: p.URL,
         excerpt: strip(p.excerpt).slice(0, 180),
-        image: p.featured_image?.startsWith("https://") ? small(p.featured_image) : undefined,
+        image: p.featured_image.startsWith("https://") ? small(p.featured_image) : undefined,
         date: p.date,
       }));
   } catch {

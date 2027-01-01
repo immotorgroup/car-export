@@ -36,10 +36,7 @@ export const site = {
   offices: [
     { label: "Korea (Head office)", address: "2F Hyundai Tower, 423 Teheran-ro, Gangnam-gu, Seoul, South Korea" },
   ],
-  social: [
-    "https://www.facebook.com/immotors",
-    "https://www.im-motorgroup.com",
-  ] as string[],
+  social: ["https://www.facebook.com/immotors"] as string[],
   /** 같은 회사의 한국어 사이트 (하단에 표시) */
   koreanSites: [
     { href: "https://im-trade.org/", label: "im-trade.org" },
@@ -60,4 +57,4 @@ export function whatsappHref(phone: string, text?: string): string {
 }
 
 /** 워드프레스 블로그 주소 (설정된 경우에만 메뉴에 표시) */
-export const blogUrl = (process.env.NEXT_PUBLIC_BLOG_URL ?? "https://immotorexport.wordpress.com").replace(/\/$/, "");
+export const blogUrl = (process.env.NEXT_PUBLIC_BLOG_URL ?? "https://im-motorgroup.com").replace(/\/$/, "");

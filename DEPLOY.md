@@ -85,7 +85,7 @@ $50 쿠폰 번호는 처음 주소(`car-export-one.vercel.app`)로 만들어져 
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
-| `NEXT_PUBLIC_BLOG_URL` | 워드프레스 블로그 주소. 메뉴 "Blog"와 홈 최신 글에 사용. 빈 값이면 숨김 | https://immotorexport.wordpress.com |
+| `NEXT_PUBLIC_BLOG_URL` | 워드프레스 블로그 주소. 메뉴 "Blog"와 홈 최신 글에 사용. 빈 값이면 숨김 | https://im-motorgroup.com |
 | `PROMO_AMOUNT_USD` | 회원가입 쿠폰 금액 (상단 띠배너·가입 페이지) | 50 |
 | `AUCTION_DEPOSIT_USD` | 경매 대행 보증금 (USD) | 5000 |
 | `FX_API_URL` | 실시간 USD/KRW 환율 API. `PRICE_KRW_PER_USD`를 설정하면 실시간 대신 고정 환율을 쓰고, 상단 표시·가격 계산 모두 같은 환율 | open.er-api.com |
