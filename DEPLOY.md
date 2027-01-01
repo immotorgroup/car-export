@@ -17,7 +17,7 @@
 |---|---|---|
 | `INQUIRY_SECRET` | 권장 | 아무 긴 무작위 문자열 (예: 비밀번호 생성기로 40자) – 문의 폼 스팸 방지 |
 | `INQUIRY_WEBHOOK_URL` | 권장 | 문의를 받을 웹훅 주소 (아래 3번) |
-| `NEXT_PUBLIC_SITE_URL` | 도메인 연결 후 | `https://www.내도메인.com` – 비워 두면 Vercel 기본 주소를 자동 사용 |
+| `NEXT_PUBLIC_SITE_URL` | 도메인 연결 후 | 비워 두면 `https://im-car.com` 을 쓴다. 도메인을 바꿀 때만 넣는다 |
 | `ADMIN_PASSWORD` | 매물 등록 쓸 때 | 관리자 비밀번호 10자 이상 (아래 2-1) |
 | `INVENTORY_PROVIDER` | XAPI 쓸 때 | `xapi` (기본값 `seed` = 자체 등록 매물, 없으면 샘플 600대) |
 | `XAPI_KOREA_API_KEY` | 실매물 쓸 때 | XAPI Korea 키 |
@@ -71,7 +71,8 @@
 
 Vercel → 프로젝트 → Settings → **Domains** → 도메인 입력 → 안내대로 DNS(A/CNAME) 설정.
 `www`와 루트 도메인 중 하나를 대표로 정하고 나머지는 Vercel에서 **Redirect**로 지정한다 (seobuk.org의 www 중복 문제 예방).
-연결 후 `NEXT_PUBLIC_SITE_URL`을 대표 주소로 바꾸고 Redeploy.
+대표 주소는 `https://im-car.com` 이며 `src/lib/site.ts`의 `MAIN_URL`에 적혀 있다. 다른 도메인으로 바꿀 때만 그 값을 고치거나 `NEXT_PUBLIC_SITE_URL`을 넣고 Redeploy.
+$50 쿠폰 번호는 처음 주소(`car-export-one.vercel.app`)로 만들어져 있으니 `src/lib/promo.ts`의 그 글자는 바꾸지 않는다.
 
 ## 5. 배포 후 확인
 

@@ -1,3 +1,6 @@
+/** 대표 주소. 실제 배포본의 검색 주소·공유 링크·메일 링크는 모두 이 주소로 만든다. */
+const MAIN_URL = "https://im-car.com";
+
 // 사이트 전역 설정. 회사 정보는 회사 소개서(IM_Introduction_english.ppt) 기준.
 export const site = {
   name: "IM Motor Group",
@@ -10,9 +13,10 @@ export const site = {
   tagline: "Korean used cars, new cars and auto parts, exported worldwide since 2010",
   description:
     "IM Motor Group exports inspected Korean used cars, new cars and auto parts worldwide. Search our stock, get a quotation and ship by Ro-Ro or container.",
-  // 우선순위: 직접 지정한 주소 → Vercel 프로덕션 주소(자동 제공) → 로컬
+  // 우선순위: 직접 지정한 주소 → 대표 주소(실제 배포본) → Vercel 주소(미리보기) → 로컬
   url: (
     process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_ENV === "production" && MAIN_URL) ||
     (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
     "http://localhost:3000"
   ).replace(/\/$/, ""),
@@ -31,9 +35,13 @@ export const site = {
   ],
   social: [
     "https://www.facebook.com/immotors",
-    "https://www.im-car.com",
     "https://www.im-motorgroup.com",
   ] as string[],
+  /** 같은 회사의 한국어 사이트 (하단에 표시) */
+  koreanSites: [
+    { href: "https://im-trade.org/", label: "im-trade.org" },
+    { href: "https://blog.naver.com/im-motorgroup", label: "네이버 블로그" },
+  ],
 } as const;
 
 export function absoluteUrl(path = "/"): string {

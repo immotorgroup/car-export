@@ -475,6 +475,9 @@ html.js-reveal .reveal.is-visible { opacity: 1; transform: none; }
 .site-footer strong { color: #fff; }
 .site-footer nav ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; font-size: .95rem; }
 .site-footer nav a, .site-footer address a { display: inline-flex; align-items: center; min-height: 40px; }
+.footer-sites { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
+.footer-sites strong { flex-basis: 100%; }
+.footer-sites a { display: inline-flex; align-items: center; min-height: 40px; }
 .site-footer__copy { border-top: 1px solid rgb(255 255 255 / .1); padding-top: 14px; font-size: .75rem; }
 .footer-cta { background: linear-gradient(135deg, var(--c-primary), var(--c-navy)); }
 

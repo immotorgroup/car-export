@@ -67,7 +67,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             foundingDate: String(site.foundingYear),
             url: site.url,
             logo: absoluteUrl("/brand/im-icon.png"),
-            sameAs: [...site.social, ...(blogUrl ? [blogUrl] : [])],
+            sameAs: [...site.social, ...site.koreanSites.map((s) => s.href), ...(blogUrl ? [blogUrl] : [])],
             email: site.contact.email,
             telephone: site.contact.whatsapp,
             address: {
@@ -139,6 +139,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div>
               <img src="/brand/im-logo-text-dark.svg" alt={`${site.name} – Korean used cars`} width={150} height={111} />
               <p>{site.tagline}</p>
+              <div className="footer-sites">
+                <strong>Our sites in Korean</strong>
+                {site.koreanSites.map((s) => <a key={s.href} href={s.href} target="_blank" rel="noopener" lang="ko" className="notranslate" translate="no">{s.label}</a>)}
+              </div>
             </div>
             <address className="notranslate" translate="no">
               <strong>{site.legalName}</strong><br />
