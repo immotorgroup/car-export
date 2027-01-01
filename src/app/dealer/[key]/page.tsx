@@ -12,7 +12,10 @@ export const metadata: Metadata = { title: "딜러 매물 등록", description: 
 export const dynamic = "force-dynamic";
 
 /** 회사만 아는 내용(수출가·관리 메모·판매 정보)은 딜러 화면으로 보내지 않는다 */
-const forDealer = (l: Listing): Listing => ({ ...l, priceUsd: null, wasPriceUsd: undefined, adminMemo: undefined, soldCountry: undefined, soldAt: undefined, dealerId: null });
+const forDealer = (l: Listing): Listing => ({
+  ...l, priceUsd: null, wasPriceUsd: undefined, adminMemo: undefined, soldCountry: undefined, soldAt: undefined, dealerId: null,
+  note: undefined, promo: undefined, video: undefined, docs: undefined, log: undefined, inquiries: undefined,
+});
 
 /** 딜러 전용 링크. 관리자가 만들어 준 키가 있어야 열린다. */
 export default async function DealerPage({ params, searchParams }: { params: Promise<{ key: string }>; searchParams: Promise<{ edit?: string }> }) {
@@ -20,7 +23,7 @@ export default async function DealerPage({ params, searchParams }: { params: Pro
   const dealer = storageReady() ? await dealerFromKey(key) : null;
   if (!dealer) {
     return (
-      <div className="container stock-page notranslate" translate="no" lang="ko">
+      <div className="container stock-page stock-page--dealer notranslate" translate="no" lang="ko">
         <h1>링크를 확인해 주세요</h1>
         <p>사용할 수 없는 링크입니다. {site.localName}에 새 링크를 요청해 주세요.</p>
       </div>
@@ -31,7 +34,7 @@ export default async function DealerPage({ params, searchParams }: { params: Pro
   const editing = edit && mine.find((l) => l.id === edit && l.status === "pending");
   if (editing) {
     return (
-      <div className="container stock-page notranslate" translate="no" lang="ko">
+      <div className="container stock-page stock-page--dealer notranslate" translate="no" lang="ko">
         <h1>매물 수정</h1>
         <p><a href={`/dealer/${key}`}>← 목록으로</a> · {editing.id}</p>
         <StockForm dealerKey={key} initial={forDealer(editing)} backTo={`/dealer/${key}`} />
@@ -40,7 +43,7 @@ export default async function DealerPage({ params, searchParams }: { params: Pro
   }
 
   return (
-    <div className="container stock-page notranslate" translate="no" lang="ko">
+    <div className="container stock-page stock-page--dealer notranslate" translate="no" lang="ko">
       <h1>매물 등록</h1>
       <p className="muted">{dealer.name}님 전용 페이지입니다. 이 주소를 다른 사람에게 보내지 마세요.</p>
 

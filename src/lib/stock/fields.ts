@@ -53,11 +53,56 @@ export const DEFECT_KO: Choice[] = [
 ];
 export const SALE_KO: Choice<"own" | "broker">[] = [["own", "직접매매"], ["broker", "매매알선"]];
 export const OPTION_KO: Choice[] = [
-  ["Navigation", "내비게이션"], ["Rear camera", "후방 카메라"], ["360° camera", "어라운드뷰"], ["Sunroof", "선루프"],
-  ["Leather seats", "가죽 시트"], ["Heated seats", "열선 시트"], ["Ventilated seats", "통풍 시트"], ["Smart key", "스마트키"],
-  ["Adaptive cruise control", "스마트 크루즈"], ["Lane keeping assist", "차선 유지"], ["Blind spot monitor", "후측방 경보"],
-  ["Power tailgate", "전동 트렁크"], ["Apple CarPlay / Android Auto", "카플레이 / 안드로이드 오토"], ["LED headlamps", "LED 헤드램프"],
+  ["Air conditioner", "에어컨"], ["Power steering", "파워 핸들"], ["Power windows", "파워 윈도우"], ["Airbags", "에어백"], ["ABS", "ABS"],
+  ["Navigation", "내비게이션"], ["Rear camera", "후방 카메라"], ["360° camera", "360도 카메라"], ["Smart key", "스마트키"], ["Push start", "버튼 시동"],
+  ["Leather seats", "가죽 시트"], ["Heated seats", "열선 시트"], ["Ventilated seats", "통풍 시트"], ["Power seats", "파워 시트"], ["Power mirrors", "파워 미러"],
+  ["Sunroof", "선루프"], ["Alloy wheels", "알로이 휠"], ["Fog lamps", "안개등"], ["LED headlamps", "LED 헤드램프"], ["Central locking", "중앙 잠금장치"],
+  ["Adaptive cruise control", "스마트 크루즈"], ["Lane keeping assist", "차선 유지"], ["Blind spot monitor", "후측방 경보"], ["Stability control (ESC)", "ESC"], ["Side airbags", "사이드 에어백"],
+  ["Power tailgate", "전동 트렁크"], ["Power sliding doors", "파워 슬라이드 도어"], ["Apple CarPlay / Android Auto", "카플레이 / 안드로이드"], ["AM/FM radio", "AM/FM 라디오"], ["CD player", "CD 플레이어"],
+  ["DVD player", "DVD"], ["TV", "TV"], ["Turbo", "터보"], ["Body kit", "바디 키트"], ["Rear spoiler", "리어 스포일러"],
+  ["Front lip spoiler", "프론트 립"], ["Side skirts", "사이드 스커트"], ["Grille guard", "그릴 가드"], ["One owner", "1인 소유"], ["Non-smoking car", "비흡연 차량"],
+  ["Spare tyre", "스페어 타이어"], ["Jack", "잭"], ["Wheel wrench", "휠 렌치"],
 ];
+export const STEERING_KO: Choice<"left" | "right">[] = [["left", "좌핸들"], ["right", "우핸들"]];
+/** 사진 위에 붙는 안내 문구 */
+export const PROMO_KO: Choice[] = [
+  ["New arrival", "새로 들어온 차"], ["Special offer", "특가"], ["Low mileage", "주행거리 짧음"], ["Needs repair", "주의: 수리 필요"], ["For parts only", "주의: 부품용"],
+];
+export const PROMO_CAUTION: readonly string[] = ["Needs repair", "For parts only"];
+
+/** 컨디션 시트. 적은 칸만 손님에게 보인다. */
+const YES_KO: Choice[] = [["no", "없음"], ["yes", "있음"]];
+const WORKS_KO: Choice[] = [["ok", "작동"], ["bad", "작동 안 함"], ["none", "없음"]];
+export const CONDITION: readonly { key: string; en: string; ko: string; choices: readonly Choice[] }[] = [
+  { key: "rust", en: "Rust", ko: "부식", choices: YES_KO },
+  { key: "holes", en: "Rust holes underneath", ko: "하체 부식에 의한 구멍", choices: YES_KO },
+  { key: "cracks", en: "Rust cracks underneath", ko: "하체 부식에 의한 깨짐", choices: YES_KO },
+  { key: "engine", en: "Engine", ko: "엔진", choices: WORKS_KO },
+  { key: "brakes", en: "Brakes", ko: "브레이크", choices: WORKS_KO },
+  { key: "gearbox", en: "Transmission", ko: "미션", choices: WORKS_KO },
+  { key: "awd", en: "Four-wheel drive", ko: "4륜", choices: WORKS_KO },
+  { key: "aircon", en: "Air conditioner", ko: "에어컨", choices: WORKS_KO },
+  { key: "heater", en: "Heater", ko: "히터", choices: WORKS_KO },
+  { key: "windows", en: "Power windows", ko: "파워 윈도우", choices: WORKS_KO },
+  { key: "audio", en: "Audio", ko: "오디오", choices: WORKS_KO },
+];
+export const CONDITION_EN: Record<string, string> = { no: "No", yes: "Yes", ok: "Working", bad: "Not working", none: "Not fitted" };
+export const isFault = (value: string | undefined) => value === "yes" || value === "bad";
+
+/** 회사만 보는 서류 */
+export const DOC_KO: Choice[] = [["dereg", "말소증"], ["export", "수출면장"], ["invoice", "인보이스"], ["bl", "선하증권 (B/L)"], ["etc", "기타 서류"]];
+export const DOC_NAME = /^[0-9a-f]{32}\.(pdf|jpg|png)$/;
+export const docUrl = (name: string) => `/admin/doc/${name}`;
+
+/** 유튜브 주소나 11자리 ID → ID. 알 수 없으면 undefined */
+export function youtubeId(input: string): string | undefined {
+  const v = input.trim();
+  if (/^[\w-]{11}$/.test(v)) return v;
+  return /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:\S*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})(?![\w-])/.exec(v)?.[1];
+}
+
+/** 길이·너비·높이(cm) → 부피(m³) */
+export const cubic = (l?: number, w?: number, h?: number) => (l && w && h ? Math.round((l * w * h) / 1000) / 1000 : undefined);
 
 export const ko = (choices: readonly Choice[], value: string | undefined) => choices.find(([v]) => v === value)?.[1] ?? value ?? "";
 
@@ -67,5 +112,5 @@ export const photoUrl = (name: string) => `/stock-photo/${name}`;
 
 export type ListingStatus = "pending" | "available" | "reserved" | "sold" | "rejected";
 export const STATUS_KO: Record<ListingStatus, string> = {
-  pending: "승인 대기", available: "게시 중", reserved: "예약 중", sold: "판매 완료", rejected: "게시 안 함",
+  pending: "승인 대기", available: "판매가능", reserved: "예약 중", sold: "판매 완료", rejected: "판매불가",
 };

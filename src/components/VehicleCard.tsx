@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatKm, formatUsd } from "@/lib/format";
 import { CardPrice } from "./CardPrice";
 import { saving, vehicleTitle, type Vehicle } from "@/lib/inventory/types";
+import { PROMO_CAUTION } from "@/lib/stock/fields";
 import { VehiclePhoto } from "./VehiclePhoto";
 import { SaveButton } from "./SavedCars";
 
@@ -13,6 +14,7 @@ export function VehicleCard({ v, priority }: { v: Vehicle; priority?: boolean })
     <article className="card">
       <Link href={`/vehicle/${v.slug}`} className="card__link" prefetch={false}>
         <VehiclePhoto src={v.photos[0]} alt={title} label={`${v.make} ${v.model}`} priority={priority} />
+        {v.promo && v.status !== "sold" && <span className={`promo-tag promo-tag--card${PROMO_CAUTION.includes(v.promo) ? " promo-tag--caution" : ""}`}>{v.promo}</span>}
         <div className="card__body">
           <h3 className="card__title notranslate" translate="no">{title}</h3>
           <ul className="card__specs">

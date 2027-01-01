@@ -76,6 +76,27 @@ export interface Vehicle {
   history?: string[];
   /** 판매자가 알린 하자. 빈 배열 = 없다고 확인, undefined = 미확인 */
   defects?: string[];
+  modelCode?: string;
+  /** 제조 연월 (YYYY-MM) */
+  manufactured?: string;
+  /** 계기판 거리가 실제와 다를 수 있음 */
+  kmNotActual?: boolean;
+  rightHand?: boolean;
+  doors?: number;
+  engineCode?: string;
+  weightKg?: number;
+  grossKg?: number;
+  loadKg?: number;
+  /** 길이, 너비, 높이 (cm) */
+  sizeCm?: [number, number, number];
+  /** 컨디션 시트: 항목 → 값 */
+  condition?: Record<string, string>;
+  /** 회사가 손님에게 전하는 말 */
+  note?: string;
+  /** 사진 위 안내 문구 */
+  promo?: string;
+  /** 유튜브 영상 ID */
+  video?: string;
   /** true=무사고, false=사고/수리 이력, null/undefined=미확인 */
   accidentFree?: boolean | null;
   inspectionAvailable?: boolean;

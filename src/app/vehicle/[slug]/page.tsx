@@ -6,10 +6,12 @@ import { exportName } from "@/lib/export-names";
 import { formatEngine, formatKm, formatUsd } from "@/lib/format";
 import { getVehicle, idFromSlug, inventory, vehicleTitle, type Vehicle } from "@/lib/inventory";
 import { absoluteUrl, shareImage, site } from "@/lib/site";
+import { CONDITION, CONDITION_EN, PROMO_CAUTION, cubic, isFault } from "@/lib/stock/fields";
 import { issueFormToken } from "@/lib/form-token";
 import { JsonLd } from "@/components/JsonLd";
 import { PhotoViewer } from "@/components/PhotoViewer";
 import { VehiclePhoto } from "@/components/VehiclePhoto";
+import { VideoBox } from "@/components/VideoBox";
 import { VehicleCard } from "@/components/VehicleCard";
 import { SampleNotice } from "@/components/SampleNotice";
 import { InquiryForm } from "@/components/InquiryForm";
@@ -49,24 +51,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+const monthYear = (ym: string | undefined) => (ym ? new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", year: "numeric" }) : undefined);
+const kg = (n: number | undefined) => (n ? `${n.toLocaleString("en-US")} kg` : undefined);
+
 function specsOf(v: Vehicle, sample: boolean): [string, string][] {
   const rows: [string, string | undefined][] = [
     ["Chassis number (VIN)", sample ? undefined : v.vin ?? "Available on request"],
     ["Stock #", sample ? undefined : v.id],
     ["Year", v.year ? String(v.year) : undefined],
-    ["First registered", v.firstRegistered ? new Date(`${v.firstRegistered}-01T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", year: "numeric" }) : undefined],
+    ["Model code", v.modelCode],
+    ["First registered", monthYear(v.firstRegistered)],
+    ["Manufactured", monthYear(v.manufactured)],
     ["Mileage", formatKm(v.mileageKm)],
     ["Fuel", v.fuel],
     ["Transmission", v.transmission],
     ["Engine", v.engineCc ? formatEngine(v.engineCc) : undefined],
+    ["Engine code", v.engineCode],
     ["Vehicle type", v.body],
     ["Drive", v.drive],
-    ["Steering", "Left-hand drive"],
+    ["Steering", v.rightHand ? "Right-hand drive" : "Left-hand drive"],
+    ["Doors", v.doors ? String(v.doors) : undefined],
     ["Seats", v.seats ? String(v.seats) : undefined],
     ["Color", v.color],
     ["Accident history", sample ? undefined : v.accidentFree === true ? "None reported" : v.accidentFree === false ? "Repaired – ask for report" : undefined],
     ["Recorded history", v.history?.length ? v.history.join(", ") : undefined],
     ["Inspection report", !sample && v.inspectionAvailable ? "Available on request" : undefined],
+    ["Size (L × W × H)", v.sizeCm ? `${v.sizeCm.join(" × ")} cm` : undefined],
+    ["Volume", v.sizeCm ? `${cubic(...v.sizeCm)} m³` : undefined],
+    ["Weight", kg(v.weightKg)],
+    ["Gross weight", kg(v.grossKg)],
+    ["Maximum load", kg(v.loadKg)],
     ["Location", v.location ? `${v.location}, South Korea` : undefined],
   ];
   return rows.filter((r): r is [string, string] => Boolean(r[1]));
@@ -103,6 +117,8 @@ export default async function VehiclePage({ params }: Props) {
 
   const title = vehicleTitle(v);
   const sample = Boolean(v.sample);
+  const issues = [...(v.kmNotActual ? ["The odometer may not show the real mileage"] : []), ...(v.defects ?? [])];
+  const checks = CONDITION.filter((c) => v.condition?.[c.key]);
   const similar = await inventory().then((i) => i.similar(v, 4)).catch(() => []);
 
   const mainPhoto = <VehiclePhoto src={v.photos[0]} alt={`${title} – photo 1`} label={`${v.make} ${v.model}`} priority sizes="(max-width: 900px) 100vw, 60vw" />;
@@ -127,7 +143,7 @@ export default async function VehiclePage({ params }: Props) {
           ...(v.color && { color: v.color }),
           ...(v.seats && { seatingCapacity: v.seats }),
           itemCondition: "https://schema.org/UsedCondition",
-          mileageFromOdometer: { "@type": "QuantitativeValue", value: v.mileageKm, unitCode: "KMT" },
+          ...(!v.kmNotActual && { mileageFromOdometer: { "@type": "QuantitativeValue", value: v.mileageKm, unitCode: "KMT" } }),
           ...(v.engineCc && {
             vehicleEngine: { "@type": "EngineSpecification", engineDisplacement: { "@type": "QuantitativeValue", value: v.engineCc, unitCode: "CMQ" } },
           }),
@@ -184,10 +200,12 @@ export default async function VehiclePage({ params }: Props) {
               <Gallery photos={v.photos} from={GALLERY_FIRST} to={v.photos.length} title={title} />
             </details>
           )}
+          {v.video && <VideoBox id={v.video} poster={v.photos[1] ?? v.photos[0]} title={title} />}
           {!sample && <p className="muted">{v.inspectionAvailable ? "More photos and the inspection report are available on request." : "More photos are available on request."}</p>}
         </PhotoViewer>
 
         <div className="detail__summary">
+          {v.promo && v.status !== "sold" && <p className={`promo-tag${PROMO_CAUTION.includes(v.promo) ? " promo-tag--caution" : ""}`}>{v.promo}</p>}
           <h1 className="notranslate" translate="no">{title}</h1>
           <p className="detail__sub">
             {[formatKm(v.mileageKm), v.fuel, v.engineCc ? formatEngine(v.engineCc) : null, v.transmission].filter(Boolean).join(" · ") + (sample ? "" : ` · Stock #${v.id}`)}
@@ -203,10 +221,16 @@ export default async function VehiclePage({ params }: Props) {
             sample={sample}
           />
           <SaveButton id={v.id} title={title} withText />
-          {!sample && v.defects && (
-            <section className={`known${v.defects.length ? "" : " known--none"}`} aria-labelledby="known-heading">
+          {v.note && (
+            <section className="seller-note" aria-labelledby="note-heading">
+              <h2 id="note-heading">Message from our sales team</h2>
+              <p dir="auto">{v.note}</p>
+            </section>
+          )}
+          {!sample && (v.defects || v.kmNotActual) && (
+            <section className={`known${issues.length ? "" : " known--none"}`} aria-labelledby="known-heading">
               <h2 id="known-heading">Known issues</h2>
-              {v.defects.length > 0 ? <ul>{v.defects.map((d) => <li key={d}>{d}</li>)}</ul> : <p>The seller reports no known issues.</p>}
+              {issues.length > 0 ? <ul>{issues.map((d) => <li key={d}>{d}</li>)}</ul> : <p>The seller reports no known issues.</p>}
               <p className="muted">We tell you before you pay. Ask us for close-up photos or a video of any part.</p>
             </section>
           )}
@@ -219,6 +243,14 @@ export default async function VehiclePage({ params }: Props) {
               <div key={k} className={k.startsWith("Chassis") ? "specs__wide" : undefined}><dt>{k}</dt><dd>{val}</dd></div>
             ))}
           </dl>
+          {checks.length > 0 && (
+            <>
+              <h2>Condition report</h2>
+              <dl className="specs condition">
+                {checks.map((c) => <div key={c.key} className={isFault(v.condition![c.key]) ? "is-fault" : undefined}><dt>{c.en}</dt><dd>{CONDITION_EN[v.condition![c.key]]}</dd></div>)}
+              </dl>
+            </>
+          )}
           {v.options.length > 0 && (
             <>
               <h2>Options</h2>

@@ -1,11 +1,14 @@
 "use server";
 
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { deliverInquiry } from "@/lib/inquiry-delivery";
 import { z } from "zod";
 import { verifyFormToken } from "@/lib/form-token";
 import { cleanPhone, phoneRule } from "@/lib/phone";
 import { isFull, tooMany } from "@/lib/rate-limit";
+import { STOCK_ID, countInquiry } from "@/lib/stock/listings";
+import { storageReady } from "@/lib/stock/store";
 
 export interface InquiryState {
   status: "idle" | "ok" | "error";
@@ -76,6 +79,10 @@ export async function submitInquiry(_prev: InquiryState, formData: FormData): Pr
   if (!delivered) {
     return { status: "error", message: "Sorry, we could not send your message. Please contact us on WhatsApp or by email.", values };
   }
+
+  // 관리 화면의 문의 건수. 세지 못해도 문의는 이미 전달됐다
+  const car = parsed.data.vehicleId ?? "";
+  if (STOCK_ID.test(car) && storageReady()) after(() => countInquiry(car).catch((e) => console.error("[inquiry] count failed", (e as Error).message)));
 
   return { status: "ok", message: DONE[parsed.data.intent] };
 }

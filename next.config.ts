@@ -11,7 +11,8 @@ const csp = [
   "img-src 'self' data: blob: https:",
   "font-src 'self'",
   "connect-src 'self'",
-  "frame-src 'none'",
+  // 차량 영상 (손님이 재생을 누를 때만 연결한다)
+  "frame-src https://www.youtube-nocookie.com",
   "frame-ancestors 'none'",
   "form-action 'self'",
   "base-uri 'self'",
@@ -36,6 +37,8 @@ const nextConfig: NextConfig = {
       },
       // 로고·회사 사진: 다시 올 때마다 묻지 않게 한다. 그림을 바꿀 때는 파일 이름도 바꾼다
       { source: "/:dir(brand|buyers|shipments|visits)/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
+      // 회사 서류(PDF·사진): 브라우저의 PDF 보기 기능이 막히지 않게 한다. 이 주소는 PDF·JPG·PNG만 내보낸다
+      { source: "/admin/doc/:name", headers: [{ key: "Content-Security-Policy", value: "script-src 'none'; form-action 'none'; frame-ancestors 'none'" }] },
       // 번호판 찾기 프로그램(WebAssembly)은 이 작업자 파일 안에서만 허용하고, 사이트 화면의 규칙은 그대로 둔다
       { source: "/plate/worker.js", headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'" }] },
       { source: "/plate/:file(plate-640.onnx|ort.*)", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },

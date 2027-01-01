@@ -44,6 +44,29 @@ export interface Listing {
   defects?: string[];
   /** 사이트에 실제로 게시했던, 내리기 전 가격 */
   wasPriceUsd?: number;
+  modelCode?: string;
+  /** 제조 연월 (YYYY-MM) */
+  manufactured?: string;
+  /** 계기판 거리가 실제와 다를 수 있음. 손님에게 알린다. */
+  kmNotActual?: boolean;
+  /** 없으면 좌핸들 */
+  steering?: "left" | "right";
+  doors?: number;
+  engineCode?: string;
+  weightKg?: number;
+  grossKg?: number;
+  loadKg?: number;
+  lengthCm?: number;
+  widthCm?: number;
+  heightCm?: number;
+  /** 컨디션 시트 (fields.ts CONDITION의 key → 값) */
+  condition?: Record<string, string>;
+  /** 고객에게 전하는 말 (영어) */
+  note?: string;
+  /** 사진 위 안내 문구 (PROMO_KO의 값) */
+  promo?: string;
+  /** 유튜브 영상 ID */
+  video?: string;
   // ── 비공개 ──
   /** null이면 회사가 직접 등록 */
   dealerId: string | null;
@@ -57,6 +80,13 @@ export interface Listing {
   consentAt: string;
   /** 회사 관리 메모 */
   adminMemo?: string;
+  engineNo?: string;
+  /** 말소증·수출면장 등. 관리자만 열 수 있다. */
+  docs?: { name: string; kind: string; at: string }[];
+  /** 누가 언제 무엇을 바꿨는지. 새 것이 앞 */
+  log?: { at: string; who: string; what: string }[];
+  /** 이 차로 받은 문의 수 */
+  inquiries?: number;
   soldAt?: string;
   soldCountry?: string;
 }
@@ -123,15 +153,65 @@ export async function dropPhotos(names: string[]): Promise<void> {
   await removeStored(names.filter((n) => !inUse.has(n)).map(photoKey));
 }
 
-/** 매물을 지우고, 다른 매물이 쓰지 않는 사진도 함께 지운다. */
+const docKey = (name: string) => `docs/${name}`;
+const DOC_TYPE: Record<string, string> = { pdf: "application/pdf", jpg: "image/jpeg", png: "image/png" };
+/** 이름은 DOC_NAME(32자.확장자)을 통과한 것만 쓴다 */
+export const docType = (name: string) => DOC_TYPE[name.slice(33)];
+export const readDoc = (name: string) => readStored(docKey(name));
+export const removeDocFile = (name: string) => removeStored([docKey(name)]);
+
+/** 서류를 저장하고 매물에 붙인다. 매물이 없으면 false */
+export async function addDoc(id: string, kind: string, label: string, body: Buffer, ext: "pdf" | "jpg" | "png"): Promise<boolean> {
+  const name = `${randomBytes(16).toString("hex")}.${ext}`;
+  await writeStored(docKey(name), body, DOC_TYPE[ext]);
+  let found = false;
+  try {
+    found = await mutateDb((db) => {
+      const l = db.listings.find((x) => x.id === id);
+      if (!l) return false;
+      l.docs = [...(l.docs ?? []), { name, kind, at: new Date().toISOString() }];
+      addLog(l, null, `서류 올림: ${label}`);
+      return true;
+    });
+  } finally {
+    if (!found) await removeDocFile(name).catch(() => undefined);
+  }
+  return found;
+}
+
+const LOG_MAX = 60;
+/** 조작 기록을 남긴다. who가 없으면 본사 */
+export function addLog(l: Listing, who: string | null | undefined, what: string) {
+  l.log = [{ at: new Date().toISOString(), who: who || "본사", what: what.slice(0, 300) }, ...(l.log ?? [])].slice(0, LOG_MAX);
+}
+
+const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+/** 가격을 바꾼다. 사이트에 나온 차의 가격을 내리면 원래 가격을 남겨 할인으로 보여 주고, 다시 올리면 지운다. */
+export function setPrice(l: Listing, priceUsd: number) {
+  const onSite = l.status === "available" || l.status === "reserved";
+  const before = Math.max(l.wasPriceUsd ?? 0, onSite ? l.priceUsd ?? 0 : 0);
+  if (l.priceUsd !== priceUsd) addLog(l, null, `판매가 ${l.priceUsd ? `${usd(l.priceUsd)} → ` : ""}${usd(priceUsd)}`);
+  l.priceUsd = priceUsd;
+  l.wasPriceUsd = before > priceUsd ? before : undefined;
+}
+
+/** 이 차로 문의가 왔을 때 수를 센다. 수정 시각은 그대로 둔다. */
+export const countInquiry = (id: string) =>
+  mutateDb((db) => {
+    const l = db.listings.find((x) => x.id === id);
+    if (l) l.inquiries = (l.inquiries ?? 0) + 1;
+  });
+
+/** 매물을 지우고, 서류와 다른 매물이 쓰지 않는 사진도 함께 지운다. */
 export async function deleteListing(id: string): Promise<void> {
   const unused = await mutateDb((db) => {
     const gone = db.listings.find((l) => l.id === id);
     db.listings = db.listings.filter((l) => l.id !== id);
     const inUse = new Set(db.listings.flatMap((l) => l.photos));
-    return gone?.photos.filter((p) => !inUse.has(p)) ?? [];
+    const photos = (gone?.photos ?? []).filter((p) => !inUse.has(p));
+    return [...photos.map(photoKey), ...(gone?.docs ?? []).map((d) => docKey(d.name))];
   });
-  await removeStored(unused.map(photoKey));
+  await removeStored(unused);
 }
 
 function toPublicVehicle(l: Listing): Vehicle {
@@ -155,6 +235,20 @@ function toPublicVehicle(l: Listing): Vehicle {
     history: l.history,
     defects: l.defects,
     drive: l.drive,
+    modelCode: l.modelCode,
+    manufactured: l.manufactured,
+    kmNotActual: l.kmNotActual,
+    rightHand: l.steering === "right",
+    doors: l.doors,
+    engineCode: l.engineCode,
+    weightKg: l.weightKg,
+    grossKg: l.grossKg,
+    loadKg: l.loadKg,
+    sizeCm: l.lengthCm && l.widthCm && l.heightCm ? [l.lengthCm, l.widthCm, l.heightCm] : undefined,
+    condition: l.condition,
+    note: l.note,
+    promo: l.promo,
+    video: l.video,
     accidentFree: l.accident === "none" ? true : l.accident === "repaired" ? false : null,
     inspectionAvailable: l.inspection,
     options: l.options,
@@ -177,6 +271,6 @@ export const publicVehicles = unstable_cache(
     (await readDb()).listings
       .filter((l) => l.status === "available" || l.status === "reserved" || l.status === "sold")
       .map(toPublicVehicle),
-  ["stock-public-v4"],
+  ["stock-public-v5"],
   { tags: [STOCK_TAG], revalidate: 3600 },
 );
