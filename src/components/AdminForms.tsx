@@ -2,10 +2,13 @@
 
 import { useActionState, useState } from "react";
 import { createDealer, loginAdmin, reviewListing, saveMemo, type FormState } from "@/app/actions/stock";
+import { safely } from "@/lib/safe-action";
 import type { ListingStatus } from "@/lib/stock/fields";
 import { useRouter } from "next/navigation";
 
 const idle: FormState = { status: "idle" };
+const OFFLINE = "인터넷 연결을 확인하고 다시 눌러 주세요. 적은 내용은 그대로 있습니다.";
+const staff = { loginAdmin: safely(loginAdmin, OFFLINE), createDealer: safely(createDealer, OFFLINE), saveMemo: safely(saveMemo, OFFLINE), reviewListing: safely(reviewListing, OFFLINE) };
 
 function Message({ state }: { state: FormState }) {
   if (!state.message) return null;
@@ -13,7 +16,7 @@ function Message({ state }: { state: FormState }) {
 }
 
 export function LoginForm() {
-  const [state, action, pending] = useActionState(loginAdmin, idle);
+  const [state, action, pending] = useActionState(staff.loginAdmin, idle);
   const [show, setShow] = useState(false);
   return (
     <form action={action} className="admin-login">
@@ -26,7 +29,7 @@ export function LoginForm() {
 }
 
 export function DealerForm() {
-  const [state, action, pending] = useActionState(createDealer, idle);
+  const [state, action, pending] = useActionState(staff.createDealer, idle);
   return (
     <form action={action} className="stock-form__grid">
       <label className="field"><span>상호 또는 이름</span><input name="name" required minLength={2} maxLength={60} placeholder="예: 한빛모터스 김OO" /></label>
@@ -72,12 +75,13 @@ export function SortSelect({ value }: { value: string }) {
 }
 
 export function MemoForm({ id, memo }: { id: string; memo?: string }) {
-  const [state, action, pending] = useActionState(saveMemo, idle);
+  const [state, action, pending] = useActionState(staff.saveMemo, idle);
   return (
     <form action={action} className="mg-memo">
       <input type="hidden" name="id" value={id} />
       <input name="adminMemo" defaultValue={memo} maxLength={50} placeholder="관리 메모를 입력해 주세요. 최대 50자" aria-label="관리 메모" />
       <button className="btn btn--ghost btn--sm" disabled={pending}>{state.status === "ok" && !pending ? "저장됨" : "저장"}</button>
+      {state.status === "error" && !pending && <p className="field__error" role="alert">{state.message}</p>}
     </form>
   );
 }
@@ -86,13 +90,15 @@ type Op = "approve" | "save" | "reserve" | "sold" | "reject" | "delete";
 const OPS: Record<ListingStatus, [Op, string][]> = {
   pending: [["approve", "승인하고 게시"], ["reject", "게시 안 함"], ["delete", "삭제"]],
   available: [["save", "가격·이름 저장"], ["sold", "판매완료"], ["reserve", "예약 중"], ["reject", "게시정지"]],
-  reserved: [["approve", "다시 게시"], ["sold", "판매완료"], ["reject", "게시정지"]],
+  reserved: [["save", "가격·이름 저장"], ["approve", "다시 게시"], ["sold", "판매완료"], ["reject", "게시정지"]],
   sold: [["approve", "다시 게시"], ["delete", "삭제"]],
   rejected: [["approve", "승인하고 게시"], ["delete", "삭제"]],
 };
 
 interface ReviewProps {
   id: string;
+  /** 이 화면을 연 때의 수정 시각 */
+  seen: string;
   status: ListingStatus;
   make: string;
   model: string;
@@ -108,9 +114,14 @@ interface ReviewProps {
   dates: React.ReactNode;
 }
 
+/** 되돌리기 어려운 버튼: 누르면 한 번 더 물어본다 */
+export function ConfirmButton({ ask, children }: { ask: string; children: React.ReactNode }) {
+  return <button className="btn btn--ghost btn--sm" onClick={(e) => { if (!confirm(ask)) e.preventDefault(); }}>{children}</button>;
+}
+
 /** 매물 한 줄: 차량정보 | 등록정보 | 관리 */
-export function ReviewForm({ id, status, make, model, trim, priceUsd, costUsd, addUsd, info, dates }: ReviewProps) {
-  const [state, action, pending] = useActionState(reviewListing, idle);
+export function ReviewForm({ id, seen, status, make, model, trim, priceUsd, costUsd, addUsd, info, dates }: ReviewProps) {
+  const [state, action, pending] = useActionState(staff.reviewListing, idle);
   const auto = costUsd + addUsd;
   // 아직 가격을 정하지 않은 매물은 자동 가격을 미리 채운다. 이미 정한 가격은 바꾸지 않는다.
   const [price, setPrice] = useState(String(priceUsd ?? auto));
@@ -125,6 +136,7 @@ export function ReviewForm({ id, status, make, model, trim, priceUsd, costUsd, a
   return (
     <form action={action} className="mg">
       <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="seen" value={seen} />
       <div className="mg__info">
         {info}
         <div className="mg__fields">

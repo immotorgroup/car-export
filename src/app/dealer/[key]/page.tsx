@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import { dealerClose } from "@/app/actions/stock";
+import { ConfirmButton } from "@/components/AdminForms";
 import { StockForm } from "@/components/StockForm";
 import { site } from "@/lib/site";
 import { dealerFromKey } from "@/lib/stock/auth";
 import { STATUS_KO, photoUrl } from "@/lib/stock/fields";
-import { readDb } from "@/lib/stock/listings";
+import { readDb, type Listing } from "@/lib/stock/listings";
 import { storageReady } from "@/lib/stock/store";
 
 export const metadata: Metadata = { title: "딜러 매물 등록", description: "딜러 전용 매물 등록 페이지", robots: { index: false, follow: false }, referrer: "same-origin", alternates: {} };
 export const dynamic = "force-dynamic";
+
+/** 회사만 아는 내용(수출가·관리 메모·판매 정보)은 딜러 화면으로 보내지 않는다 */
+const forDealer = (l: Listing): Listing => ({ ...l, priceUsd: null, wasPriceUsd: undefined, adminMemo: undefined, soldCountry: undefined, soldAt: undefined, dealerId: null });
 
 /** 딜러 전용 링크. 관리자가 만들어 준 키가 있어야 열린다. */
 export default async function DealerPage({ params, searchParams }: { params: Promise<{ key: string }>; searchParams: Promise<{ edit?: string }> }) {
@@ -30,7 +34,7 @@ export default async function DealerPage({ params, searchParams }: { params: Pro
       <div className="container stock-page notranslate" translate="no" lang="ko">
         <h1>매물 수정</h1>
         <p><a href={`/dealer/${key}`}>← 목록으로</a> · {editing.id}</p>
-        <StockForm dealerKey={key} initial={editing} backTo={`/dealer/${key}`} />
+        <StockForm dealerKey={key} initial={forDealer(editing)} backTo={`/dealer/${key}`} />
       </div>
     );
   }
@@ -60,7 +64,7 @@ export default async function DealerPage({ params, searchParams }: { params: Pro
                 <form action={dealerClose}>
                   <input type="hidden" name="dealerKey" value={key} />
                   <input type="hidden" name="id" value={l.id} />
-                  <button className="btn btn--ghost btn--sm">{l.status === "pending" ? "등록 취소" : "팔렸어요"}</button>
+                  <ConfirmButton ask={l.status === "pending" ? "이 차의 등록을 취소할까요?" : "이 차를 사이트에서 판매 완료로 바꿀까요? 되돌리려면 회사에 말씀해 주셔야 합니다."}>{l.status === "pending" ? "등록 취소" : "팔렸어요"}</ConfirmButton>
                 </form>
               )}
             </li>

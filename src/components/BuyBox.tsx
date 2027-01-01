@@ -27,7 +27,7 @@ export function BuyBox({ priceUsd, body, stockId, title, url, status, sample, wa
   const off = status === "sold" ? null : saving({ priceUsd, wasPriceUsd });
   const canBuy = !sample && status === "available" && Boolean(priceUsd) && check?.level !== "stop";
   const quoteOnly = freightFactor(body) === null;
-  const waText = `Hello ${site.name}, ${sample ? `I'm looking for a car like ${title}` : `I'm interested in ${title} (Stock #${stockId})`}${q ? ` delivered to ${q.dest.port}, ${q.dest.country}` : ""}. ${url}`;
+  const waText = `Hello ${site.name}, ${sample ? `I'm looking for a car like ${title}` : `I'm interested in ${title} (Stock #${stockId})`}${q ? ` delivered to ${q.dest.port}, ${q.dest.country}. Your website shows an estimated total of ${formatUsd(q.totalUsd)} (${q.incoterm} ${q.dest.port})` : ""}. ${url}`;
 
   return (
     <div className="buybox">
@@ -50,6 +50,7 @@ export function BuyBox({ priceUsd, body, stockId, title, url, status, sample, wa
               <option value="">Select destination port</option>
               {DESTINATIONS.map((d) => <option key={d.id} value={d.id}>{destLabel(d)}</option>)}
             </select>
+            {!dest && <small>Port not in the list? Ask us for a quote.</small>}
           </label>
           <label className="buybox__check">
             <input type="checkbox" checked={inspection} onChange={(e) => setInspection(e.target.checked)} />
@@ -66,12 +67,13 @@ export function BuyBox({ priceUsd, body, stockId, title, url, status, sample, wa
               {q.insuranceUsd > 0 && <div><dt>Insurance</dt><dd className="notranslate" translate="no">{formatUsd(q.insuranceUsd)}</dd></div>}
             </dl>
           )}
-          <div className="buybox__total">
+          <div className="buybox__total" role="status">
             <span>Total price <span className="notranslate" translate="no">{`(${q?.incoterm ?? (insurance ? "CIF" : "C&F")})`}</span></span>
-            {q ? <strong key="total" className="notranslate" translate="no">{formatUsd(q.totalUsd)}</strong> : <strong key="none">Select port</strong>}
+            {q ? <strong key="total" className="notranslate" translate="no">{formatUsd(q.totalUsd)}</strong> : <strong key="none" className="buybox__none">Select port</strong>}
           </div>
+          <p className="buybox__duty">Import duty, taxes and port charges in your country are not included.</p>
           {check && (
-            <p key={dest} className={`import-check import-check--${check.level}`} role={check.level === "stop" ? "alert" : undefined}>
+            <p key={dest} className={`import-check import-check--${check.level}`} role={check.level === "stop" ? "alert" : "status"}>
               <span>{check.text}</span> <small>Import rules change. Confirm with your customs agent before you pay.</small>
             </p>
           )}

@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { BODY_TYPES, FUEL_TYPES, MAKES, TRANSMISSIONS, baseName } from "@/lib/catalog";
 import { slugify } from "@/lib/inventory/types";
+import { dropLost } from "@/lib/lost-inquiries";
 import { emailConfigured, sendStockEmail } from "@/lib/notify/email";
 import { dealerFromKey, endAdminSession, isAdmin, passwordMatches, requireAdmin, startAdminSession, tooMany } from "@/lib/stock/auth";
 import { COLOR_KO, DEFECT_KO, DRIVE_KO, HISTORY_KO, MAX_PHOTOS, OPTION_KO, PHOTO_NAME, REGION_KO } from "@/lib/stock/fields";
@@ -17,6 +18,12 @@ export interface FormState {
   message?: string;
   fieldErrors?: Record<string, string>;
 }
+
+const LOGGED_OUT: FormState = { status: "error", message: "로그인이 풀렸습니다. 화면을 새로 고쳐 다시 로그인해 주세요." };
+const NOT_SAVED: FormState = { status: "error", message: "저장하지 못했습니다. 잠시 후 다시 눌러 주세요." };
+const CHANGED: FormState = { status: "error", message: "그 사이 내용이 바뀌었습니다. 화면을 새로 고쳐 확인한 뒤 다시 해 주세요." };
+/** 화면을 연 뒤 다른 사람이 고친 매물이면 true. 옛 화면의 내용으로 덮어쓰는 일을 막는다. */
+const isStale = (fd: FormData, l: Listing) => Boolean(str(fd, "seen")) && str(fd, "seen") !== l.updatedAt;
 
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 
@@ -158,6 +165,7 @@ export async function submitListing(_prev: FormState, fd: FormData): Promise<For
   const id = str(fd, "id");
   const dealer = await submitter(key);
   if (dealer === undefined) return { status: "error", message: "등록 권한이 없습니다. 링크를 다시 받거나 로그인해 주세요." };
+  if (tooMany(`submit:${dealer?.id ?? "admin"}`, 60)) return { status: "error", message: "저장이 너무 많습니다. 10분 뒤 다시 해 주세요." };
 
   const names = Object.keys(listingSchema.shape).filter((k) => k !== "photos" && k !== "history" && k !== "defects");
   const parsed = listingSchema.safeParse({
@@ -193,6 +201,7 @@ export async function submitListing(_prev: FormState, fd: FormData): Promise<For
     if (id) {
       const l = db.listings.find((x) => x.id === id && (!dealer || (x.dealerId === dealer.id && x.status === "pending")));
       if (!l) return { status: "error", message: "고칠 수 없는 매물입니다. 이미 승인됐다면 회사에 알려 주세요." };
+      if (isStale(fd, l)) return CHANGED;
       const shown = [content.make, content.model, content.trim ?? ""];
       if (l.status !== "pending" && l.status !== "rejected" && !shown.every((t) => ENGLISH.test(t))) {
         return { status: "error", message: "사이트에 나온 차는 제조사, 모델, 등급을 영어로 적어 주세요.", fieldErrors: { trim: "영어로 적거나 비워 주세요" } };
@@ -261,11 +270,22 @@ const reviewSchema = z.object({
 const NEXT_STATUS = { approve: "available", reserve: "reserved", sold: "sold", reject: "rejected" } as const;
 
 export async function reviewListing(_prev: FormState, fd: FormData): Promise<FormState> {
-  await requireAdmin();
+  if (!(await isAdmin())) return LOGGED_OUT;
+  try {
+    return await review(fd);
+  } catch (e) {
+    console.error("[stock] review failed", (e as Error).message);
+    return NOT_SAVED;
+  }
+}
+
+async function review(fd: FormData): Promise<FormState> {
   const id = str(fd, "id");
   const op = str(fd, "op");
 
   if (op === "delete") {
+    const l = (await readDb()).listings.find((x) => x.id === id);
+    if (l && isStale(fd, l)) return CHANGED;
     await deleteListing(id);
     publish();
     return { status: "ok", message: "삭제했습니다." };
@@ -280,6 +300,7 @@ export async function reviewListing(_prev: FormState, fd: FormData): Promise<For
   const found = await mutateDb((db) => {
     const l = db.listings.find((x) => x.id === id);
     if (!l) return false;
+    if (isStale(fd, l)) return "stale";
     const now = new Date().toISOString();
     if (edits?.success) {
       const { make, model, trim, priceUsd } = edits.data;
@@ -299,6 +320,7 @@ export async function reviewListing(_prev: FormState, fd: FormData): Promise<For
     l.updatedAt = now;
     return true;
   });
+  if (found === "stale") return CHANGED;
   if (!found) return { status: "error", message: "매물을 찾을 수 없거나 아직 가격이 없습니다. 화면을 새로 고쳐 주세요." };
   publish();
   return { status: "ok", message: op === "save" ? "저장했습니다." : "변경했습니다." };
@@ -306,12 +328,14 @@ export async function reviewListing(_prev: FormState, fd: FormData): Promise<For
 
 /** 회사만 보는 관리 메모 */
 export async function saveMemo(_prev: FormState, fd: FormData): Promise<FormState> {
-  await requireAdmin();
+  if (!(await isAdmin())) return LOGGED_OUT;
   const id = str(fd, "id");
-  await mutateDb((db) => {
+  const saved = await mutateDb((db) => {
     const l = db.listings.find((x) => x.id === id);
     if (l) l.adminMemo = str(fd, "adminMemo").slice(0, 50) || undefined;
-  });
+    return true;
+  }).catch((e) => (console.error("[stock] memo failed", (e as Error).message), false));
+  if (!saved) return NOT_SAVED;
   revalidatePath("/admin");
   return { status: "ok", message: "저장했습니다" };
 }
@@ -319,14 +343,16 @@ export async function saveMemo(_prev: FormState, fd: FormData): Promise<FormStat
 // ── 관리자: 딜러 링크 ───────────────────────────
 
 export async function createDealer(_prev: FormState, fd: FormData): Promise<FormState> {
-  await requireAdmin();
+  if (!(await isAdmin())) return LOGGED_OUT;
   const name = str(fd, "name").slice(0, 60);
   const phone = str(fd, "phone").slice(0, 30);
   if (name.length < 2 || !/^[+\d\s()-]{8,}$/.test(phone)) return { status: "error", message: "상호(이름)와 전화번호를 적어 주세요." };
-  await mutateDb((db) => {
+  const saved = await mutateDb((db) => {
     db.dealers.unshift({ ...newDealerKey(), name, phone, active: true, createdAt: new Date().toISOString() });
-  });
-  revalidatePath("/admin");
+    return true;
+  }).catch((e) => (console.error("[stock] dealer failed", (e as Error).message), false));
+  if (!saved) return NOT_SAVED;
+  publish();
   return { status: "ok", message: `${name} 링크를 만들었습니다.` };
 }
 
@@ -337,5 +363,24 @@ export async function toggleDealer(fd: FormData) {
     const d = db.dealers.find((x) => x.id === id);
     if (d) d.active = !d.active;
   });
+  revalidatePath("/admin");
+}
+
+/** 링크가 다른 사람에게 넘어갔을 때: 비밀값만 바꿔 예전 링크를 못 쓰게 한다. 올린 매물은 그대로 남는다. */
+export async function renewDealer(fd: FormData) {
+  await requireAdmin();
+  const id = str(fd, "id");
+  await mutateDb((db) => {
+    const d = db.dealers.find((x) => x.id === id);
+    if (d) d.token = newDealerKey().token;
+  });
+  revalidatePath("/admin");
+}
+
+// ── 관리자: 메일로 받지 못한 문의 ────────────────
+
+export async function dropInquiry(fd: FormData) {
+  await requireAdmin();
+  await dropLost(str(fd, "receivedAt"));
   revalidatePath("/admin");
 }

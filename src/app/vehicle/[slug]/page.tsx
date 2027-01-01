@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
+import { exportName } from "@/lib/export-names";
 import { formatEngine, formatKm, formatUsd } from "@/lib/format";
 import { getVehicle, idFromSlug, inventory, vehicleTitle, type Vehicle } from "@/lib/inventory";
-import { absoluteUrl, site } from "@/lib/site";
+import { absoluteUrl, shareImage, site } from "@/lib/site";
 import { issueFormToken } from "@/lib/form-token";
 import { JsonLd } from "@/components/JsonLd";
 import { PhotoViewer } from "@/components/PhotoViewer";
@@ -36,7 +37,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: { canonical: `/vehicle/${v.slug}` },
     robots: sample || v.status === "sold" ? { index: false, follow: true } : undefined,
-    openGraph: { type: "website", title, description, url: absoluteUrl(`/vehicle/${v.slug}`), images: v.photos.slice(0, 1) },
+    // WhatsApp·페이스북에 링크를 보내면 이 제목과 사진이 보인다
+    openGraph: {
+      type: "website",
+      siteName: site.name,
+      title: sample ? title : v.status === "sold" ? `SOLD – ${title}` : `${title} – ${price}`,
+      description,
+      url: absoluteUrl(`/vehicle/${v.slug}`),
+      images: [v.photos[0] ? shareImage(v.photos[0]) : "/opengraph-image.png"],
+    },
   };
 }
 
@@ -73,7 +82,7 @@ function Gallery({ photos, from, to, title }: { photos: string[]; from: number; 
         return (
           <a key={p} href={p} data-photo={from + i}>
             {p.startsWith("/") ? (
-              <Image src={p} alt={alt} width={160} height={120} sizes="110px" />
+              <Image src={p} alt={alt} width={160} height={120} sizes="85px" />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={p} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
@@ -101,7 +110,7 @@ export default async function VehiclePage({ params }: Props) {
       {!sample && <JsonLd
         data={{
           "@context": "https://schema.org",
-          "@type": "Car",
+          "@type": ["Product", "Car"],
           name: title,
           sku: v.id,
           url: absoluteUrl(`/vehicle/${v.slug}`),
@@ -132,12 +141,20 @@ export default async function VehiclePage({ params }: Props) {
           }),
         }}
       />}
+      {!sample && <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [["Cars", "/cars"], [v.make, `/cars/${v.makeSlug}`], [exportName(v.modelSlug, v.model), `/cars/${v.makeSlug}/${v.modelSlug}`], [title, `/vehicle/${v.slug}`]]
+            .map(([name, url], i) => ({ "@type": "ListItem", position: i + 1, name, item: absoluteUrl(url) })),
+        }}
+      />}
       <nav aria-label="Breadcrumb" className="breadcrumb">
         <ol>
           <li><Link href="/">Home</Link></li>
           <li><Link href="/cars">Cars</Link></li>
           <li className="notranslate" translate="no"><Link href={`/cars/${v.makeSlug}`}>{v.make}</Link></li>
-          <li className="notranslate" translate="no"><Link href={`/cars/${v.makeSlug}/${v.modelSlug}`}>{v.model}</Link></li>
+          <li className="notranslate" translate="no"><Link href={`/cars/${v.makeSlug}/${v.modelSlug}`}>{exportName(v.modelSlug, v.model)}</Link></li>
           <li><span aria-current="page">{sample ? "Example listing" : `Stock #${v.id}`}</span></li>
         </ol>
       </nav>
@@ -147,7 +164,7 @@ export default async function VehiclePage({ params }: Props) {
       {!sample && v.status === "reserved" && <p className="notice notice--warn" role="status">This car is under contract. Ask us – we can find you a similar one.</p>}
 
       <TrackView car={{ id: v.id, slug: v.slug, title, photo: v.photos[0] }} />
-      <QuoteProvider priceUsd={v.priceUsd} body={v.body} year={v.year} fuel={v.fuel} firstRegistered={v.firstRegistered} initialIntent={!sample && v.status === "reserved" ? "notify" : "quote"}>
+      <QuoteProvider priceUsd={v.priceUsd} body={v.body} year={v.year} fuel={v.fuel} firstRegistered={v.firstRegistered} engineCc={v.engineCc} initialIntent={!sample && v.status === "reserved" ? "notify" : "quote"}>
       <div className="detail">
         <PhotoViewer photos={v.photos} title={title} className="detail__media" small>
           {v.photos.length > 0 ? (
@@ -191,7 +208,10 @@ export default async function VehiclePage({ params }: Props) {
               <p className="muted">We tell you before you pay. Ask us for close-up photos or a video of any part.</p>
             </section>
           )}
-          <h2 className="detail__h2">Specifications</h2>
+        </div>
+
+        <div className="detail__specs">
+          <h2>Specifications</h2>
           <dl className="specs">
             {specsOf(v, sample).map(([k, val]) => (
               <div key={k}><dt>{k}</dt><dd>{val}</dd></div>

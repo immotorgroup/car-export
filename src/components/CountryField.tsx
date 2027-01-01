@@ -50,6 +50,21 @@ export function CountryField({ label, required, defaultValue = "", error, onDial
   const [typed, setTyped] = useState(false);
   const [active, setActive] = useState(-1);
   const box = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const touched = useRef(false);
+  const names = useRef(find);
+  names.current = find;
+  // 화면이 다 켜지기 전에 적어 둔 나라를 잃지 않는다 (느린 통신)
+  useEffect(() => {
+    const early = input.current?.value;
+    if (early) { touched.current = true; setText(early); setCode(names.current(early)?.code); }
+  }, []);
+  // 계산기에서 항구를 바꾸면 따라간다. 손님이 직접 고른 나라는 바꾸지 않는다
+  useEffect(() => {
+    if (touched.current || !defaultValue) return;
+    setText(defaultValue);
+    setCode(names.current(defaultValue)?.code);
+  }, [defaultValue]);
   const list = useRef<HTMLUListElement>(null);
   const picked = items.find((i) => i.code === code);
   const dial = picked?.dial;
@@ -75,7 +90,7 @@ export function CountryField({ label, required, defaultValue = "", error, onDial
   }, [active, visible, text]);
 
   const show = () => { if (open) return; setTyped(false); setActive(items.findIndex((i) => i.code === code)); setOpen(true); };
-  const pick = (i: (typeof items)[number]) => { setCode(i.code); setText(i.local); setTyped(false); setOpen(false); };
+  const pick = (i: (typeof items)[number]) => { touched.current = true; setCode(i.code); setText(i.local); setTyped(false); setOpen(false); };
 
   return (
     <div className="field country">
@@ -83,11 +98,11 @@ export function CountryField({ label, required, defaultValue = "", error, onDial
       <input type="hidden" name="country" value={picked ? picked.en : text.trim()} />
       <div className="country__box" ref={box}>
         <input
-          id={id} className="country__input" role="combobox" type="text" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={60}
+          ref={input} id={id} className="country__input" role="combobox" type="text" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={60}
           placeholder="Type or choose a country" aria-required={required} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-err` : undefined}
           aria-expanded={visible} aria-controls={`${id}-list`} aria-autocomplete="list" aria-activedescendant={visible && active >= 0 ? `${id}-${active}` : undefined}
           value={picked ? picked.local : text}
-          onChange={(e) => { setText(e.target.value); setCode(undefined); setTyped(true); setActive(0); setOpen(true); }}
+          onChange={(e) => { touched.current = true; setText(e.target.value); setCode(undefined); setTyped(true); setActive(0); setOpen(true); }}
           onClick={show}
           onFocus={(e) => {
             show();
@@ -95,7 +110,13 @@ export function CountryField({ label, required, defaultValue = "", error, onDial
             // 휴대폰은 자판이 목록을 가리므로 칸을 화면 위쪽으로 올린다
             if (window.matchMedia("(max-width: 640px)").matches) setTimeout(() => box.current?.scrollIntoView({ block: "start" }), 250);
           }}
-          onBlur={() => { setOpen(false); if (!code) setCode(find(text)?.code); }}
+          onBlur={() => {
+            setOpen(false);
+            if (code) return;
+            // "ken"까지만 적고 넘어가도 해당하는 나라가 하나뿐이면 그 나라로 정한다
+            const only = q.length > 1 ? items.filter((i) => i.key.startsWith(q) || i.localKey.startsWith(q)) : [];
+            setCode((find(text) ?? (only.length === 1 ? only[0] : undefined))?.code);
+          }}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing) return;
             if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -107,7 +128,7 @@ export function CountryField({ label, required, defaultValue = "", error, onDial
           }}
         />
         {visible && (
-          <ul id={`${id}-list`} ref={list} role="listbox" aria-label={label} className="country__list notranslate" translate="no">
+          <ul id={`${id}-list`} ref={list} tabIndex={-1} role="listbox" aria-label={label} className="country__list notranslate" translate="no">
             {shown.map((i, n) => (
               <li key={i.code} id={`${id}-${n}`} role="option" aria-selected={i.code === code} className={n === active ? "is-active" : undefined} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(i)}>{i.local}</li>
             ))}

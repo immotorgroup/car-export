@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { COUNTRIES_SERVED, PARTNERS } from "@/lib/sales-content";
 import { site } from "@/lib/site";
+import { StepArt } from "@/components/StepArt";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 
 export const metadata: Metadata = {
   title: "About us",
@@ -25,12 +27,21 @@ const business: [string, string][] = [
 
 export default function AboutPage() {
   return (
-    <div className="container prose">
-      <h1>{`About ${site.name}`}</h1>
-      <p>
-        {`${site.legalName} (${site.localName}) is a Korean vehicle and auto-parts exporter founded in ${site.foundingYear}. Led by President ${site.president}, we buy, inspect and ship Korean cars and parts to buyers around the world.`}
-      </p>
-
+    <div className="container">
+      <section className="why-hero">
+        <div className="why-hero__text">
+          <h1>{`About ${site.name}`}</h1>
+          <p className="hero__lead">
+            {`${site.legalName} (${site.localName}) is a Korean vehicle and auto-parts exporter founded in ${site.foundingYear}. Led by President ${site.president}, we buy, inspect and ship Korean cars and parts to buyers around the world.`}
+          </p>
+          <div className="hero__actions">
+            <Link href="/cars" className="btn btn--accent">Browse cars</Link>
+            <WhatsAppButton />
+          </div>
+        </div>
+        <div className="why-hero__pic why-hero__pic--step"><StepArt name="ship" /></div>
+      </section>
+      <div className="prose">
       <h2>Company profile</h2>
       <dl className="profile">
         <div><dt>Company</dt><dd className="notranslate" translate="no">{site.legalName}</dd></div>
@@ -65,6 +76,7 @@ export default function AboutPage() {
         We find buyers through overseas exhibitions and long-term local partners, and we ship by Ro-Ro or container.
       </p>
       <p><Link href="/how-it-works">See how ordering works</Link> · <Link href="/contact">Contact us</Link></p>
+      </div>
     </div>
   );
 }

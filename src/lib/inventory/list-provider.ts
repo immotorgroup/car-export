@@ -1,5 +1,6 @@
 import "server-only";
 import { BODY_TYPES, FUEL_TYPES, LABELS, MAKES, TRANSMISSIONS } from "../catalog";
+import { exportName, searchNames } from "../export-names";
 import { SORTS, saving, type InventoryProvider, type MakeOption, type ModelOption, type SearchFilters, type SortKey, type Vehicle } from "./types";
 
 const labelOf = (labels: Record<string, string>, value: string) => labels[value];
@@ -20,11 +21,21 @@ function matches(v: Vehicle, f: SearchFilters): boolean {
   if (f.seatsMin && (v.seats ?? 0) < f.seatsMin) return false;
   if (f.deal && !saving(v)) return false;
   if (f.q) {
-    const hay = `${v.id} ${v.year} ${v.make} ${v.model} ${v.trim ?? ""} ${v.color ?? ""}`.toLowerCase();
-    if (!f.q.toLowerCase().split(/\s+/).every((t) => hay.includes(t))) return false;
+    const names = `${v.make} ${v.model} ${searchNames(v.modelSlug)} ${v.trim ?? ""}`;
+    const other = `${v.year} ${v.body ?? ""} ${v.fuel ?? ""} ${v.transmission ?? ""} ${v.color ?? ""} ${v.location ?? ""} ${v.drive === "AWD" ? "4WD AWD 4x4" : `${v.drive ?? ""} 2WD`} ${v.makeSlug === "kgm" ? "SsangYong" : ""}`;
+    // "E-Class"는 eclass로도, class로도 찾는다
+    const all = words(`${names} ${names.replace(/-/g, " ")} ${other}`);
+    // 띄어쓰기 없이 적어도 찾는다: "santafe", "ioniq5", "h1"
+    const joined = all.map((_, i) => all.slice(i, i + 3).join(""));
+    const id = v.id.toLowerCase();
+    if (!words(f.q).every((t) => (t.length > 2 && (id.includes(t) || (/\d/.test(t) && /\p{L}/u.test(t) && all.some((w) => w.includes(t))))) || joined.some((w) => w.startsWith(t) && !(/\d$/.test(t) && /^\d/.test(w.slice(t.length)) && !all.includes(t))))) return false;
   }
   return true;
 }
+
+/** 검색어·차 정보를 비교할 낱말로 나눈다. "Stock #IM123456", "H-1"처럼 적어도 되게 기호를 지운다 */
+const words = (s: string) =>
+  s.toLowerCase().replace(/\bstock\b|\bcars?\b/g, " ").replace(/grey/g, "gray").split(/[\s/,()#]+/).map((w) => w.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean);
 
 const comparators: Record<SortKey, (a: Vehicle, b: Vehicle) => number> = {
   newest: (a, b) => (b.listedAt ?? "").localeCompare(a.listedAt ?? "") || a.id.localeCompare(b.id),
@@ -54,7 +65,8 @@ export function createListProvider(id: string, load: () => Promise<Vehicle[]>): 
 
     async getCatalog() {
       const base: MakeOption[] = MAKES.map((m) => ({ slug: m.slug, name: m.name, group: m.origin }));
-      const extra: MakeOption[] = (await onSale()).map((v) => ({ slug: v.makeSlug, name: v.make, group: "imported" }));
+      // 팔린 차의 제조사·모델도 남긴다: 팔린 차 페이지의 위쪽 메뉴가 404로 가지 않게
+      const extra: MakeOption[] = (await load()).map((v) => ({ slug: v.makeSlug, name: v.make, group: "imported" }));
       return {
         makes: addMissing(base, extra),
         bodyTypes: toOptions(BODY_TYPES, LABELS.body),
@@ -67,8 +79,8 @@ export function createListProvider(id: string, load: () => Promise<Vehicle[]>): 
     },
 
     async getModels(makeSlug) {
-      const base: ModelOption[] = MAKES.find((m) => m.slug === makeSlug)?.models.map((m) => ({ slug: m.slug, name: m.name })) ?? [];
-      const extra = (await onSale()).filter((v) => v.makeSlug === makeSlug).map((v) => ({ slug: v.modelSlug, name: v.model }));
+      const base: ModelOption[] = MAKES.find((m) => m.slug === makeSlug)?.models.map((m) => ({ slug: m.slug, name: exportName(m.slug, m.name) })) ?? [];
+      const extra = (await load()).filter((v) => v.makeSlug === makeSlug).map((v) => ({ slug: v.modelSlug, name: exportName(v.modelSlug, v.model) }));
       return addMissing(base, extra);
     },
 

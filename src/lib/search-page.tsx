@@ -15,12 +15,13 @@ import {
 } from "@/lib/inventory";
 import { buildSearchUrl, hasExtraFilters, nonCanonicalTarget, parseFilters, type RawParams } from "@/lib/search-url";
 import { formatNumber } from "@/lib/format";
-import { site, absoluteUrl } from "@/lib/site";
+import { shareImage, site, absoluteUrl } from "@/lib/site";
 import { SearchForm } from "@/components/SearchForm";
 import { VehicleCard } from "@/components/VehicleCard";
 import { SampleNotice } from "@/components/SampleNotice";
 import { Pagination } from "@/components/Pagination";
 import { JsonLd } from "@/components/JsonLd";
+import { RequestCar } from "@/components/RequestCar";
 import { FilterPanel } from "@/components/FilterPanel";
 
 export interface SearchContext {
@@ -91,23 +92,27 @@ export async function searchMetadata(ctx: SearchContext): Promise<Metadata> {
   const heading = searchHeading(ctx);
   const landing = buildSearchUrl({ make: f.make, model: f.model });
   const sample = await isSampleInventory();
-  const indexable = !sample && !hasExtraFilters(f) && f.sort === "newest" && total > 0;
+  const indexable = !sample && !hasExtraFilters(f) && f.sort === "newest" && (total > 0 || !f.model) && f.page <= (result?.pageCount ?? 1);
   const canonical = indexable ? buildSearchUrl({ make: f.make, model: f.model, page: f.page }) : landing;
   const pageSuffix = f.page > 1 ? ` – Page ${f.page}` : "";
-  const subject = heading.replace(/ for export$/, "").replace(/^Used cars from Korea$/, "used cars");
+  // /cars, /cars/{제조사}는 차가 없어도 검색에 남긴다 (차가 들어왔다 나갔다 할 때마다 검색에서 빠지지 않게)
+  const name = heading.replace(/ for export$/, "").replace(/^Used cars from Korea$/, "");
+  const used = `Used ${name}${f.model || !name ? "" : " cars"}`.replace(/^Used $/, "Used cars");
+  const photo = sample ? undefined : result?.items[0]?.photos[0];
 
   return {
-    title: `${heading}${pageSuffix}`,
-    description: `Browse ${total && !sample ? `${formatNumber(total)} ` : ""}${subject} available in South Korea. We buy on your behalf, inspect on site and ship worldwide – ${site.name}.`,
+    title: `${used} for export from Korea${pageSuffix}`,
+    description: `${used} from South Korea${total >= 20 && !sample ? ` – ${formatNumber(total)} in stock` : ""}. Real photos, the total price to your port and worldwide shipping by Ro-Ro or container – ${site.name}.`,
     alternates: { canonical },
     robots: indexable ? undefined : { index: false, follow: true },
-    openGraph: { title: heading, url: absoluteUrl(canonical) },
+    openGraph: { type: "website", siteName: site.name, title: `${used} for export from Korea`, url: absoluteUrl(canonical), images: [photo ? shareImage(photo) : "/opengraph-image.png"] },
   };
 }
 
 export async function SearchView({ ctx }: { ctx: SearchContext }) {
   const { f, catalog, models } = ctx;
   const result = await safeSearch(f);
+  if (result && f.page > result.pageCount) notFound();
   const heading = searchHeading(ctx);
   const make = catalog.makes.find((m) => m.slug === f.make);
   const model = models.find((m) => m.slug === f.model);
@@ -119,6 +124,7 @@ export async function SearchView({ ctx }: { ctx: SearchContext }) {
     ...(make && model ? [{ name: model.name, url: `/cars/${make.slug}/${model.slug}` }] : []),
   ];
   const sample = await isSampleInventory();
+  const what = [make?.name ?? catalog.bodyTypes.find((b) => b.value === f.body)?.label, model?.name, f.q, f.yearMin && `${f.yearMin}+`].filter(Boolean).join(" ");
   const activeCount = (["q", "make", "model", "body", "fuel", "trans", "yearMin", "yearMax", "priceMin", "priceMax", "kmMax", "drive", "ccMax", "seatsMin", "deal"] as const)
     .filter((k) => f[k] !== undefined).length;
 
@@ -163,7 +169,7 @@ export async function SearchView({ ctx }: { ctx: SearchContext }) {
           {make && !model && models.length > 0 && (
             <nav className="chips" aria-label={`${make.name} models`}>
               {models.map((md) => (
-                <Link key={md.slug} href={`/cars/${make.slug}/${md.slug}`} className="chip notranslate" translate="no">{md.name}</Link>
+                <Link key={md.slug} href={`/cars/${make.slug}/${md.slug}`} className="chip notranslate" translate="no" prefetch={false}>{md.name}</Link>
               ))}
             </nav>
           )}
@@ -176,15 +182,14 @@ export async function SearchView({ ctx }: { ctx: SearchContext }) {
           ) : result.items.length ? (
             <div className="grid">
               {result.items.map((v, i) => <VehicleCard key={v.id} v={v} priority={i < 3} />)}
+              {!sample && result.page === result.pageCount && <RequestCar what={what} />}
             </div>
           ) : (
-            <div className="empty">
-              <h2>No vehicles match these filters</h2>
-              <p>
-                Try widening the price or year range, or <Link href="/contact">send us a request</Link> — we can
-                source the exact car from Korean auctions and dealers.
-              </p>
-            </div>
+            <>
+              <p className="muted">No cars match your search right now.</p>
+              <RequestCar what={what} wide />
+              {activeCount > 0 && <p className="request__all"><Link href="/cars">See all cars →</Link></p>}
+            </>
           )}
 
           {result && <Pagination f={f} page={result.page} pageCount={result.pageCount} />}

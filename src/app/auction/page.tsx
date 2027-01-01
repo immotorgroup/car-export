@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AUCTIONS } from "@/lib/sales-content";
 import { site } from "@/lib/site";
+import { StepArt, type StepArtName } from "@/components/StepArt";
 import { InquiryForm } from "@/components/InquiryForm";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 
@@ -20,13 +21,13 @@ const SALVAGE_TYPES = [
   "Vehicles sold for parts, dismantling or recycling",
 ];
 
-const STEPS = [
-  { t: "Talk to a sales manager", b: "Tell us what you buy, your volume and target markets. Auction access is not open to every buyer." },
-  { t: "Buyer qualification", b: "We check that you are an experienced importer who understands auction rules, risks and responsibilities." },
-  { t: "Deposit", b: DEPOSIT ? `A US$${DEPOSIT.toLocaleString("en-US")} deposit is required before we bid for you.` : "A deposit is required before we bid for you – the amount is confirmed by our sales team." },
-  { t: "Pick cars & set your max bid", b: "Choose cars from the auction lists with condition sheets. We review them with you and agree your maximum bid." },
-  { t: "We bid for you", b: "We bid in the auction on your behalf. Your first bids are guided closely by your sales manager." },
-  { t: "Payment, export & shipping", b: "After a successful bid we handle payment, deregistration, export documents and Ro-Ro or container shipping." },
+const STEPS: { art: StepArtName; t: string; b: string }[] = [
+  { art: "talk", t: "Talk to a sales manager", b: "Tell us what you buy, your volume and target markets. Auction access is not open to every buyer." },
+  { art: "documents", t: "Buyer qualification", b: "We check that you are an experienced importer who understands auction rules, risks and responsibilities." },
+  { art: "pay", t: "Deposit", b: DEPOSIT ? `A US$${DEPOSIT.toLocaleString("en-US")} deposit is required before we bid for you.` : "A deposit is required before we bid for you – the amount is confirmed by our sales team." },
+  { art: "choose", t: "Pick cars & set your max bid", b: "Choose cars from the auction lists with condition sheets. We review them with you and agree your maximum bid." },
+  { art: "bid", t: "We bid for you", b: "We bid in the auction on your behalf. Your first bids are guided closely by your sales manager." },
+  { art: "ship", t: "Payment, export & shipping", b: "After a successful bid we handle payment, deregistration, export documents and Ro-Ro or container shipping." },
 ];
 
 const RULES = [
@@ -66,9 +67,12 @@ export default function AuctionPage() {
         <section className="section reveal" aria-labelledby="steps-heading">
           <p className="eyebrow">How it works</p>
           <h2 id="steps-heading">Auction buying in 6 steps</h2>
-          <ol className="step-cards">
-            {STEPS.map((s, i) => (
-              <li key={s.t}><span className="step-cards__num">{String(i + 1).padStart(2, "0")}</span><strong>{s.t}</strong><p>{s.b}</p></li>
+          <ol className="journey journey--3">
+            {STEPS.map((x, i) => (
+              <li key={x.t} className="journey__step">
+                <div className="journey__pic"><StepArt name={x.art} /><span className="journey__num">{i + 1}</span></div>
+                <div className="journey__text"><h3>{x.t}</h3><p>{x.b}</p></div>
+              </li>
             ))}
           </ol>
         </section>
@@ -93,7 +97,7 @@ export default function AuctionPage() {
           <p className="muted">New to importing? Start with a normal order instead – you can ask for photos or a video of the car before you pay. <a href="/cars">Search cars</a></p>
         </section>
 
-        <section className="section reveal" id="auction-request" aria-labelledby="req-heading">
+        <section className="section" id="auction-request" aria-labelledby="req-heading">
           <h2 id="req-heading">Request auction access</h2>
           <p className="muted">Tell us about your business, the cars you buy and your monthly volume. A sales manager will contact you.</p>
           <InquiryForm defaultSubject="Auction access request" />

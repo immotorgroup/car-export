@@ -21,6 +21,13 @@ const strip = (html: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
+/** 워드프레스에 작은 사진을 달라고 한다 (원본은 장당 300KB가 넘는다) */
+function small(url: string): string {
+  const u = new URL(url);
+  if (u.hostname.endsWith(".wordpress.com")) u.search = "?w=640";
+  return u.href;
+}
+
 /**
  * 워드프레스(WordPress.com) 블로그 최신 글. 공개 REST API를 1시간 캐시로 읽는다.
  * 실패하면 빈 배열 → 홈의 블로그 섹션이 숨겨진다.
@@ -44,7 +51,7 @@ export async function latestPosts(limit = 3): Promise<BlogPost[]> {
         title: strip(p.title),
         url: p.URL,
         excerpt: strip(p.excerpt).slice(0, 180),
-        image: p.featured_image?.startsWith("https://") ? p.featured_image : undefined,
+        image: p.featured_image?.startsWith("https://") ? small(p.featured_image) : undefined,
         date: p.date,
       }));
   } catch {

@@ -3,7 +3,9 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 let warned = false;
 const secret = () => {
-  const s = process.env.INQUIRY_SECRET;
+  // 따로 정하지 않았으면 이미 서버에만 있는 긴 키를 쓴다.
+  // 관리자 비밀번호는 쓰지 않는다: 서명은 누구나 받아 볼 수 있어, 사람이 만든 짧은 비밀번호는 맞혀 볼 수 있다.
+  const s = process.env.INQUIRY_SECRET || process.env.RESEND_API_KEY;
   if (s) return s;
   if (process.env.NODE_ENV === "production" && !warned) {
     warned = true;
@@ -24,7 +26,7 @@ export function issueFormToken(): string {
 }
 
 /** 서명이 맞고, 너무 빠르지(봇) 않고, 너무 오래되지 않았는지 확인한다. */
-export function verifyFormToken(token: unknown, minMs = 3000, maxMs = 2 * 60 * 60 * 1000): boolean {
+export function verifyFormToken(token: unknown, minMs = 3000, maxMs = 24 * 60 * 60 * 1000): boolean {
   if (typeof token !== "string") return false;
   const [ts, sig] = token.split(".");
   if (!ts || !sig) return false;

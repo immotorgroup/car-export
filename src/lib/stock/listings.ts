@@ -163,6 +163,12 @@ function toPublicVehicle(l: Listing): Vehicle {
   };
 }
 
+/** 딜러 번호 목록 (비밀값 제외). 딜러를 추가하면 STOCK_TAG로 갱신된다. */
+export const knownDealers = unstable_cache(async () => (await readDb()).dealers.map((d) => d.id), ["stock-dealers-v1"], { tags: [STOCK_TAG], revalidate: 3600 });
+
+/** 지워지지 않은 매물 번호 전부. 잠시 내린 차를 손님의 찜에서 지우지 않기 위해 쓴다. */
+export const listingIds = unstable_cache(async () => (await readDb()).listings.map((l) => l.id), ["stock-ids-v1"], { tags: [STOCK_TAG], revalidate: 3600 });
+
 /** 손님에게 보이는 매물 (게시 중·예약 중·판매 완료). 매물이 바뀌면 STOCK_TAG로 즉시 갱신된다. */
 export const publicVehicles = unstable_cache(
   async (): Promise<Vehicle[]> =>

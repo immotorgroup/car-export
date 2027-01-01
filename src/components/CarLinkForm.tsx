@@ -8,7 +8,7 @@ import { WhatsAppIcon } from "./WhatsAppButton";
 /** 한국 사이트에서 복사한 차량 링크를 붙여 넣어 견적을 요청한다. JS가 없어도 문의 페이지로는 넘어간다. */
 export function CarLinkForm() {
   const [link, setLink] = useState("");
-  const text = `Hello ${site.name}, please send me a quote for this car from Korea: ${link.trim()}`.trim();
+  const text = link.trim() ? `Hello ${site.name}, please send me a quote for this car from Korea: ${link.trim()}` : `Hello ${site.name}, I found a car on a Korean website. Can you send me a quote?`;
   return (
     <form action="/contact" className="link-form">
       <label className="field">

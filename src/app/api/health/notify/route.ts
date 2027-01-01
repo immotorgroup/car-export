@@ -1,10 +1,13 @@
-// 문의 알림 설정 점검용. 값은 절대 노출하지 않고 "설정됨/유효함" 여부만 알려준다. 메일은 보내지 않는다.
+import { isAdmin } from "@/lib/stock/auth";
+
+// 문의 알림 설정 점검용 (/admin 에 로그인한 상태에서만 열린다). 값은 절대 노출하지 않고 "설정됨/유효함" 여부만 알려준다. 메일은 보내지 않는다.
 export const dynamic = "force-dynamic";
 
 const mask = (email: string) =>
   email.replace(/^(.)(.*)(@.*)$/, (_, a: string, b: string, c: string) => `${a}${"*".repeat(Math.min(b.length, 6))}${c}`);
 
 export async function GET() {
+  if (!(await isAdmin())) return new Response(null, { status: 404 });
   const key = process.env.RESEND_API_KEY ?? "";
   const to = (process.env.INQUIRY_EMAIL_TO ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 

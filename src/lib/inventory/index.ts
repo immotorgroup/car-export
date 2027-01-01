@@ -14,14 +14,14 @@ export const PAGE_SIZE = 24;
 /**
  * 재고 데이터 소스 선택
  * 1. INVENTORY_PROVIDER=xapi : XAPI Korea (XAPI_KOREA_API_KEY 필요)
- * 2. 자체 등록 매물 : 판매 중인 차가 1대라도 있으면 자동으로 사용
- * 3. 예시 600대 : 실제 매물이 아직 없을 때
+ * 2. 자체 등록 매물 : 실제 차를 1대라도 게시했으면 계속 사용. 모두 팔려도 예시 차로 돌아가지 않는다
+ * 3. 예시 600대 : 실제 매물을 한 번도 게시하지 않았을 때
  */
 export const inventory = cache(async (): Promise<InventoryProvider> => {
   const id = process.env.INVENTORY_PROVIDER || "seed";
   if (id === "xapi") return xapiProvider;
   if (id !== "seed") throw new Error(`Unknown INVENTORY_PROVIDER "${id}"`);
-  if (storageReady() && (await stockVehicles()).some((v) => v.status !== "sold")) return stockProvider;
+  if (storageReady() && (await stockVehicles()).length) return stockProvider;
   return seedProvider;
 });
 
@@ -44,7 +44,6 @@ export const isSampleInventory = async () => (await inventory()).id === "seed";
 export const getCatalog = cache(async () => (await inventory()).getCatalog());
 export const getModels = cache(async (makeSlug: string) => (await inventory()).getModels(makeSlug));
 export const getVehicle = cache(async (id: string) =>
-  // 자체 매물은 모두 팔려 예시로 돌아간 뒤에도 "판매 완료" 페이지가 열려야 한다.
   storageReady() && STOCK_ID.test(id) ? stockProvider.getVehicle(id) : (await inventory()).getVehicle(id),
 );
 const searchCached = cache(async (key: string) => (await inventory()).search(JSON.parse(key) as SearchFilters, PAGE_SIZE));

@@ -109,7 +109,7 @@ export function PhotoViewer({ photos, title, children, className, labels = LABEL
 
   const thumb = (src: string) =>
     small && src.startsWith("/") ? (
-      <Image src={src} alt="" width={160} height={120} sizes="110px" />
+      <Image src={src} alt="" width={160} height={120} sizes="85px" />
     ) : (
       // eslint-disable-next-line @next/next/no-img-element
       <img src={src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
@@ -130,7 +130,7 @@ export function PhotoViewer({ photos, title, children, className, labels = LABEL
               <div ref={track} className="viewer__track" tabIndex={-1} onScroll={onScroll}>
                 {photos.map((src, i) => (
                   <div key={src} className="viewer__slide">
-                    {Math.abs(i - index) <= 2 && (
+                    {Math.abs(i - index) <= 1 && (
                       <>
                         {small && thumb(src)}
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -148,7 +148,7 @@ export function PhotoViewer({ photos, title, children, className, labels = LABEL
               )}
             </div>
             {many && (
-              <div ref={strip} className="viewer__strip" aria-hidden="true">
+              <div ref={strip} className="viewer__strip" aria-hidden="true" tabIndex={-1}>
                 {photos.map((src, i) => (
                   <button key={src} type="button" tabIndex={-1} className={i === index ? "is-on" : undefined} onClick={() => go(i)}>{thumb(src)}</button>
                 ))}

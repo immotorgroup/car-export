@@ -21,7 +21,7 @@ const csp = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // 사진은 내용이 바뀌지 않으므로 변환본을 오래 두고, 크기 종류를 줄여 변환 횟수(무료 플랜 월 5,000회)를 아낀다.
-  images: { minimumCacheTTL: 31 * 24 * 60 * 60, imageSizes: [256], deviceSizes: [640, 1080, 1600] },
+  images: { minimumCacheTTL: 31 * 24 * 60 * 60, imageSizes: [256, 384], deviceSizes: [640, 1080, 1600] },
   async headers() {
     return [
       {
@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      // 로고·회사 사진: 다시 올 때마다 묻지 않게 한다. 그림을 바꿀 때는 파일 이름도 바꾼다
+      { source: "/:dir(brand|buyers|shipments|visits)/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
       // 번호판 찾기 프로그램(WebAssembly)은 이 작업자 파일 안에서만 허용하고, 사이트 화면의 규칙은 그대로 둔다
       { source: "/plate/worker.js", headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'" }] },
       { source: "/plate/:file(plate-640.onnx|ort.*)", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },

@@ -12,7 +12,7 @@ import { TrustCards } from "@/components/TrustCards";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { DealAlertForm } from "@/components/DealAlertForm";
 import { RecentlyViewed } from "@/components/SavedCars";
-import { BUYERS, BUY_STEPS, FAQ } from "@/lib/sales-content";
+import { BUYERS, BUY_STEPS, COUNTRIES_SERVED, FAQ } from "@/lib/sales-content";
 import { PROMO_AMOUNT_USD } from "@/lib/promo";
 import { latestPosts } from "@/lib/blog";
 import { blogUrl } from "@/lib/site";
@@ -72,7 +72,8 @@ export default async function HomePage() {
             <p className="hero__kicker">{`Korean used cars · Direct from Seoul since ${site.foundingYear}`}</p>
             <h1>Buy quality Korean cars at dealer prices – delivered to your port</h1>
             <p className="hero__lead">
-              {!sample && total > 0 && <><strong>{`${formatNumber(total)} ${total === 1 ? "car" : "cars"} available in Korea now.`}</strong>{" "}</>}
+              {/* 몇 대 안 될 때 숫자를 크게 쓰면 오히려 손님이 돌아선다 */}
+              {!sample && total >= 20 && <><strong>{`${formatNumber(total)} cars available in Korea now.`}</strong>{" "}</>}
               See the total price to your port, ask for photos or a video before you pay, and pay once – only to our company account in Korea.
             </p>
             <div className="hero__actions">
@@ -81,7 +82,7 @@ export default async function HomePage() {
             </div>
             <ul className="hero__trust">
               <li><strong>{`${new Date().getFullYear() - site.foundingYear}+ years exporting`}</strong></li>
-              <li><strong>8+ countries served</strong></li>
+              <li><strong>{`${COUNTRIES_SERVED.length}+ countries served`}</strong></li>
               <li><strong>Ro-Ro · Container</strong></li>
             </ul>
           </div>
@@ -130,7 +131,7 @@ export default async function HomePage() {
                   const [, name, alt] = /^(.*?)\s*(\(.+\))?$/.exec(m.name) ?? [, m.name];
                   return (
                     <li key={m.slug}>
-                      <Link href={`/cars/${m.slug}`} className={n ? "has-cars" : undefined}>
+                      <Link href={`/cars/${m.slug}`} className={n ? "has-cars" : undefined} prefetch={false}>
                         <span className="brand-grid__name notranslate" translate="no">{name}{alt && <small>{` ${alt}`}</small>}</span>
                         {n > 0 && <span className="brand-grid__count">{`${formatNumber(n)} ${n === 1 ? "car" : "cars"}`}</span>}
                       </Link>
@@ -143,7 +144,7 @@ export default async function HomePage() {
               <div className="browse__card">
                 <h3>Vehicle type</h3>
                 <ul className="type-grid">
-                  {catalog.bodyTypes.map((b) => <li key={b.value}><Link href={`/cars?body=${b.value}`}><BodyArt type={b.value} /><span>{b.label}</span></Link></li>)}
+                  {catalog.bodyTypes.map((b) => <li key={b.value}><Link href={`/cars?body=${b.value}`} prefetch={false}><BodyArt type={b.value} /><span>{b.label}</span></Link></li>)}
                 </ul>
               </div>
             )}
@@ -151,7 +152,7 @@ export default async function HomePage() {
               {filters.filter((f) => f.links.length > 0).map((f) => (
                 <div className="browse__card" key={f.art}>
                   <h3><FilterArt name={f.art} /> <span>{f.title}</span></h3>
-                  <ul className={`chips${f.links.length > 6 ? " chips--4" : ""}`}>{f.links.map((l) => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}</ul>
+                  <ul className={`chips${f.links.length > 6 ? " chips--4" : ""}`}>{f.links.map((l) => <li key={l.href}><Link href={l.href} prefetch={false}>{l.label}</Link></li>)}</ul>
                 </div>
               ))}
             </div>
@@ -192,7 +193,7 @@ export default async function HomePage() {
           <div>
             <p className="eyebrow">Customers</p>
             <h2 id="buyers-heading">Our buyers come from all over the world</h2>
-            <p className="muted">Real customers who picked up their cars with us.</p>
+            <p className="muted">Photos of our buyers and their cars.</p>
           </div>
           <Link href="/why-im#shipments-heading">See real shipment photos →</Link>
         </div>

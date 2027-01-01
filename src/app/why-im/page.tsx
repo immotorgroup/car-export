@@ -74,6 +74,14 @@ export default function WhyImPage() {
         <PhotoCards items={SHIPMENTS} />
       </section>
 
+      <div className="cta-strip">
+        <p><strong>Found a car you like?</strong> Ask us for the total price to your port.</p>
+        <div className="cta-strip__actions">
+          <Link href="/cars" className="btn btn--accent">Search cars</Link>
+          <WhatsAppButton />
+        </div>
+      </div>
+
       <section className="section" aria-labelledby="buyers-heading">
         <h2 id="buyers-heading">{`Trusted by buyers in ${COUNTRIES_SERVED.length}+ countries`}</h2>
         <ul className="buyers">

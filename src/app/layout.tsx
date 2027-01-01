@@ -8,6 +8,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { SavedLink } from "@/components/SavedCars";
 import { QuickSearch } from "@/components/QuickSearch";
 import { HideOn } from "@/components/HideOn";
+import { VisitStats } from "@/components/VisitStats";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { PromoBar } from "@/components/PromoBar";
 import { ScrollEffects } from "@/components/ScrollEffects";
@@ -42,12 +43,19 @@ const nav = [
 ];
 
 /** 딜러·관리자용 한국어 화면: 손님용 상단·하단 메뉴를 숨긴다 */
+/** 메일 서버가 느려도 문의를 저장소에 남길 시간을 준다 (메일 두 번 시도에 약 17초) */
+export const maxDuration = 60;
+
 const STAFF_PAGES = ["/admin", "/dealer"];
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [catalog, fx] = await Promise.all([getCatalog().catch(() => null), usdKrw()]);
   return (
-    <html lang="en" className={outfit.variable}>
+    <html lang="en" className={outfit.variable} suppressHydrationWarning>
+      <head>
+        {/* 이미 가입했거나 띠배너를 닫은 손님: 화면이 그려지기 전에 숨겨 위아래로 튀지 않게 한다 */}
+        <script dangerouslySetInnerHTML={{ __html: 'try{if(localStorage.getItem("im-promo-closed")||localStorage.getItem("im-member"))document.documentElement.dataset.promo="off"}catch(e){}' }} />
+      </head>
       <body>
         <JsonLd
           data={{
@@ -84,7 +92,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <span aria-hidden="true">🔒</span> Our bank accounts are all in Korea. The beneficiary is always: <strong className="notranslate" translate="no">&quot;{site.legalName}&quot;</strong>
             </p>
             <KoreaClock />
-            <span className="topbar__item">
+            <span className="topbar__item topbar__fx">
               <span className="topbar__label">USD/KRW</span>
               <strong className="notranslate" translate="no">{`₩${fx.rate.toLocaleString("en-US", { maximumFractionDigits: 2 })}`}</strong>
             </span>
@@ -120,7 +128,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="container footer-cta">
             <div>
               <p className="footer-cta__title">Found a car you like?</p>
-              <p>Send us the stock number or your budget – we reply with a full quote to your port within 24 hours.</p>
+              <p>Send us the stock number or your budget – we send a full quote to your port, usually within 24 hours.</p>
             </div>
             <div className="footer-cta__actions">
               <Link href="/contact" className="btn btn--accent">Get a free quote</Link>
@@ -140,9 +148,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </address>
             <nav aria-label="Footer">
               <ul>
-                {nav.map((n) => <li key={n.href}><Link href={n.href}>{n.label}</Link></li>)}
-                <li><Link href="/about">About us</Link></li>
-                <li><Link href="/privacy">Privacy policy</Link></li>
+                {nav.map((n) => <li key={n.href}><Link href={n.href} prefetch={false}>{n.label}</Link></li>)}
+                <li><Link href="/about" prefetch={false}>About us</Link></li>
+                <li><Link href="/privacy" prefetch={false}>Privacy policy</Link></li>
               </ul>
             </nav>
           </div>
@@ -150,6 +158,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <p className="container site-footer__copy notranslate" translate="no">© {new Date().getFullYear()} {site.legalName}</p>
         </footer>
         <WhatsAppButton variant="float" />
+        {process.env.VERCEL && <VisitStats />}
         </HideOn>
         <ScrollEffects />
       </body>

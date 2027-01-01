@@ -59,6 +59,12 @@ export function useSaved(): [string[], (id: string) => void] {
   return [ids, toggle];
 }
 
+/** 목록에서 지워진 차를 찜에서 뺀다 (하트 숫자와 화면의 차 수가 맞도록) */
+export function forgetSaved(gone: string[]) {
+  const now = parse<string>(read(SAVED_KEY));
+  if (now.some((id) => gone.includes(id))) write(SAVED_KEY, now.filter((id) => !gone.includes(id)));
+}
+
 export const useRecent = () => useList<RecentCar>(RECENT_KEY);
 export function addRecent(car: RecentCar) {
   write(RECENT_KEY, [car, ...parse<RecentCar>(read(RECENT_KEY)).filter((c) => c.id !== car.id)].slice(0, MAX_RECENT));

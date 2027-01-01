@@ -1,5 +1,6 @@
 import "server-only";
 import { site } from "../site";
+import { couponFor } from "../promo";
 import type { InquiryRecord } from "../inquiry-delivery";
 
 // Resend (https://resend.com) 이메일 발송.
@@ -14,7 +15,7 @@ export const emailConfigured = () => Boolean(process.env.RESEND_API_KEY && proce
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** 메일 제목만 보고 급한 문의를 구분할 수 있게 한다 */
-const INTENT: Record<string, string> = { buy: "구매 신청 – 인보이스 요청", notify: "예약 풀리면 알림 요청" };
+export const INTENT: Record<string, string> = { buy: "구매 신청 – 인보이스 요청", notify: "예약 풀리면 알림 요청" };
 
 export async function sendInquiryEmail(r: InquiryRecord): Promise<boolean> {
   const vehicleUrl = r.vehicleId ? `${site.url}/vehicle/${r.vehicleId.toLowerCase()}` : undefined;
@@ -30,7 +31,7 @@ export async function sendInquiryEmail(r: InquiryRecord): Promise<boolean> {
     ["Name on documents", r.consignee],
     ["Address on documents", r.address],
     ["Customer's estimate", r.quote],
-    ["Coupon", r.coupon],
+    ["Coupon", r.coupon && `${r.coupon} ${r.email && r.coupon.toUpperCase() === couponFor(r.email) ? "(✓ 이 이메일로 발급한 쿠폰)" : "(⚠ 이 이메일로 발급한 쿠폰이 아님 – 확인 필요)"}`],
     ["Received", r.receivedAt],
   ];
   const filled = rows.filter((x): x is [string, string] => Boolean(x[1]));
@@ -69,11 +70,11 @@ async function sendEmail(mail: { subject: string; html: string; text: string; re
       from: process.env.INQUIRY_EMAIL_FROM || `${site.name} <onboarding@resend.dev>`,
       to,
       ...(mail.replyTo && { reply_to: mail.replyTo }),
-      subject: mail.subject.slice(0, 200),
+      subject: mail.subject.replace(/\s+/g, " ").slice(0, 200),
       html: mail.html,
       text: mail.text,
     }),
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(8000),
   });
   if (!res.ok) console.error("[notify:email] failed", res.status, (await res.text()).slice(0, 300));
   return res.ok;

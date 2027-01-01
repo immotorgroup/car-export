@@ -23,6 +23,7 @@ export default function PrivacyPage() {
         <li><strong>Deal alerts:</strong> email, country and the car you are looking for.</li>
         <li><strong>Partner dealers in Korea:</strong> name, phone number, and the registration number, chassis number (VIN) and asking price of the cars they offer. We do not show these on the website.</li>
         <li><strong>Technical data:</strong> your IP address when you send a form, used to stop spam.</li>
+        <li><strong>Visitor statistics:</strong> pages viewed, country, device type and the website you came from. We use no cookies for this and cannot identify you.</li>
       </ul>
 
       <h2>Why we use it</h2>
@@ -30,12 +31,13 @@ export default function PrivacyPage() {
         <li>To answer your inquiry, prepare quotes and arrange your order.</li>
         <li>To issue your discount coupon and send you offers you asked for.</li>
         <li>To protect our forms from spam and abuse.</li>
+        <li>To see which pages and cars interest visitors.</li>
       </ul>
       <p>We do not sell your personal information.</p>
 
       <h2>Services that process it for us</h2>
       <ul>
-        <li><strong>Vercel</strong> hosts this website, stores our car listings and photos, and keeps server logs.</li>
+        <li><strong>Vercel</strong> hosts this website, stores our car listings and photos, keeps server logs and counts visits.</li>
         <li><strong>Resend</strong> delivers form messages to our email inbox.</li>
         <li><strong>WhatsApp</strong> handles your chat if you contact us there.</li>
       </ul>

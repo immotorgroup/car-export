@@ -55,6 +55,11 @@ export function parseFilters(
   const make = catalog.makes.some((m) => m.slug === p.make) ? p.make : undefined;
   const model = make && p.model && models(make)?.some((m) => m.slug === p.model) ? p.model : undefined;
 
+  // 최소·최대를 거꾸로 적으면 바로잡는다
+  const range = (a?: number, b?: number) => (a && b && a > b ? [b, a] : [a, b]);
+  const [yearMin, yearMax] = range(p.yearMin, p.yearMax);
+  const [priceMin, priceMax] = range(p.priceMin, p.priceMax);
+
   return {
     q: catalog.keyword ? p.q : undefined,
     make,
@@ -62,10 +67,10 @@ export function parseFilters(
     body: oneOf(p.body, catalog.bodyTypes),
     fuel: oneOf(p.fuel, catalog.fuels),
     trans: oneOf(p.trans, catalog.transmissions),
-    yearMin: p.yearMin,
-    yearMax: p.yearMax,
-    priceMin: p.priceMin,
-    priceMax: p.priceMax,
+    yearMin,
+    yearMax,
+    priceMin,
+    priceMax,
     kmMax: p.kmMax,
     ...(catalog.extended && { drive: oneOf(p.drive, DRIVES), ccMax: p.ccMax, seatsMin: p.seatsMin, deal: p.deal }),
     sort: catalog.sorts.includes(p.sort) ? p.sort : "newest",
@@ -103,16 +108,16 @@ export function buildSearchUrl(f: Partial<SearchFilters>, overrides: Partial<Sea
   return s ? `${path}?${s}` : path;
 }
 
-const TRACKING = /^(utm_|gclid$|fbclid$|msclkid$)/;
+/** 차 조건이 아닌 값: 언어(?lang=fr)와 광고 추적값. 리다이렉트할 때도 그대로 가져간다 */
+const KEEP = /^(lang$|utm_|gad_|gclid$|gbraid$|wbraid$|fbclid$|ttclid$|msclkid$|srsltid$)/;
 
 /** 요청 URL이 정규화된 URL과 다르면 정규화된 URL을 돌려준다 (빈 값·잘못된 값·순서 정리). */
 export function nonCanonicalTarget(pathname: string, raw: RawParams, f: SearchFilters): string | null {
-  const qs = new URLSearchParams();
+  const qs = new URLSearchParams(), kept = new URLSearchParams();
   for (const [k, v] of Object.entries(raw)) {
-    if (TRACKING.test(k)) continue; // 광고 추적 파라미터는 리다이렉트로 지우지 않는다
-    for (const item of Array.isArray(v) ? v : v === undefined ? [] : [v]) qs.append(k, item);
+    for (const item of Array.isArray(v) ? v : v === undefined ? [] : [v]) (KEEP.test(k) ? kept : qs).append(k, item);
   }
   const current = qs.toString() ? `${pathname}?${qs}` : pathname;
   const target = buildSearchUrl(f);
-  return current === target ? null : target;
+  return current === target ? null : target + (kept.size ? `${target.includes("?") ? "&" : "?"}${kept}` : "");
 }

@@ -13,6 +13,12 @@ interface Rule {
   /** 오른쪽 핸들 차만 받는 나라. 한국 내수차는 왼쪽 핸들이다. */
   rightHandOnly?: boolean;
   electricOnly?: boolean;
+  /** 나이 제한이 승용차에만 적용되는 나라 (트럭·버스는 기준이 달라 따로 확인) */
+  carsOnly?: boolean;
+  /** 자유무역지대에서만 중고차를 받는 나라 */
+  freeZoneOnly?: boolean;
+  /** 한국에서 나갈 때 정부 허가가 필요할 수 있는 나라 */
+  exportPermit?: boolean;
 }
 
 const RULES: Record<string, Rule> = {
@@ -24,6 +30,12 @@ const RULES: Record<string, Rule> = {
   Nigeria: { maxAge: 12 },
   Morocco: { maxAge: 5 },
   Jordan: { maxAge: 5, noDieselCars: true },
+  // 아래 네 나라는 2027-01-01에 확인: 이집트는 올해·작년 연식만(trade.gov, YallaMotor), 도미니카공화국은 법 4-07로 승용차 5년(trade.gov, ICEX),
+  // 칠레는 법 18.483으로 자유무역지대에서만(aduana.cl). 러시아는 2024-02부터 2,000cc 초과 승용차에 한국 정부 허가가 필요하다(관세청 보도).
+  Egypt: { maxAge: 1 },
+  "Dominican Republic": { maxAge: 5, carsOnly: true },
+  Chile: { freeZoneOnly: true },
+  Russia: { exportPermit: true },
 };
 
 /** 주문부터 도착까지 걸리는 대략의 기간 */
@@ -34,22 +46,31 @@ export interface ImportCheck {
   text: string;
 }
 
-export function importCheck(destId: string, car: { year: number; firstRegistered?: string; fuel?: string; body?: string }): ImportCheck | null {
+export function importCheck(destId: string, car: { year: number; firstRegistered?: string; fuel?: string; body?: string; engineCc?: number }): ImportCheck | null {
   const country = DESTINATIONS.find((d) => d.id === destId)?.country;
   if (!country) return null;
   const rule = RULES[country];
-  if (!rule) return { level: "ask", text: `Korean cars are left-hand drive. Ask your customs agent about age and emission limits in ${country}.` };
+  const ask: ImportCheck = { level: "ask", text: `Korean cars are left-hand drive. Ask your customs agent about age and emission limits in ${country}.` };
+  const heavy = /truck|bus/i.test(car.body ?? "");
+  if (!rule || (rule.carsOnly && heavy)) return ask;
+  if (rule.freeZoneOnly) return { level: "ask", text: `${country} accepts used cars only in its free zones, such as Iquique. Ask your customs agent before you order.` };
+  if (rule.exportPermit) {
+    // 배기량을 모르거나 하이브리드·전기차면 기준이 확실하지 않으므로 먼저 상담한다
+    const small = car.engineCc && car.engineCc <= 2000 && !/hybrid|electric/i.test(car.fuel ?? "");
+    return small ? ask : { level: "stop", text: `This car may need a Korean government permit for export to ${country}. Please talk to us before you order.` };
+  }
   if (rule.rightHandOnly) return { level: "stop", text: `${country} accepts right-hand-drive cars only. Korean cars are left-hand drive. Please talk to us before you order.` };
   if (rule.electricOnly && car.fuel !== "Electric") return { level: "stop", text: `${country} has stopped imports of petrol and diesel cars. Only electric cars are accepted. Please talk to us before you order.` };
-  if (rule.noDieselCars && car.fuel === "Diesel" && !/truck|bus/i.test(car.body ?? "")) return { level: "stop", text: `${country} does not accept diesel passenger cars. Please talk to us before you order.` };
+  if (rule.noDieselCars && car.fuel === "Diesel" && !heavy) return { level: "stop", text: `${country} does not accept diesel passenger cars. Please talk to us before you order.` };
   if (rule.maxAge) {
     const arrival = new Date(Date.now() + TRANSIT_DAYS * 86_400_000).getUTCFullYear();
     const oldest = arrival - rule.maxAge;
     // 나라마다 기준이 연식 또는 최초 등록일이라 더 엄격한 쪽으로 본다
     const year = Math.min(car.year, Number(car.firstRegistered?.slice(0, 4)) || car.year);
-    return year < oldest
-      ? { level: "stop", text: `${country} accepts cars from ${oldest} or newer. This car is too old. Please talk to us before you order.` }
-      : { level: "ok", text: `${country} accepts cars from ${oldest} or newer. This car is within the age limit.${rule.extraDutyAge && year < arrival - rule.extraDutyAge ? ` Extra duty may apply to cars over ${rule.extraDutyAge} years old.` : ""}` };
+    if (year < oldest) return { level: "stop", text: `${country} accepts cars from ${oldest} or newer. This car is too old. Please talk to us before you order.` };
+    // 제조월·최초 등록월부터 세는 나라가 많아, 경계에 있는 해의 차는 도착할 때 이미 넘었을 수 있다
+    if (year === oldest) return { level: "stop", text: `${country} accepts cars from ${oldest} or newer. This car is at the age limit. Please talk to us before you order.` };
+    return { level: "ok", text: `${country} accepts cars from ${oldest} or newer. This car appears to be within the age limit.${rule.extraDutyAge && year < arrival - rule.extraDutyAge ? ` Extra duty may apply to cars over ${rule.extraDutyAge} years old.` : ""}` };
   }
   return { level: "ok", text: `Electric cars are accepted in ${country}.` };
 }

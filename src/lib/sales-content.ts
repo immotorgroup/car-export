@@ -93,6 +93,8 @@ export const FAQ = [
   { q: "How do I pay?", a: "After you confirm the order we send a proforma invoice. Pay the full amount in one payment by T/T (bank transfer) to our company account within 48 hours, and email us the T/T copy. We do not accept installments. If we do not receive the T/T copy within 48 hours, the car is released for other buyers." },
   { q: "Can I see the car before I pay?", a: "Yes. Ask us for close-up photos or a video of any part before you pay. We arrange shipment after your full payment is confirmed." },
   { q: "Is the price on the website the total price?", a: "The car price is FOB Korea. Choose your destination port to see an estimated total including ocean freight and insurance. Your final price is confirmed in our written quote." },
+  { q: "Does the price include import duty?", a: "No. Import duty, taxes, port charges and delivery inside your country are not included. Ask your customs agent for the amount before you pay." },
+  { q: "How long does it take?", a: "It depends on your port and the next available ship. Ask us for the next sailing date and the expected arrival before you pay. After the car is shipped we send you the shipping schedule." },
   { q: "How is the car shipped?", a: "By Ro-Ro vessel or in a container. We book the space and send you the shipping documents." },
   { q: "Which documents will I receive?", a: "Commercial invoice, packing list and the original bill of lading (B/L), sent by DHL or EMS after the car is shipped. Other documents can be arranged for your country." },
   { q: "Can you find a car that is not listed?", a: "Yes. Tell us the model, year and budget – we source from Korea's dealers and auctions every day." },

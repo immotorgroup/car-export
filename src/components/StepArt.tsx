@@ -115,6 +115,27 @@ const ART = {
       <Sea y={128} />
     </>
   ),
+  // 담당자와 이야기하는 모습 (경매 안내)
+  talk: (
+    <>
+      <path d="M42 22h104a14 14 0 0 1 14 14v46a14 14 0 0 1-14 14H76l-22 20V96H42a14 14 0 0 1-14-14V36a14 14 0 0 1 14-14Z" fill="#fff" stroke={MID} strokeWidth="2" />
+      <Car x={46} y={38} s={0.9} />
+      <path d="M130 84h72a14 14 0 0 1 14 14v22a14 14 0 0 1-14 14h-4v16l-18-16h-50a14 14 0 0 1-14-14V98a14 14 0 0 1 14-14Z" fill={BLUE} />
+      <path d="M134 102h64M134 116h42" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
+    </>
+  ),
+  // 경매에서 낙찰받는 모습
+  bid: (
+    <>
+      <path d="M-90 132h420v28H-90z" fill={MID} />
+      <Car x={14} y={80} s={1.14} />
+      <path d="M150 122h74v12h-74z" fill={NAVY} />
+      <g transform="translate(186 66) rotate(-38)">
+        <rect x="-26" y="-15" width="52" height="30" rx="4" fill={RED} /><path d="M-36-19h11v38h-11zM25-19h11v38H25z" fill={NAVY} /><path d="M-5 15H5v62H-5z" fill={BLUE} />
+      </g>
+      <Check x={56} y={48} r={16} />
+    </>
+  ),
   // 도착항에서 차를 받는 모습
   arrive: (
     <>

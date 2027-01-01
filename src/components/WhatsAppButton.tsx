@@ -14,17 +14,19 @@ interface Props {
 
 /** WhatsApp 문의 버튼. 해외 바이어의 1순위 연락 수단이라 모든 페이지에 노출한다. */
 export function WhatsAppButton({ text, label = "Chat on WhatsApp", variant = "button" }: Props) {
+  // 차량 화면에서 누르면 ScrollEffects가 보고 있는 차 이름을 문장에 넣는다 (data-wa)
+  const tag = text ? undefined : "";
   const href = whatsappHref(site.contact.whatsapp, text ?? `Hello ${site.name}, I'm interested in buying a car from Korea.`);
   if (variant === "float") {
     return (
-      <a href={href} className="wa-float" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+      <a href={href} data-wa={tag} className="wa-float" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
         <WhatsAppIcon />
         <span className="wa-float__text">WhatsApp</span>
       </a>
     );
   }
   return (
-    <a href={href} className={variant === "compact" ? "btn btn--wa btn--sm" : "btn btn--wa"} target="_blank" rel="noopener">
+    <a href={href} data-wa={tag} className={variant === "compact" ? "btn btn--wa btn--sm" : "btn btn--wa"} target="_blank" rel="noopener">
       <WhatsAppIcon /> {label}
     </a>
   );

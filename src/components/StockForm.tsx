@@ -8,6 +8,7 @@ import { MAKES, baseName } from "@/lib/catalog";
 import {
   ACCIDENT_KO, BODY_KO, COLOR_KO, DEFECT_KO, DRIVE_KO, FUEL_KO, HISTORY_KO, MAKE_KO, MAX_PHOTOS, OPTION_KO, REGION_KO, SALE_KO, TRANS_KO, photoUrl, type Choice,
 } from "@/lib/stock/fields";
+import { safely } from "@/lib/safe-action";
 import { drawCovers, findPlates, type PlateBox } from "@/lib/plates";
 import type { Listing } from "@/lib/stock/listings";
 import { stockModels } from "@/lib/stock/models";
@@ -26,6 +27,7 @@ interface Photo {
   plates?: PlateBox[] | null;
 }
 
+const save = safely(submitListing, "인터넷 연결을 확인하고 다시 눌러 주세요. 적은 내용은 그대로 있습니다.");
 const OTHER = "__other";
 
 async function toJpeg(bitmap: ImageBitmap, maxSide: number, plates: PlateBox[]): Promise<Blob> {
@@ -80,7 +82,7 @@ export function StockForm(props: Props) {
 const makeKo = (name: string) => MAKE_KO[MAKES.find((m) => baseName(m.name) === name)?.slug ?? ""] ?? name;
 
 function FormBody({ dealerKey, initial, backTo, coverPlates, onNext }: Props & { onNext: () => void }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(submitListing, { status: "idle" });
+  const [state, action, pending] = useActionState<FormState, FormData>(save, { status: "idle" });
   const form = useRef<HTMLFormElement>(null);
   const known = (makeName: string) => MAKES.some((m) => baseName(m.name) === makeName);
   const knownModel = (makeName: string, modelName: string) => stockModels(makeName).some((m) => m.name === modelName);
@@ -261,6 +263,7 @@ function FormBody({ dealerKey, initial, backTo, coverPlates, onNext }: Props & {
       <div ref={top}>{state.status === "error" && <p className="notice notice--error" role="alert">{state.message}</p>}</div>
       {dealerKey && <input type="hidden" name="dealerKey" value={dealerKey} />}
       {initial && <input type="hidden" name="id" value={initial.id} />}
+      {initial && <input type="hidden" name="seen" value={initial.updatedAt} />}
 
       <VinLookupStep dealerKey={dealerKey} defaultValue={initial?.vin} error={errors.vin} makeKo={makeKo} onPick={fill} />
 
@@ -357,7 +360,7 @@ function FormBody({ dealerKey, initial, backTo, coverPlates, onNext }: Props & {
 
       <fieldset className="stock-form__group" ref={photoArea}>
         <legend>6. 사진 ({photos.length}/{MAX_PHOTOS})</legend>
-        <p className="muted">한 번에 여러 장을 고를 수 있습니다. 앞·뒤·옆·실내·계기판·엔진룸·하부를 골고루 올려 주세요. 첫 사진이 대표 사진이 됩니다. <strong>번호판은 자동으로 가립니다.</strong> 빠진 곳이 있으면 사진 아래 &lsquo;번호판&rsquo;을 눌러 직접 가려 주세요.</p>
+        <p className="muted">한 번에 여러 장을 고를 수 있습니다. 앞·뒤·옆·실내·계기판·엔진룸·하부를 골고루 올려 주세요. 첫 사진이 대표 사진이 됩니다. <strong>번호판은 자동으로 가립니다.</strong> 빠진 곳이 있으면 사진 아래 &lsquo;번호판&rsquo;을 눌러 직접 가려 주세요. <strong>차대번호가 보이는 사진은 직접 가려 주세요.</strong> 사진 아래 &lsquo;번호판&rsquo;을 누르면 어디든 가릴 수 있습니다.</p>
         {photos.length > 0 && (
           <div className={`plate-bar${scanned ? " plate-bar--on" : ""}`} role="status">
             {uploading ? (

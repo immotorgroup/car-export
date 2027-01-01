@@ -5,6 +5,7 @@ import { deliverInquiry } from "@/lib/inquiry-delivery";
 import { z } from "zod";
 import { verifyFormToken } from "@/lib/form-token";
 import { cleanPhone, phoneRule } from "@/lib/phone";
+import { isFull, tooMany } from "@/lib/rate-limit";
 
 export interface InquiryState {
   status: "idle" | "ok" | "error";
@@ -35,20 +36,10 @@ const schema = z.object({
 });
 
 const DONE = {
-  quote: "Thank you! We will reply within 24 hours.",
+  quote: "Thank you! Your message has been sent. We usually reply within 24 hours.",
   buy: "Thank you! We will check that the car is still available and email your proforma invoice. Please do not send any money before you receive it.",
   notify: "Thank you! We will email you if this car becomes available again.",
 };
-
-// 간단한 메모리 기반 IP 제한 (서버 1대 기준). 여러 대로 늘리면 Redis 등으로 옮긴다.
-const hits = new Map<string, number[]>();
-function rateLimited(ip: string, limit = 5, windowMs = 10 * 60 * 1000) {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < windowMs);
-  recent.push(now);
-  hits.set(ip, recent);
-  return recent.length > limit;
-}
 
 export async function submitInquiry(_prev: InquiryState, formData: FormData): Promise<InquiryState> {
   const values: Record<string, string> = {};
@@ -58,17 +49,17 @@ export async function submitInquiry(_prev: InquiryState, formData: FormData): Pr
   values.phone = cleanPhone(values.phone);
 
   // 1) 허니팟: 사람에게는 보이지 않는 필드가 채워져 있으면 봇
-  if (formData.get("website")) return { status: "ok", message: "Thank you! We will reply within 24 hours." };
+  if (formData.get("website")) return { status: "ok", message: DONE.quote };
 
   // 2) 서명된 타임스탬프: 위조·재사용·초고속 자동 제출 차단
   if (!verifyFormToken(formData.get("token"))) {
     return { status: "error", message: "The form expired or was sent too quickly. Please wait a moment and try again.", values };
   }
 
-  // 3) IP 기준 요청 제한
+  // 3) IP 기준 요청 제한: 보낸 것만 센다. 잘못 적어 다시 누른 손님을 막지 않는다 (자동 반복은 40번에서 막는다)
   const h = await headers();
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
-  if (rateLimited(ip)) return { status: "error", message: "Too many requests. Please try again later.", values };
+  if (isFull(`inquiry:${ip}`, 5) || tooMany(`inquiry-try:${ip}`, 40)) return { status: "error", message: "Too many requests. Please try again later.", values };
 
   // 4) 서버측 입력 검증
   const parsed = schema.safeParse({ ...values, quote: String(formData.get("quote") ?? "").slice(0, 400), vehicleId: formData.get("vehicleId") ?? "" });
@@ -80,9 +71,10 @@ export async function submitInquiry(_prev: InquiryState, formData: FormData): Pr
 
   // 5) 전달·저장
   const record = { ...parsed.data, receivedAt: new Date().toISOString(), ip };
+  tooMany(`inquiry:${ip}`, 5);
   const delivered = await deliverInquiry(record);
   if (!delivered) {
-    return { status: "error", message: "Sorry, we could not send your message. Please email us directly.", values };
+    return { status: "error", message: "Sorry, we could not send your message. Please contact us on WhatsApp or by email.", values };
   }
 
   return { status: "ok", message: DONE[parsed.data.intent] };

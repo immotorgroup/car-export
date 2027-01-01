@@ -1,6 +1,8 @@
 // 재고 데이터 소스(provider)와 화면 사이의 공통 타입.
 // 화면 코드는 이 타입만 알고, 데이터가 시드인지 외부 API인지 모른다.
 
+import { exportName } from "../export-names";
+
 export const SORTS = ["newest", "price_asc", "price_desc", "year_desc", "km_asc"] as const;
 export type SortKey = (typeof SORTS)[number];
 
@@ -142,8 +144,8 @@ export class InventoryUnavailableError extends Error {
   }
 }
 
-export function vehicleTitle(v: Pick<Vehicle, "year" | "make" | "model" | "trim">): string {
-  return [v.year, v.make, v.model, v.trim].filter(Boolean).join(" ");
+export function vehicleTitle(v: Pick<Vehicle, "year" | "make" | "modelSlug" | "model" | "trim">): string {
+  return [v.year, v.make, exportName(v.modelSlug, v.model), v.trim].filter(Boolean).join(" ");
 }
 
 export function slugify(s: string): string {

@@ -11,7 +11,7 @@ export const revalidate = 600;
 export async function generateMetadata(): Promise<Metadata> {
   return {
   title: "Hot deals – best-value Korean used cars",
-  description: "Best-value Korean used cars. See the delivered price to your port and get a quote in 24 hours.",
+  description: "Best-value Korean used cars. See the delivered price to your port and ask us for a written quote.",
   alternates: { canonical: "/hot-deals" },
   robots: (await isSampleInventory()) ? { index: false, follow: true } : undefined,
   };

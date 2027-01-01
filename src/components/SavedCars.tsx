@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { addRecent, useRecent, useSaved, type RecentCar } from "@/lib/saved";
+import { addRecent, forgetSaved, useRecent, useSaved, type RecentCar } from "@/lib/saved";
 
 const Heart = ({ on }: { on: boolean }) => (
   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
@@ -17,7 +17,7 @@ export function SaveButton({ id, title, withText }: { id: string; title: string;
   const [ids, toggle] = useSaved();
   const on = ids.includes(id);
   return (
-    <button type="button" className={`save${withText ? " save--text" : ""}${on ? " is-on" : ""}`} aria-pressed={on} aria-label={`Save ${title}`} onClick={() => toggle(id)}>
+    <button type="button" className={`save${withText ? " save--text" : ""}${on ? " is-on" : ""}`} aria-pressed={on} aria-label={withText ? undefined : `Save ${title}`} onClick={() => toggle(id)}>
       <Heart on={on} />
       {withText && <span key={String(on)}>{on ? "Saved" : "Save this car"}</span>}
     </button>
@@ -36,11 +36,12 @@ export function SavedLink() {
 }
 
 /** /saved 주소에 내 찜 목록을 붙인다. 받은 목록(남의 링크)을 보고 있을 때는 바꾸지 않는다. */
-export function SavedSync({ shown }: { shown: string }) {
+export function SavedSync({ shown, gone }: { shown: string; gone: string }) {
   const [ids] = useSaved();
   const router = useRouter();
   const mine = ids.join(",");
   const before = useRef<string | null>(null);
+  useEffect(() => { if (gone) forgetSaved(gone.split(",")); }, [gone]);
   useEffect(() => {
     const own = shown === "" || shown === before.current;
     if (own && mine !== shown) router.replace(mine ? `/saved?ids=${mine}` : "/saved", { scroll: false });
@@ -65,7 +66,7 @@ export function RecentlyViewed({ except }: { except?: string }) {
       <ul className="recent__list">
         {cars.map((c) => (
           <li key={c.id}>
-            <Link href={`/vehicle/${c.slug}`}>
+            <Link href={`/vehicle/${c.slug}`} prefetch={false}>
               <span className="recent__photo">{c.photo?.startsWith("/") && <Image src={c.photo} alt="" fill sizes="180px" style={{ objectFit: "cover" }} />}</span>
               <span className="notranslate" translate="no">{c.title}</span>
             </Link>

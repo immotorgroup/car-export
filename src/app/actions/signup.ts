@@ -5,6 +5,7 @@ import { z } from "zod";
 import { verifyFormToken } from "@/lib/form-token";
 import { deliverInquiry } from "@/lib/inquiry-delivery";
 import { cleanPhone, phoneRule } from "@/lib/phone";
+import { isFull, tooMany } from "@/lib/rate-limit";
 import { couponFor, PROMO_AMOUNT_USD } from "@/lib/promo";
 
 export interface SignupState {
@@ -24,8 +25,6 @@ const schema = z.object({
   buyerType: z.enum(["personal", "dealer"]).catch("personal"),
 });
 
-const hits = new Map<string, number[]>();
-
 /** 무료 회원가입 → 쿠폰 코드 발급 + 영업팀에 고객 정보 전달 */
 export async function signup(_prev: SignupState, formData: FormData): Promise<SignupState> {
   const values: Record<string, string> = {};
@@ -34,15 +33,11 @@ export async function signup(_prev: SignupState, formData: FormData): Promise<Si
 
   if (formData.get("website")) return { status: "ok", coupon: "IM-THANKYOU", message: "Thank you!" };
   if (!verifyFormToken(formData.get("token"), 2000)) {
-    return { status: "error", message: "The form expired or was sent too quickly. Please try again.", values };
+    return { status: "error", message: "The form expired or was sent too quickly. Please wait a moment and try again.", values };
   }
   const h = await headers();
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 600_000);
-  recent.push(now);
-  hits.set(ip, recent);
-  if (recent.length > 5) return { status: "error", message: "Too many requests. Please try again later.", values };
+  if (isFull(`signup:${ip}`, 5) || tooMany(`signup-try:${ip}`, 40)) return { status: "error", message: "Too many requests. Please try again later.", values };
 
   const parsed = schema.safeParse(values);
   if (!parsed.success) {
@@ -53,7 +48,8 @@ export async function signup(_prev: SignupState, formData: FormData): Promise<Si
 
   const d = parsed.data;
   const coupon = couponFor(d.email);
-  await deliverInquiry({
+  tooMany(`signup:${ip}`, 5);
+  const delivered = await deliverInquiry({
     type: "signup",
     name: d.name,
     email: d.email,
@@ -69,6 +65,7 @@ export async function signup(_prev: SignupState, formData: FormData): Promise<Si
     receivedAt: new Date().toISOString(),
     ip,
   });
+  if (!delivered) return { status: "error", message: "Sorry, we could not send your message. Please contact us on WhatsApp or by email.", values };
 
   return { status: "ok", coupon, message: `Welcome, ${d.name}!` };
 }

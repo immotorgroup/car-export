@@ -27,6 +27,7 @@ interface Props {
   year: number;
   fuel?: string;
   firstRegistered?: string;
+  engineCc?: number;
   initialIntent?: Intent;
   children: React.ReactNode;
 }
@@ -34,10 +35,10 @@ interface Props {
 const Ctx = createContext<QuoteState | null>(null);
 
 /** 차량 상세: 가격 계산기와 문의 폼이 같은 견적(목적지·옵션)을 공유한다. */
-export function QuoteProvider({ priceUsd, body, year, fuel, firstRegistered, initialIntent = "quote", children }: Props) {
+export function QuoteProvider({ priceUsd, body, year, fuel, firstRegistered, engineCc, initialIntent = "quote", children }: Props) {
   const [dest, setDest] = useDestination();
   const [chosen, setIntent] = useState<Intent>(initialIntent);
-  const check = importCheck(dest, { year, fuel, body, firstRegistered });
+  const check = importCheck(dest, { year, fuel, body, firstRegistered, engineCc });
   // 그 나라에 들어갈 수 없는 차는 구매 신청을 받지 않고 상담으로 돌린다
   const intent = chosen === "buy" && check?.level === "stop" ? "quote" : chosen;
   const [inspection, setInspection] = useState(false);

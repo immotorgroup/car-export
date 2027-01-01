@@ -2,6 +2,7 @@
 export type Dict = Record<string, string>;
 
 const NUM = /\d[\d,.]*\d|\d/g;
+const SPACED = new Set(["fr", "ru", "pt", "es"]);
 const DATE = /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})$/;
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -24,7 +25,9 @@ export function compile(dict: Dict, lang: string): (s: string) => string | null 
     if (exact !== undefined) return exact;
 
     const nums: string[] = [];
-    const key = s.replace(NUM, (n) => `{${nums.push(n) - 1}}`);
+    // 프랑스어·러시아어 등에서는 쉼표가 소수점이라 "84,000 km"가 84km로 읽힌다 → 빈칸으로 띄운다 (달러 금액은 그대로)
+    const spaced = SPACED.has(lang) && !s.includes("$");
+    const key = s.replace(NUM, (n) => `{${nums.push(spaced ? n.replace(/,(?=\d{3})/g, "\u00a0") : n) - 1}}`);
     const byNum = nums.length ? dict[key] : undefined;
     if (byNum !== undefined) return byNum.replace(/\{(\d+)\}/g, (_, i: string) => nums[Number(i)] ?? "");
 

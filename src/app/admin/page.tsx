@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { logoutAdmin, toggleDealer } from "@/app/actions/stock";
-import { CopyLink, DealerForm, LoginForm, MemoForm, ReviewForm, SortSelect } from "@/components/AdminForms";
+import { dropInquiry, logoutAdmin, renewDealer, toggleDealer } from "@/app/actions/stock";
+import { ConfirmButton, CopyLink, DealerForm, LoginForm, MemoForm, ReviewForm, SortSelect } from "@/components/AdminForms";
 import { PhotoViewer } from "@/components/PhotoViewer";
 import { StockForm } from "@/components/StockForm";
 import { usdKrw } from "@/lib/fx";
 import { EXPORT_ADD_USD } from "@/lib/pricing";
+import { readLost } from "@/lib/lost-inquiries";
+import { INTENT } from "@/lib/notify/email";
 import { absoluteUrl } from "@/lib/site";
 import { MIN_PASSWORD, adminReady, dealerKey, isAdmin } from "@/lib/stock/auth";
 import { ACCIDENT_KO, BODY_KO, COLOR_KO, DEFECT_KO, DRIVE_KO, FUEL_KO, HISTORY_KO, OPTION_KO, REGION_KO, SALE_KO, STATUS_KO, TRANS_KO, ko, photoUrl } from "@/lib/stock/fields";
@@ -38,7 +40,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     return <Page><h1>매물 관리</h1><LoginForm /></Page>;
   }
 
-  const [db, fx] = await Promise.all([readDb(), usdKrw()]);
+  const [db, fx, lost] = await Promise.all([readDb(), usdKrw(), readLost().catch(() => [])]);
   const editing = edit && db.listings.find((l) => l.id === edit);
   if (editing) {
     return (
@@ -73,8 +75,40 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <p className="notice notice--info">
         {live.length
           ? `사이트에 실제 매물 ${live.length}대가 나오고 있습니다. 예시 차량은 숨겨졌습니다.`
-          : "지금은 사이트에 예시 차량이 나옵니다. 1대라도 승인하면 예시는 모두 사라지고 실제 매물만 나옵니다."}
+          : done.some((l) => l.status === "sold")
+            ? "지금 파는 차가 없습니다. 손님에게는 판매 완료 차와 \"원하는 차를 찾아 드립니다\" 안내가 나옵니다."
+            : "지금은 사이트에 예시 차량이 나옵니다. 1대라도 승인하면 예시는 모두 사라지고 실제 매물만 나옵니다."}
       </p>
+
+      <p className={fx.live ? "muted" : "notice notice--error"}>
+        {`${fx.live ? "" : "⚠ 오늘 환율을 받지 못했습니다. 자동 가격을 확인하고 쓰세요. "}자동 가격에 쓰는 환율: 1달러 = ${fx.rate.toLocaleString("ko-KR")}원`}
+      </p>
+
+      {lost.length > 0 && (
+        <section className="section" aria-labelledby="a-lost">
+          <h2 id="a-lost">⚠ 메일로 못 보낸 문의 ({lost.length})</h2>
+          <p className="muted">메일 발송이 막혀 여기에 남겨 둔 문의입니다. 손님에게 직접 답장한 뒤 지워 주세요.</p>
+          <ul className="stock-list">
+            {lost.map((r) => (
+              <li key={r.receivedAt} className="stock-row">
+                <div>
+                  {INTENT[r.intent ?? ""] && <span className="badge">{INTENT[r.intent ?? ""]}</span>}
+                  <strong>{[r.name, r.country, r.port].filter(Boolean).join(" · ") || r.email}</strong>
+                  <span className="muted">{new Date(r.receivedAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })}</span>
+                  <span>{[r.email, r.phone].filter(Boolean).join(" · ")}</span>
+                  {r.subject && <span>{r.subject}</span>}
+                  {r.vehicleId && <a href={`/vehicle/${r.vehicleId.toLowerCase()}`} target="_blank">차량 {r.vehicleId}</a>}
+                  {(r.consignee || r.address) && <span>인보이스 받을 사람: {[r.consignee, r.address].filter(Boolean).join(" · ")}</span>}
+                  {r.coupon && <span>쿠폰: {r.coupon}</span>}
+                  {r.quote && <span>{r.quote}</span>}
+                  {r.message && <span style={{ whiteSpace: "pre-wrap" }}>{r.message}</span>}
+                </div>
+                <form action={dropInquiry}><input type="hidden" name="receivedAt" value={r.receivedAt} /><ConfirmButton ask="이 문의를 지울까요?">답장했어요 (지우기)</ConfirmButton></form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {db.listings.length > 1 && <SortSelect value={sort in order ? sort : "new"} />}
       <section className="section" aria-labelledby="a-pending">
@@ -107,6 +141,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <form action={toggleDealer}>
                 <input type="hidden" name="id" value={d.id} />
                 <button className="btn btn--ghost btn--sm">{d.active ? "사용 중지" : "다시 사용"}</button>
+              </form>
+              <form action={renewDealer}>
+                <input type="hidden" name="id" value={d.id} />
+                <ConfirmButton ask={`${d.name}님의 지금 링크는 바로 못 쓰게 됩니다. 새 링크를 만들까요?`}>새 링크로 바꾸기</ConfirmButton>
               </form>
             </li>
           ))}
@@ -189,7 +227,7 @@ function ListingCard({ l, dealer, rate }: { l: Listing; dealer?: Dealer; rate: n
   return (
     <article className="stock-card">
       <ReviewForm
-        id={l.id} status={l.status} make={l.make} model={l.model} trim={l.trim} priceUsd={l.priceUsd} costUsd={costUsd} addUsd={EXPORT_ADD_USD} info={info}
+        id={l.id} seen={l.updatedAt} status={l.status} make={l.make} model={l.model} trim={l.trim} priceUsd={l.priceUsd} costUsd={costUsd} addUsd={EXPORT_ADD_USD} info={info}
         dates={<dl>{dates.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
       />
       <MemoForm id={l.id} memo={l.adminMemo} />

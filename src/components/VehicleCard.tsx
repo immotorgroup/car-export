@@ -11,7 +11,7 @@ export function VehicleCard({ v, priority }: { v: Vehicle; priority?: boolean })
   const off = v.status === "sold" ? null : saving(v);
   return (
     <article className="card">
-      <Link href={`/vehicle/${v.slug}`} className="card__link">
+      <Link href={`/vehicle/${v.slug}`} className="card__link" prefetch={false}>
         <VehiclePhoto src={v.photos[0]} alt={title} label={`${v.make} ${v.model}`} priority={priority} />
         <div className="card__body">
           <h3 className="card__title notranslate" translate="no">{title}</h3>
@@ -24,7 +24,7 @@ export function VehicleCard({ v, priority }: { v: Vehicle; priority?: boolean })
             {sample ? <span className="badge badge--muted">Example</span> : <span>{`Stock #${v.id}`}</span>}
             {!sample && v.status === "reserved" && <span className="badge badge--warn">Under offer</span>}
             {!sample && v.status === "sold" && <span className="badge badge--muted">Sold</span>}
-            {!sample && v.status === "available" && v.accidentFree && <span className="badge">No accident</span>}
+            {!sample && v.status === "available" && v.accidentFree && <span className="badge">No accident reported</span>}
           </p>
         </div>
       </Link>

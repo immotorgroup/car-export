@@ -1,7 +1,10 @@
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { readDb, type Dealer } from "./listings";
+import { tooMany } from "../rate-limit";
+import { knownDealers, readDb, type Dealer } from "./listings";
+
+export { tooMany };
 
 // 관리자: ADMIN_PASSWORD 하나로 로그인. 비밀번호를 바꾸면 기존 로그인은 모두 풀린다.
 // 딜러: 관리자가 만들어 준 전용 링크(/dealer/{키})로 접속. 관리자가 언제든 끌 수 있다.
@@ -42,6 +45,7 @@ export async function isAdmin(): Promise<boolean> {
   return Boolean(exp && sig) && same(sig, sign(exp)) && Number(exp) > Date.now();
 }
 
+/** 폼이 아닌 단순 버튼용. 폼에서는 isAdmin()으로 확인하고 안내 문구를 돌려준다. */
 export async function requireAdmin() {
   if (!(await isAdmin())) throw new Error("로그인이 필요합니다.");
 }
@@ -49,18 +53,10 @@ export async function requireAdmin() {
 /** 링크의 키가 맞고 사용 중인 딜러면 돌려준다. */
 export async function dealerFromKey(key: string): Promise<Dealer | null> {
   if (!/^[0-9a-f]{40}$/.test(key)) return null;
+  // 아무 주소나 넣어 보는 요청이 저장소를 계속 읽지 않게 한다. 기억해 둔 목록에 없어도 방금 만든 링크일 수 있어 몇 번은 직접 확인한다
+  if (!(await knownDealers()).includes(key.slice(0, 8)) && tooMany("dealer-unknown", 30)) return null;
   const dealer = (await readDb()).dealers.find((d) => d.id === key.slice(0, 8));
   return dealer?.active && same(key.slice(8), dealer.token) ? dealer : null;
 }
 
 export const dealerKey = (d: Dealer) => d.id + d.token;
-
-/** 간단한 횟수 제한 (서버 인스턴스별). 초과하면 true. */
-const hits = new Map<string, number[]>();
-export function tooMany(bucket: string, limit: number, windowMs = 600_000): boolean {
-  const now = Date.now();
-  const recent = (hits.get(bucket) ?? []).filter((t) => now - t < windowMs);
-  recent.push(now);
-  hits.set(bucket, recent);
-  return recent.length > limit;
-}

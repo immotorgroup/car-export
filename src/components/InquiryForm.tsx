@@ -1,10 +1,15 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { submitInquiry, type InquiryState } from "@/app/actions/inquiry";
 import { DESTINATIONS } from "@/lib/shipping";
+import { formatUsd } from "@/lib/format";
+import { readCoupon } from "@/lib/coupon";
 import { useDestination } from "@/lib/useDestination";
+import { safely } from "@/lib/safe-action";
+import { useFormToken, useShowResult } from "@/lib/useForm";
 import { CountryField } from "./CountryField";
+import { FormDone } from "./FormDone";
 import { PhoneField } from "./PhoneField";
 import { quoteSummary, useQuote } from "./QuoteContext";
 
@@ -20,27 +25,38 @@ interface Props {
 
 const initial: InquiryState = { status: "idle" };
 
+const send = safely(submitInquiry);
+
 export function InquiryForm({ token, vehicleId, defaultSubject, defaultMessage, canBuy }: Props) {
-  const [state, action, pending] = useActionState(submitInquiry, initial);
+  const [state, action, pending] = useActionState(send, initial);
   const err = (k: string) => state.fieldErrors?.[k];
-  const [tok, setTok] = useState(token ?? "");
+  const tok = useFormToken(token, state);
+  const form = useShowResult<HTMLFormElement>(state);
+  const done = useShowResult<HTMLDivElement>(state);
   const [dial, setDial] = useState("");
-  useEffect(() => {
-    if (token) return;
-    fetch("/api/form-token", { cache: "no-store" }).then((r) => r.json()).then((d) => setTok(d.token)).catch(() => {});
-  }, [token]);
-  // 계산기에서 고른 목적지·견적을 폼에 자동으로 채운다
+  // 계산기에서 고른 목적지·견적을 폼에 자동으로 채운다. 항구는 늘 계산기를 따라가고,
+  // 나라·국가번호는 손님이 전화번호를 적기 전까지만 바꾼다 (적은 번호가 다른 나라 번호가 되지 않게)
   const [destId] = useDestination();
   const dest = DESTINATIONS.find((d) => d.id === destId);
+  const portBox = useRef<HTMLInputElement>(null);
+  const phoneTyped = useRef(false);
+  const [country, setCountry] = useState<string>();
+  useEffect(() => {
+    if (!dest) return;
+    if (portBox.current) portBox.current.value = dest.port;
+    if (!phoneTyped.current) setCountry(dest.country);
+  }, [dest]);
+  const couponBox = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (couponBox.current && !couponBox.current.value) couponBox.current.value = readCoupon(); }, [state]);
   const ctx = useQuote();
   const q = ctx?.q;
   const intent = ctx?.intent ?? "quote";
 
   if (state.status === "ok") {
-    return <p className="notice notice--ok" role="status">{state.message}</p>;
+    return <FormDone ref={done} message={state.message} />;
   }
 
-  const field = (name: string, label: string, { defaultValue, ...props }: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+  const field = (name: string, label: string, { defaultValue, ...props }: React.ComponentProps<"input"> = {}) => (
     <label className="field">
       <span>{label}{props.required && <abbr title="required"> *</abbr>}</span>
       <input name={name} defaultValue={state.values?.[name] ?? defaultValue} aria-invalid={Boolean(err(name))} aria-describedby={err(name) ? `${name}-err` : undefined} {...props} />
@@ -49,7 +65,7 @@ export function InquiryForm({ token, vehicleId, defaultSubject, defaultMessage, 
   );
 
   return (
-    <form action={action} className="inquiry" noValidate>
+    <form action={action} className="inquiry" noValidate ref={form}>
       <input type="hidden" name="token" value={tok} />
       {q && <input type="hidden" name="quote" value={quoteSummary(q)} />}
       {vehicleId && <input type="hidden" name="vehicleId" value={vehicleId} />}
@@ -75,18 +91,16 @@ export function InquiryForm({ token, vehicleId, defaultSubject, defaultMessage, 
 
       {field("name", "Full name", { required: true, autoComplete: "name", maxLength: 80 })}
       {field("email", "Email", { required: true, type: "email", autoComplete: "email", maxLength: 120 })}
-      <CountryField key={`c-${destId}`} label="Country" required defaultValue={state.values?.country ?? dest?.country} error={err("country")} onDial={setDial} />
-      <PhoneField name="phone" dial={dial} defaultValue={state.values?.phone} error={err("phone")} />
-      <span key={`p-${destId}`} style={{ display: "contents" }}>
-        {field("port", "Destination port", { required: true, maxLength: 60, placeholder: "e.g. Tema, Mombasa", defaultValue: dest?.port })}
-      </span>
+      <CountryField label="Country" required defaultValue={country} error={err("country")} onDial={setDial} />
+      <PhoneField name="phone" dial={dial} defaultValue={state.values?.phone} error={err("phone")} onTyped={() => { phoneTyped.current = true; }} />
+      {field("port", "Destination port", { required: true, maxLength: 60, placeholder: "e.g. Tema, Mombasa", ref: portBox })}
       {intent === "buy" && (
         <span key="buy-fields" style={{ display: "contents" }}>
           {field("consignee", "Name on the documents (consignee)", { required: true, maxLength: 120, autoComplete: "off" })}
           {field("address", "Address on the documents", { maxLength: 300, autoComplete: "street-address" })}
         </span>
       )}
-      {field("coupon", "Coupon code (optional)", { maxLength: 30, placeholder: "e.g. IM50-XXXXXX" })}
+      {field("coupon", "Coupon code (optional)", { maxLength: 30, placeholder: "IM50-XXXXXX", ref: couponBox })}
       {field("subject", "Subject", { required: true, defaultValue: defaultSubject, maxLength: 150 })}
       <label className="field field--wide">
         <span>Message{intent === "quote" ? <abbr key="req" title="required"> *</abbr> : <span key="opt"> (optional)</span>}</span>
@@ -94,8 +108,8 @@ export function InquiryForm({ token, vehicleId, defaultSubject, defaultMessage, 
         {err("message") && <small id="message-err" className="field__error">{err("message")}</small>}
       </label>
 
-      {q && <p className="notice notice--info"><span>Your estimate will be attached:</span> <span className="notranslate" translate="no">{quoteSummary(q)}</span></p>}
-      {state.status === "error" && <p className="notice notice--error" role="alert">{state.message}</p>}
+      {q && <p className="notice notice--info" key={`${q.dest.id}${q.totalUsd}`}><span>Your estimate will be attached:</span> <strong><span>Total price</span> <span className="notranslate" translate="no">{`(${q.incoterm} ${q.dest.port}) ${formatUsd(q.totalUsd)}`}</span></strong></p>}
+      {state.status === "error" && <p className="notice notice--error" role="alert" tabIndex={-1}>{state.message}</p>}
       <button type="submit" className="btn btn--accent" disabled={pending}>
         <span key={pending ? "p" : intent}>{pending ? "Sending…" : intent === "buy" ? "Request proforma invoice" : intent === "notify" ? "Notify me" : "Send inquiry"}</span>
       </button>

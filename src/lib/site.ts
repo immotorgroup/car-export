@@ -40,6 +40,10 @@ export function absoluteUrl(path = "/"): string {
   return `${site.url}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+/** 링크를 공유할 때 보이는 사진. 원본은 너무 크거나 WebP라서 WhatsApp 등이 못 읽는 일이 있어 줄인 JPEG로 준다. */
+export const shareImage = (photo: string) =>
+  photo.startsWith("/") ? { url: absoluteUrl(`/_next/image?url=${encodeURIComponent(photo)}&w=1080&q=75`), width: 1080, height: 810 } : { url: photo };
+
 export function whatsappHref(phone: string, text?: string): string {
   return `https://wa.me/${phone.replace(/\D/g, "")}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
