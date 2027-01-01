@@ -218,7 +218,6 @@
  "Regular sailings to ports worldwide. Share a container and add parts to the same shipment.": "በመላው ዓለም ወዳሉ ወደቦች መደበኛ ጉዞ። ኮንቴይነር ይጋሩ፣ መለዋወጫዎችንም በተመሳሳይ ጭነት ይጨምሩ።",
  "Trusted by buyers in {0}+ countries": "በ{0}+ አገሮች ያሉ ገዢዎች ያምኑናል",
  "We also supplied ambulances to the Government of Ghana ({0}) and signed market MOUs for Cambodia ({1}) and Guatemala ({2}).": "ለጋና መንግሥት አምቡላንሶችን አቅርበናል ({0})፤ ለካምቦዲያ ({1}) እና ለጓቴማላ ({2}) ገበያዎችም የመግባቢያ ስምምነቶችን (MOU) ፈርመናል።",
- "Partners": "አጋሮች",
  "Company profile and history →": "የኩባንያው መግለጫና ታሪክ →",
  "Ro-Ro shipping": "በRo-Ro ማጓጓዝ",
  "Container shipping": "በኮንቴይነር ማጓጓዝ",
@@ -636,5 +635,8 @@
  "A meal together": "አብሮ መመገብ",
  "At a used car dealer": "በያገለገሉ መኪናዎች ነጋዴ ዘንድ",
  "Visiting a client": "ደንበኛን መጎብኘት",
- "See real shipment photos →": "እውነተኛ የጭነት ፎቶዎችን ይመልከቱ →"
+ "See real shipment photos →": "እውነተኛ የጭነት ፎቶዎችን ይመልከቱ →",
+ "Partners and where we find cars": "አጋሮቻችን እና መኪና የምናገኝባቸው ቦታዎች",
+ "We ship with Hyundai Glovis and find cars at Korea's dealer auctions and on Encar.": "ከHyundai Glovis ጋር እንልካለን፤ መኪናዎችን በኮሪያ የነጋዴዎች ጨረታዎች እና በEncar ላይ እናገኛለን።",
+ "Used car website where we find cars": "መኪና የምንፈልግበት ያገለገሉ መኪናዎች ድረ-ገጽ"
 }

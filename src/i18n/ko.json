@@ -218,7 +218,6 @@
  "Regular sailings to ports worldwide. Share a container and add parts to the same shipment.": "전 세계 항구로 정기 운항합니다. 컨테이너를 함께 이용하고 부품도 같이 실을 수 있습니다.",
  "Trusted by buyers in {0}+ countries": "{0}개국 이상의 고객이 신뢰합니다",
  "We also supplied ambulances to the Government of Ghana ({0}) and signed market MOUs for Cambodia ({1}) and Guatemala ({2}).": "가나 정부에 구급차를 공급했으며({0}년), 캄보디아({1}년)와 과테말라({2}년) 시장 진출을 위한 MOU도 체결했습니다.",
- "Partners": "파트너",
  "Company profile and history →": "회사 개요 및 연혁 →",
  "Ro-Ro shipping": "Ro-Ro선 운송",
  "Container shipping": "컨테이너 운송",
@@ -636,5 +635,8 @@
  "A meal together": "함께한 식사",
  "At a used car dealer": "현지 중고차 매장에서",
  "Visiting a client": "고객사 방문",
- "See real shipment photos →": "실제 선적 사진 보기 →"
+ "See real shipment photos →": "실제 선적 사진 보기 →",
+ "Partners and where we find cars": "파트너와 차량을 찾는 곳",
+ "We ship with Hyundai Glovis and find cars at Korea's dealer auctions and on Encar.": "Hyundai Glovis로 선적하고, 한국 딜러 경매장과 Encar(엔카)에서 차량을 찾습니다.",
+ "Used car website where we find cars": "차량을 찾는 중고차 사이트(엔카)"
 }

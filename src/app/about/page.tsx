@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { COUNTRIES_SERVED } from "@/lib/sales-content";
+import { COUNTRIES_SERVED, PARTNERS } from "@/lib/sales-content";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -51,8 +51,9 @@ export default function AboutPage() {
         {history.map(([d, e]) => <li key={d}><strong>{d}</strong> – {e}</li>)}
       </ul>
 
-      <h2>Partners</h2>
-      <p>Hyundai Glovis</p>
+      <h2>Partners and where we find cars</h2>
+      <p>We ship with Hyundai Glovis and find cars at Korea&apos;s dealer auctions and on Encar.</p>
+      <p className="notranslate" translate="no">{PARTNERS.map((p) => p.name).join(" · ")}</p>
 
       <h2>Our buyers</h2>
       <p>We have shipped to buyers in these countries and more:</p>

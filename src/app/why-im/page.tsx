@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { BUYERS, COUNTRIES_SERVED, SHIPMENTS, VISITS } from "@/lib/sales-content";
+import { PartnerCards } from "@/components/PartnerCards";
 import { PhotoCards } from "@/components/PhotoCards";
 import { ShippingCards } from "@/components/ShippingCards";
 import { StepArt, StockArt, type StepArtName } from "@/components/StepArt";
@@ -93,8 +94,9 @@ export default function WhyImPage() {
       </section>
 
       <section className="section" aria-labelledby="partners-heading">
-        <h2 id="partners-heading">Partners</h2>
-        <p>Hyundai Glovis</p>
+        <h2 id="partners-heading">Partners and where we find cars</h2>
+        <p>We ship with Hyundai Glovis and find cars at Korea&apos;s dealer auctions and on Encar.</p>
+        <PartnerCards />
         <p><Link href="/about">Company profile and history →</Link></p>
       </section>
     </div>

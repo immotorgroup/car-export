@@ -31,6 +31,22 @@ export const KOREAN_CAR_SITES = [
   { name: "Bobaedream", local: "보배드림", url: "https://www.bobaedream.co.kr" },
 ];
 
+/** 차를 사 오는 경매장 (경매 페이지·파트너 카드 공용) */
+export const AUCTIONS = [
+  { name: "Hyundai Glovis Autobell", note: "Dealer auction by Hyundai Glovis" },
+  { name: "Lotte Auto Auction", note: "Large weekly dealer auction" },
+  { name: "K Car Auction", note: "Dealer auction run by K Car" },
+  { name: "Autohub Auction", note: "Dealer auction" },
+  { name: "HeyDealer", note: "Online dealer bidding platform" },
+];
+
+/** 파트너 칸에 나오는 회사. 엔카는 제휴사가 아니라 차를 찾는 사이트이므로 설명을 그렇게 적는다. */
+export const PARTNERS = [
+  { art: "ship", name: "Hyundai Glovis", note: "Ro-Ro shipping" },
+  ...AUCTIONS.map((a) => ({ art: "auction" as const, ...a })),
+  { art: "web", name: "Encar", note: "Used car website where we find cars" },
+] as const;
+
 /** 고객 사진. 첫 화면에는 앞의 8장만 나온다. 번호판은 가리고 올린다. */
 export const BUYERS = [
   { country: "Ghana", img: "/buyers/ghana.jpg" },

@@ -203,3 +203,18 @@ export function LinkArt({ name }: { name: "open" | "send" }) {
     </svg>
   );
 }
+
+/** 배(선적), 경매 망치, 중고차 사이트 그림 */
+const SOURCE = {
+  ship: <><path d="M10 40h44l-6 12H17z" fill={BLUE} /><path d="M17 22h26v18H17z" fill="#fff" stroke={NAVY} strokeWidth="2.5" /><path d="M43 28h7v12h-7z" fill={RED} /><path d="M22 28h5v5h-5zM31 28h5v5h-5z" fill={BLUE} /></>,
+  auction: <><path d="M12 47h28v7H12z" fill={NAVY} /><g transform="rotate(-42 36 26)"><rect x="25" y="17" width="22" height="18" rx="3" fill={RED} /><path d="M21 15h6v22h-6zM45 15h6v22h-6z" fill={NAVY} /><path d="M33 35h6v24h-6z" fill={BLUE} /></g></>,
+  web: <><rect x="9" y="13" width="46" height="38" rx="5" fill="#fff" stroke={NAVY} strokeWidth="2.5" /><path d="M9 23h46" stroke={NAVY} strokeWidth="2.5" /><path d="M15 18h.1M21 18h.1" stroke={RED} strokeWidth="4" strokeLinecap="round" /><Car x={14} y={29} s={0.36} /></>,
+};
+export function SourceArt({ name }: { name: keyof typeof SOURCE }) {
+  return (
+    <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false">
+      <rect width="64" height="64" rx="16" fill={SKY} />
+      {SOURCE[name]}
+    </svg>
+  );
+}

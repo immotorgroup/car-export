@@ -218,7 +218,6 @@
  "Regular sailings to ports worldwide. Share a container and add parts to the same shipment.": "Safari za mara kwa mara kwenda bandari duniani kote. Shiriki kontena na uongeze vipuri kwenye mzigo huohuo.",
  "Trusted by buyers in {0}+ countries": "Tunaaminiwa na wanunuzi katika nchi {0}+",
  "We also supplied ambulances to the Government of Ghana ({0}) and signed market MOUs for Cambodia ({1}) and Guatemala ({2}).": "Pia tuliipatia Serikali ya Ghana magari ya wagonjwa ({0}) na tukasaini MOU za soko kwa Kambodia ({1}) na Guatemala ({2}).",
- "Partners": "Washirika",
  "Company profile and history →": "Wasifu na historia ya kampuni →",
  "Ro-Ro shipping": "Usafirishaji wa Ro-Ro",
  "Container shipping": "Usafirishaji wa kontena",
@@ -636,5 +635,8 @@
  "A meal together": "Mlo wa pamoja",
  "At a used car dealer": "Kwa muuzaji wa magari yaliyotumika",
  "Visiting a client": "Kumtembelea mteja",
- "See real shipment photos →": "Tazama picha halisi za usafirishaji →"
+ "See real shipment photos →": "Tazama picha halisi za usafirishaji →",
+ "Partners and where we find cars": "Washirika na mahali tunapopata magari",
+ "We ship with Hyundai Glovis and find cars at Korea's dealer auctions and on Encar.": "Tunasafirisha na Hyundai Glovis na kupata magari kwenye minada ya wauzaji ya Korea na kwenye Encar.",
+ "Used car website where we find cars": "Tovuti ya magari yaliyotumika tunakotafuta magari"
 }

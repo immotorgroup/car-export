@@ -218,7 +218,6 @@
  "Regular sailings to ports worldwide. Share a container and add parts to the same shipment.": "رحلات منتظمة إلى موانئ العالم. يمكنك مشاركة حاوية وإضافة قطع غيار إلى الشحنة نفسها.",
  "Trusted by buyers in {0}+ countries": "يثق بنا مشترون من دول عديدة (أكثر من {0})",
  "We also supplied ambulances to the Government of Ghana ({0}) and signed market MOUs for Cambodia ({1}) and Guatemala ({2}).": "كما ورّدنا سيارات إسعاف إلى حكومة غانا ({0}) ووقّعنا مذكرتي تفاهم بشأن سوق كمبوديا ({1}) وسوق غواتيمالا ({2}).",
- "Partners": "شركاؤنا",
  "Company profile and history →": "نبذة عن الشركة وتاريخها ←",
  "Ro-Ro shipping": "الشحن بنظام Ro-Ro",
  "Container shipping": "الشحن بالحاويات",
@@ -636,5 +635,8 @@
  "A meal together": "وجبة معًا",
  "At a used car dealer": "لدى تاجر سيارات مستعملة",
  "Visiting a client": "زيارة عميل",
- "See real shipment photos →": "شاهد صور الشحن الحقيقية ←"
+ "See real shipment photos →": "شاهد صور الشحن الحقيقية ←",
+ "Partners and where we find cars": "شركاؤنا ومصادر سياراتنا",
+ "We ship with Hyundai Glovis and find cars at Korea's dealer auctions and on Encar.": "نشحن مع Hyundai Glovis ونبحث عن السيارات في مزادات التجار الكورية وعلى Encar.",
+ "Used car website where we find cars": "موقع سيارات مستعملة نبحث فيه عن السيارات"
 }

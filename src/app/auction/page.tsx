@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AUCTIONS } from "@/lib/sales-content";
 import { site } from "@/lib/site";
 import { InquiryForm } from "@/components/InquiryForm";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
@@ -11,14 +12,6 @@ export const metadata: Metadata = {
 
 // 보증금 금액은 영업 정책: 환경변수로 정한다 (없으면 "상담 시 안내" 문구)
 const DEPOSIT = Number(process.env.AUCTION_DEPOSIT_USD ?? 5000) || 5000;
-
-const AUCTIONS = [
-  { name: "Hyundai Glovis Autobell", note: "Dealer auction by Hyundai Glovis" },
-  { name: "Lotte Auto Auction", note: "Large weekly dealer auction" },
-  { name: "K Car Auction", note: "Dealer auction run by K Car" },
-  { name: "Autohub Auction", note: "Dealer auction" },
-  { name: "HeyDealer", note: "Online dealer bidding platform" },
-];
 
 const SALVAGE_TYPES = [
   "Accident-damaged vehicles",
