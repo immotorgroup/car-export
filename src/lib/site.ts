@@ -1,5 +1,8 @@
-/** 대표 주소. 실제 배포본의 검색 주소·공유 링크·메일 링크는 모두 이 주소로 만든다. */
-const MAIN_URL = "https://im-car.com";
+/**
+ * 대표 주소. 실제 배포본의 검색 주소·공유 링크·메일 링크는 모두 이 주소로 만든다.
+ * Vercel이 im-car.com을 www.im-car.com으로 넘기므로 최종 주소인 www를 쓴다.
+ */
+const MAIN_URL = "https://www.im-car.com";
 
 // 사이트 전역 설정. 회사 정보는 회사 소개서(IM_Introduction_english.ppt) 기준.
 export const site = {
