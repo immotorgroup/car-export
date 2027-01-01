@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { verifyFormToken } from "@/lib/form-token";
 import { deliverInquiry } from "@/lib/inquiry-delivery";
+import { cleanPhone, phoneRule } from "@/lib/phone";
 import { couponFor, PROMO_AMOUNT_USD } from "@/lib/promo";
 
 export interface SignupState {
@@ -14,16 +15,10 @@ export interface SignupState {
   values?: Record<string, string>;
 }
 
-const PHONE_HELP = "Please enter your phone number with the country code";
-/** 연락처에서 복사할 때 붙는 보이지 않는 기호를 지우고, 아랍어 숫자는 0-9로 바꾼다 */
-const cleanPhone = (s: string) =>
-  s.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").replace(/[\u0660-\u0669\u06f0-\u06f9]/g, (c) => String(c.charCodeAt(0) & 15)).trim();
-
 const schema = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(80),
   email: z.email("Please enter a valid email").max(120),
-  whatsapp: z.string().min(1, PHONE_HELP).max(30, PHONE_HELP).regex(/^[+\d\s()-]*$/, "Digits, spaces, + - ( ) only")
-    .refine((s) => { const n = s.replace(/\D/g, "").length; return n >= 7 && n <= 15; }, PHONE_HELP),
+  whatsapp: phoneRule,
   country: z.string().trim().min(2, "Please enter your country").max(60),
   wants: z.string().trim().max(200).optional().or(z.literal("")),
   buyerType: z.enum(["personal", "dealer"]).catch("personal"),

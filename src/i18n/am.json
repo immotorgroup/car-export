@@ -434,6 +434,8 @@
  "Please enter a valid email": "እባክዎ ትክክለኛ ኢሜይል ያስገቡ",
  "Digits, spaces, + - ( ) only": "ቁጥሮች፣ ክፍት ቦታ እና + - ( ) ብቻ",
  "Please enter your country": "እባክዎ አገርዎን ያስገቡ",
+ "Please enter your destination port. Not sure? Write the nearest port": "እባክዎ መድረሻ ወደብዎን ያስገቡ። እርግጠኛ አይደሉም? ቅርብ የሆነውን ወደብ ይጻፉ",
+ "e.g. Tema, Mombasa": "ለምሳሌ፦ Tema, Mombasa",
  "Please add a subject": "እባክዎ ርዕስ ያስገቡ",
  "Letters, numbers and - only": "ፊደላት፣ ቁጥሮች እና - ብቻ",
  "Please write at least {0} characters": "እባክዎ ቢያንስ {0} ፊደላት ይጻፉ",

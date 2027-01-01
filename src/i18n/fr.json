@@ -434,6 +434,8 @@
  "Please enter a valid email": "Veuillez saisir un e-mail valide",
  "Digits, spaces, + - ( ) only": "Chiffres, espaces, + - ( ) uniquement",
  "Please enter your country": "Veuillez indiquer votre pays",
+ "Please enter your destination port. Not sure? Write the nearest port": "Veuillez indiquer votre port de destination. Vous hésitez ? Indiquez le port le plus proche",
+ "e.g. Tema, Mombasa": "ex. : Tema, Mombasa",
  "Please add a subject": "Veuillez indiquer un objet",
  "Letters, numbers and - only": "Lettres, chiffres et - uniquement",
  "Please write at least {0} characters": "Veuillez écrire au moins {0} caractères",

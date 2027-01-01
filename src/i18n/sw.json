@@ -434,6 +434,8 @@
  "Please enter a valid email": "Tafadhali andika barua pepe sahihi",
  "Digits, spaces, + - ( ) only": "Tarakimu, nafasi, + - ( ) pekee",
  "Please enter your country": "Tafadhali andika nchi yako",
+ "Please enter your destination port. Not sure? Write the nearest port": "Tafadhali andika bandari ya kupokelea. Huna uhakika? Andika bandari iliyo karibu zaidi",
+ "e.g. Tema, Mombasa": "mf. Tema, Mombasa",
  "Please add a subject": "Tafadhali andika mada",
  "Letters, numbers and - only": "Herufi, namba na - pekee",
  "Please write at least {0} characters": "Tafadhali andika angalau herufi {0}",

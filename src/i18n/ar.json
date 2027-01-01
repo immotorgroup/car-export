@@ -434,6 +434,8 @@
  "Please enter a valid email": "يُرجى إدخال بريد إلكتروني صحيح",
  "Digits, spaces, + - ( ) only": "أرقام ومسافات والرموز + - ( ) فقط",
  "Please enter your country": "يُرجى إدخال دولتك",
+ "Please enter your destination port. Not sure? Write the nearest port": "يُرجى إدخال ميناء الوصول. لست متأكدًا؟ اكتب أقرب ميناء",
+ "e.g. Tema, Mombasa": "مثال: Tema، Mombasa",
  "Please add a subject": "يُرجى كتابة الموضوع",
  "Letters, numbers and - only": "أحرف إنجليزية وأرقام والرمز - فقط",
  "Please write at least {0} characters": "الرسالة قصيرة جدًا. الحد الأدنى لعدد الأحرف: {0}",

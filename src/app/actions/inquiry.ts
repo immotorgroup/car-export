@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { deliverInquiry } from "@/lib/inquiry-delivery";
 import { z } from "zod";
 import { verifyFormToken } from "@/lib/form-token";
+import { cleanPhone, phoneRule } from "@/lib/phone";
 
 export interface InquiryState {
   status: "idle" | "ok" | "error";
@@ -16,9 +17,9 @@ export interface InquiryState {
 const schema = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(80),
   email: z.email("Please enter a valid email").max(120),
-  phone: z.string().trim().max(30).regex(/^[+\d\s()-]*$/, "Digits, spaces, + - ( ) only").optional().or(z.literal("")),
+  phone: phoneRule,
   country: z.string().trim().min(2, "Please enter your country").max(60),
-  port: z.string().trim().max(60).optional().or(z.literal("")),
+  port: z.string().trim().min(2, "Please enter your destination port. Not sure? Write the nearest port").max(60),
   subject: z.string().trim().min(3, "Please add a subject").max(150),
   message: z.string().trim().max(3000),
   intent: z.enum(["quote", "buy", "notify"]).catch("quote"),
@@ -54,6 +55,7 @@ export async function submitInquiry(_prev: InquiryState, formData: FormData): Pr
   for (const key of ["name", "email", "phone", "country", "port", "coupon", "subject", "message", "intent", "consignee", "address"]) {
     values[key] = String(formData.get(key) ?? "").slice(0, 3000);
   }
+  values.phone = cleanPhone(values.phone);
 
   // 1) 허니팟: 사람에게는 보이지 않는 필드가 채워져 있으면 봇
   if (formData.get("website")) return { status: "ok", message: "Thank you! We will reply within 24 hours." };
