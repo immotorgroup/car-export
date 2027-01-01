@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/lib/site";
-import { BUYERS } from "@/lib/sales-content";
+import { BUYERS, COUNTRIES_SERVED, SHIPMENTS, VISITS } from "@/lib/sales-content";
+import { PhotoCards } from "@/components/PhotoCards";
 import { ShippingCards } from "@/components/ShippingCards";
 import { StepArt, StockArt, type StepArtName } from "@/components/StepArt";
 import { TrustCards } from "@/components/TrustCards";
@@ -38,7 +39,7 @@ export default function WhyImPage() {
           </div>
           <ul className="hero__trust">
             <li><strong>{`${new Date().getFullYear() - site.foundingYear}+ years exporting`}</strong></li>
-            <li><strong>{`${BUYERS.length}+ countries served`}</strong></li>
+            <li><strong>{`${COUNTRIES_SERVED.length}+ countries served`}</strong></li>
             <li><strong>Ro-Ro · Container</strong></li>
           </ul>
         </div>
@@ -67,8 +68,13 @@ export default function WhyImPage() {
         <ShippingCards />
       </section>
 
+      <section className="section" aria-labelledby="shipments-heading">
+        <h2 id="shipments-heading">Real shipments to our buyers</h2>
+        <PhotoCards items={SHIPMENTS} />
+      </section>
+
       <section className="section" aria-labelledby="buyers-heading">
-        <h2 id="buyers-heading">{`Trusted by buyers in ${BUYERS.length}+ countries`}</h2>
+        <h2 id="buyers-heading">{`Trusted by buyers in ${COUNTRIES_SERVED.length}+ countries`}</h2>
         <ul className="buyers">
           {BUYERS.map((b) => (
             <li key={b.img}>
@@ -78,6 +84,12 @@ export default function WhyImPage() {
           ))}
         </ul>
         <p className="muted">We also supplied ambulances to the Government of Ghana (2013) and signed market MOUs for Cambodia (2014) and Guatemala (2015).</p>
+      </section>
+
+      <section className="section" aria-labelledby="visits-heading">
+        <h2 id="visits-heading">We visit our buyers</h2>
+        <p>We travel to meet our buyers in their own countries.</p>
+        <PhotoCards items={VISITS} />
       </section>
 
       <section className="section" aria-labelledby="partners-heading">

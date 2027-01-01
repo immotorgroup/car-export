@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { COUNTRIES_SERVED } from "@/lib/sales-content";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -21,8 +22,6 @@ const business: [string, string][] = [
   ["New car export and import", "Brand-new vehicles sourced to order."],
   ["Auto parts and supplies", "Engine oil, brake pads, oil/air/cabin filters, batteries and spare parts, recommended for your market, with exclusive supply contracts available."],
 ];
-
-const buyers = ["Ghana", "Libya", "Ethiopia", "Yemen", "Sudan", "Egypt", "Cameroon", "Morocco"];
 
 export default function AboutPage() {
   return (
@@ -57,7 +56,7 @@ export default function AboutPage() {
 
       <h2>Our buyers</h2>
       <p>We have shipped to buyers in these countries and more:</p>
-      <p>{buyers.join(" · ")}</p>
+      <p>{COUNTRIES_SERVED.join(" · ")}</p>
 
       <h2>How we work</h2>
       <p>

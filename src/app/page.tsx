@@ -194,9 +194,10 @@ export default async function HomePage() {
             <h2 id="buyers-heading">Our buyers come from all over the world</h2>
             <p className="muted">Real customers who picked up their cars with us.</p>
           </div>
+          <Link href="/why-im#shipments-heading">See real shipment photos →</Link>
         </div>
         <ul className="buyers">
-          {BUYERS.map((b) => (
+          {BUYERS.slice(0, 8).map((b) => (
             <li key={b.img}>
               <Image src={b.img} alt={`${site.name} customer from ${b.country}`} width={360} height={270} sizes="(max-width: 640px) 50vw, 25vw" />
               <span>{b.country}</span>

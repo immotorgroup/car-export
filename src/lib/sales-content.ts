@@ -19,8 +19,8 @@ export const TRUST_POINTS = [
 ] as const;
 
 export const SHIPPING_METHODS = [
-  { title: "Ro-Ro", img: "/brand/roro.jpg", body: "Cars are driven onto the vessel – the most cost-effective option for ports with Ro-Ro service." },
-  { title: "Container", img: "/brand/container.jpg", body: "Regular sailings to ports worldwide. Share a container and add parts to the same shipment." },
+  { title: "Ro-Ro", img: "/shipments/by-roro.jpg", body: "Cars are driven onto the vessel – the most cost-effective option for ports with Ro-Ro service." },
+  { title: "Container", img: "/shipments/by-container.jpg", body: "Regular sailings to ports worldwide. Share a container and add parts to the same shipment." },
 ];
 
 /** 바이어가 직접 차를 찾아볼 수 있는 한국 중고차 사이트(첫 화면 주소). 수출 경쟁 업체는 넣지 않는다. */
@@ -31,15 +31,46 @@ export const KOREAN_CAR_SITES = [
   { name: "Bobaedream", local: "보배드림", url: "https://www.bobaedream.co.kr" },
 ];
 
+/** 고객 사진. 첫 화면에는 앞의 8장만 나온다. 번호판은 가리고 올린다. */
 export const BUYERS = [
   { country: "Ghana", img: "/buyers/ghana.jpg" },
+  { country: "Guatemala", img: "/buyers/guatemala.jpg" },
   { country: "Libya", img: "/buyers/libya.jpg" },
-  { country: "Ethiopia", img: "/buyers/ethiopia.jpg" },
-  { country: "Yemen", img: "/buyers/yemen.jpg" },
+  { country: "Mongolia", img: "/buyers/mongolia.jpg" },
+  { country: "Ethiopia", img: "/buyers/ethiopia-car.jpg" },
   { country: "Egypt", img: "/buyers/egypt.jpg" },
-  { country: "Sudan", img: "/buyers/sudan.jpg" },
-  { country: "Cameroon", img: "/buyers/cameroon.jpg" },
+  { country: "Cameroon", img: "/buyers/cameroon-car.jpg" },
   { country: "Morocco", img: "/buyers/morocco.jpg" },
+  { country: "Guatemala", img: "/buyers/guatemala-terracan.jpg" },
+  { country: "Yemen", img: "/buyers/yemen.jpg" },
+  { country: "Sudan", img: "/buyers/sudan.jpg" },
+  { country: "Ghana", img: "/buyers/ghana-ambulance.jpg" },
+];
+
+/** 차를 보낸 나라. 회사 소개서와 회사 사진첩(wixsite.com/immotor)에 주문·선적 기록이 있는 곳만 넣는다. */
+export const COUNTRIES_SERVED = [
+  "Ghana", "Guatemala", "Libya", "Ethiopia", "Egypt", "Yemen", "Sudan",
+  "Cameroon", "Morocco", "Djibouti", "Cambodia", "Mongolia", "Philippines", "Canada",
+];
+
+/** 실제 선적 사진. 나라는 회사 사진첩에 적힌 그대로이고, 설명은 사진에 보이는 것만 쓴다. */
+export const SHIPMENTS = [
+  { place: "Libya", note: "Loading onto the vessel", img: "/shipments/libya.jpg" },
+  { place: "Guatemala", note: "On the transporter truck", img: "/shipments/guatemala.jpg" },
+  { place: "Ghana", note: "Waiting at the port", img: "/shipments/ghana.jpg" },
+  { place: "Mongolia", note: "Secured in the container", img: "/shipments/mongolia.jpg" },
+  { place: "Egypt", note: "Waiting at the port", img: "/shipments/egypt.jpg" },
+  { place: "Cambodia", note: "On the transporter truck", img: "/shipments/cambodia.jpg" },
+  { place: "Sudan", note: "Waiting at the port", img: "/shipments/sudan.jpg" },
+  { place: "Djibouti", note: "Waiting at the port", img: "/shipments/djibouti.jpg" },
+];
+
+/** 현지 방문 사진 */
+export const VISITS = [
+  { place: "Ghana", note: "At Tema port", img: "/visits/ghana.jpg" },
+  { place: "Morocco", note: "A meal together", img: "/visits/morocco.jpg" },
+  { place: "Ethiopia", note: "At a used car dealer", img: "/visits/ethiopia.jpg" },
+  { place: "Cambodia", note: "Visiting a client", img: "/visits/cambodia.jpg" },
 ];
 
 export const FAQ = [
