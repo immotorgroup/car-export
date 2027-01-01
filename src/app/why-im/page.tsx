@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/lib/site";
-import { BUYERS, TRUST_POINTS } from "@/lib/sales-content";
+import { BUYERS } from "@/lib/sales-content";
 import { ShippingCards } from "@/components/ShippingCards";
 import { StepArt, StockArt, type StepArtName } from "@/components/StepArt";
+import { TrustCards } from "@/components/TrustCards";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 
 export const metadata: Metadata = {
@@ -56,9 +57,10 @@ export default function WhyImPage() {
         </ul>
       </section>
 
-      <ul className="trust-grid">
-        {TRUST_POINTS.map((t) => <li key={t.title}><strong>{t.title}</strong><p>{t.body}</p></li>)}
-      </ul>
+      <section className="trust-band" aria-labelledby="trust-heading">
+        <h2 id="trust-heading">{`Why buyers choose ${site.name}`}</h2>
+        <TrustCards />
+      </section>
 
       <section className="section" aria-labelledby="ship-heading">
         <h2 id="ship-heading">Two ways to ship</h2>

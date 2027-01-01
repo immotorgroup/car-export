@@ -152,6 +152,25 @@ function Suv({ x, y, s = 1, fill, edge }: { x: number; y: number; s?: number; fi
   );
 }
 
+/** 믿을 수 있는 이유 6가지 그림 */
+const TRUST = {
+  car: <><path d="M0 74h96v22H0z" fill={MID} /><Car x={7} y={41} s={0.79} /><path d="m48 9 4.700 9.500 10.500 1.500-7.600 7.400 1.800 10.400L48 32.900l-9.400 4.900 1.800-10.400-7.600-7.400 10.500-1.500z" fill="#ffd166" /></>,
+  since: <><path d="m30 54-8 34 14-7 8 12 6-32zM66 54l8 34-14-7-8 12-6-32z" fill={RED} /><circle cx="48" cy="38" r="31" fill={BLUE} /><circle cx="48" cy="38" r="24" fill="#fff" /><text x="48" y="44" textAnchor="middle" fontSize="17" fontWeight="800" fill={NAVY}>2010</text></>,
+  photo: <><path d="M14 30h16l6-10h24l6 10h16a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V36a6 6 0 0 1 6-6Z" fill={BLUE} /><circle cx="48" cy="53" r="20" fill="#fff" /><circle cx="48" cy="53" r="15" fill={SKY} /><Car x={34.500} y={45} s={0.26} /><circle cx="78" cy="40" r="3.500" fill="#ffd166" /></>,
+  once: <><Paper x={20} y={10} w={52} h={68}><rect x="9" y="11" width="26" height="6" rx="3" fill={BLUE} /><Rows x={9} y={25} w={34} n={2} /><rect x="9" y="47" width="34" height="12" rx="4" fill={RED} /></Paper><Check x={70} y={72} r={17} fill={BLUE} /></>,
+  bank: <><path d="M48 12 84 32v8H12v-8z" fill={NAVY} /><circle cx="48" cy="29" r="5" fill="#fff" />{[20, 36, 52, 68].map((x) => <rect key={x} x={x} y="44" width="8" height="26" fill={BLUE} />)}<path d="M12 73h72v9H12z" fill={NAVY} /><path d="M70 46 87 52v13c0 11-7 18-17 22-10-4-17-11-17-22V52z" fill={RED} stroke="#fff" strokeWidth="3" /><path d="m62 66 6 6 11-12" fill="none" stroke="#fff" strokeWidth="4.500" strokeLinecap="round" strokeLinejoin="round" /></>,
+  ship: <><rect x="20" y="30" width="16" height="13" fill={RED} /><rect x="38" y="30" width="16" height="13" fill="#ffd166" /><rect x="29" y="16" width="16" height="13" fill={BLUE} /><path d="M60 22h16v21H60z" fill="#fff" stroke={MID} strokeWidth="2" /><path d="M64 28h8v5h-8z" fill={NAVY} /><path d="M8 44h80l-9 28H18z" fill={NAVY} /><path d="M0 70c8-6 16-6 24 0s16 6 24 0 16-6 24 0 16 6 24 0v26H0z" fill={BLUE} /><path d="M0 82c8-6 16-6 24 0s16 6 24 0 16-6 24 0 16 6 24 0" fill="none" stroke="#fff" strokeWidth="2" opacity=".5" /></>,
+} as const;
+
+export function TrustArt({ name }: { name: keyof typeof TRUST }) {
+  return (
+    <svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true" focusable="false">
+      <rect width="96" height="96" fill={SKY} />
+      {TRUST[name]}
+    </svg>
+  );
+}
+
 /** 우리 매물이 있는 매장. 넓은 칸에서는 위쪽이, 좁은 칸에서는 양옆이 잘리므로 차는 아래 가운데에 모은다. */
 export function StockArt() {
   return (

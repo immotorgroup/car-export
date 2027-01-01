@@ -10,13 +10,13 @@ export const BUY_STEPS = [
 ];
 
 export const TRUST_POINTS = [
-  { title: "Korean car specialists", body: "Cars are our business. We buy, inspect and ship Korean cars to buyers around the world." },
-  { title: "Since 2010", body: "More than 15 years of exporting Korean cars from Seoul." },
-  { title: "See it before you pay", body: "Photos of the actual car, plus close-ups or a video of any part on request – you make the final call." },
-  { title: "One clear payment", body: "You pay the total on your proforma invoice once. No balance to settle later." },
-  { title: "Company account only", body: "We never ask you to pay a personal account. Bank details are on your proforma invoice." },
-  { title: "Trusted logistics partners", body: "Ro-Ro and container shipping with major Korean carriers such as Hyundai Glovis." },
-];
+  { art: "car", title: "Korean car specialists", body: "Cars are our business. We buy, inspect and ship Korean cars to buyers around the world." },
+  { art: "since", title: "Since 2010", body: "More than 15 years of exporting Korean cars from Seoul." },
+  { art: "photo", title: "See it before you pay", body: "Photos of the actual car, plus close-ups or a video of any part on request – you make the final call." },
+  { art: "once", title: "One clear payment", body: "You pay the total on your proforma invoice once. No balance to settle later." },
+  { art: "bank", title: "Company account only", body: "We never ask you to pay a personal account. Bank details are on your proforma invoice." },
+  { art: "ship", title: "Trusted logistics partners", body: "Ro-Ro and container shipping with major Korean carriers such as Hyundai Glovis." },
+] as const;
 
 export const SHIPPING_METHODS = [
   { title: "Ro-Ro", img: "/brand/roro.jpg", body: "Cars are driven onto the vessel – the most cost-effective option for ports with Ro-Ro service." },

@@ -7,10 +7,11 @@ import { SearchForm } from "@/components/SearchForm";
 import { VehicleCard } from "@/components/VehicleCard";
 import { SampleNotice } from "@/components/SampleNotice";
 import { DestinationPicker } from "@/components/DestinationPicker";
+import { TrustCards } from "@/components/TrustCards";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { DealAlertForm } from "@/components/DealAlertForm";
 import { RecentlyViewed } from "@/components/SavedCars";
-import { BUYERS, BUY_STEPS, FAQ, TRUST_POINTS } from "@/lib/sales-content";
+import { BUYERS, BUY_STEPS, FAQ } from "@/lib/sales-content";
 import { PROMO_AMOUNT_USD } from "@/lib/promo";
 import { latestPosts } from "@/lib/blog";
 import { blogUrl } from "@/lib/site";
@@ -208,11 +209,7 @@ export default async function HomePage() {
         <div className="container">
           <p className="eyebrow">Trust</p>
           <h2 id="why-heading">{`Why buyers choose ${site.name}`}</h2>
-          <ul className="trust-grid">
-            {TRUST_POINTS.map((t) => (
-              <li key={t.title}><strong>{t.title}</strong><p>{t.body}</p></li>
-            ))}
-          </ul>
+          <TrustCards />
           <p><Link href="/why-im">More about us →</Link></p>
         </div>
       </section>
