@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { exportName } from "@/lib/export-names";
 import { formatEngine, formatKm, formatUsd } from "@/lib/format";
 import { getVehicle, idFromSlug, inventory, vehicleTitle, type Vehicle } from "@/lib/inventory";
 import { absoluteUrl, shareImage, site } from "@/lib/site";
-import { CONDITION, CONDITION_EN, PROMO_CAUTION, cubic, isFault } from "@/lib/stock/fields";
+import { CONDITION, CONDITION_EN, OPTION_KO, PROMO_CAUTION, cubic, isFault } from "@/lib/stock/fields";
 import { issueFormToken } from "@/lib/form-token";
+import { CarPhotos } from "@/components/CarPhotos";
+import { DownloadPhotos } from "@/components/DownloadPhotos";
 import { JsonLd } from "@/components/JsonLd";
 import { PhotoViewer } from "@/components/PhotoViewer";
+import { PrintButton } from "@/components/PrintButton";
+import { ShareButtons } from "@/components/ShareButtons";
+import { StepArt, type StepArtName } from "@/components/StepArt";
 import { VehiclePhoto } from "@/components/VehiclePhoto";
 import { VideoBox } from "@/components/VideoBox";
 import { VehicleCard } from "@/components/VehicleCard";
@@ -58,14 +62,9 @@ function specsOf(v: Vehicle, sample: boolean): [string, string][] {
   const rows: [string, string | undefined][] = [
     ["Chassis number (VIN)", sample ? undefined : v.vin ?? "Available on request"],
     ["Stock #", sample ? undefined : v.id],
-    ["Year", v.year ? String(v.year) : undefined],
     ["Model code", v.modelCode],
     ["First registered", monthYear(v.firstRegistered)],
     ["Manufactured", monthYear(v.manufactured)],
-    ["Mileage", formatKm(v.mileageKm)],
-    ["Fuel", v.fuel],
-    ["Transmission", v.transmission],
-    ["Engine", v.engineCc ? formatEngine(v.engineCc) : undefined],
     ["Engine code", v.engineCode],
     ["Vehicle type", v.body],
     ["Drive", v.drive],
@@ -81,33 +80,25 @@ function specsOf(v: Vehicle, sample: boolean): [string, string][] {
     ["Weight", kg(v.weightKg)],
     ["Gross weight", kg(v.grossKg)],
     ["Maximum load", kg(v.loadKg)],
-    ["Location", v.location ? `${v.location}, South Korea` : undefined],
   ];
   return rows.filter((r): r is [string, string] => Boolean(r[1]));
 }
 
-/** 처음에 보이는 사진 수. 나머지는 펼칠 때 불러와 느린 통신에서도 페이지가 빨리 열린다. */
-const GALLERY_FIRST = 13;
+/** 가장 먼저 묻는 다섯 가지 */
+const keySpecs = (v: Vehicle): [string, string][] =>
+  ([["Mileage", formatKm(v.mileageKm)], ["Year", v.year ? String(v.year) : undefined], ["Engine", v.engineCc ? formatEngine(v.engineCc) : undefined], ["Transmission", v.transmission], ["Fuel", v.fuel]] as [string, string | undefined][])
+    .filter((r): r is [string, string] => Boolean(r[1]));
 
-function Gallery({ photos, from, to, title }: { photos: string[]; from: number; to: number; title: string }) {
-  return (
-    <div className="gallery">
-      {photos.slice(from, to).map((p, i) => {
-        const alt = `${title} – photo ${from + i + 1}`;
-        return (
-          <a key={p} href={p} data-photo={from + i}>
-            {p.startsWith("/") ? (
-              <Image src={p} alt={alt} width={160} height={120} sizes="85px" />
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={p} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
-            )}
-          </a>
-        );
-      })}
-    </div>
-  );
-}
+/** 옵션 가운데 차의 장비가 아니라 자랑거리인 것 */
+const SELLING_POINTS = ["One owner", "Non-smoking car"];
+const FEATURES = OPTION_KO.map(([name]) => name).filter((o) => !SELLING_POINTS.includes(o));
+
+const FLOW: { art: StepArtName; title: string; body: string }[] = [
+  { art: "choose", title: "Order", body: "Ask for a quote and confirm your order." },
+  { art: "pay", title: "Payment", body: "Pay the full amount by T/T within 48 hours." },
+  { art: "ship", title: "Shipment", body: "We export the car and send you the documents." },
+  { art: "arrive", title: "Delivery", body: "Your clearing agent receives the car at your port." },
+];
 
 export default async function VehiclePage({ params }: Props) {
   const { slug } = await params;
@@ -121,7 +112,17 @@ export default async function VehiclePage({ params }: Props) {
   const checks = CONDITION.filter((c) => v.condition?.[c.key]);
   const similar = await inventory().then((i) => i.similar(v, 4)).catch(() => []);
 
+  const features = v.options.filter((o) => !SELLING_POINTS.includes(o));
+  const points = v.options.filter((o) => SELLING_POINTS.includes(o));
+  const url = absoluteUrl(`/vehicle/${v.slug}`);
+
   const mainPhoto = <VehiclePhoto src={v.photos[0]} alt={`${title} – photo 1`} label={`${v.make} ${v.model}`} priority sizes="(max-width: 900px) 100vw, 60vw" />;
+  const video = v.video && (
+    <section id="video" className="car-video" aria-labelledby="video-heading">
+      <h2 id="video-heading">Check out the video</h2>
+      <VideoBox id={v.video} poster={v.photos[1] ?? v.photos[0]} title={title} />
+    </section>
+  );
   return (
     <div className="container">
       {!sample && <JsonLd
@@ -167,6 +168,7 @@ export default async function VehiclePage({ params }: Props) {
             .map(([name, url], i) => ({ "@type": "ListItem", position: i + 1, name, item: absoluteUrl(url) })),
         }}
       />}
+      <p className="print-only notranslate" translate="no">{`${site.legalName} · ${url} · WhatsApp ${site.contact.whatsapp}`}</p>
       <nav aria-label="Breadcrumb" className="breadcrumb">
         <ol>
           <li><Link href="/">Home</Link></li>
@@ -185,37 +187,32 @@ export default async function VehiclePage({ params }: Props) {
       <QuoteProvider priceUsd={v.priceUsd} body={v.body} year={v.year} fuel={v.fuel} firstRegistered={v.firstRegistered} engineCc={v.engineCc} initialIntent={!sample && v.status === "reserved" ? "notify" : "quote"}>
       <div className="detail">
         <PhotoViewer photos={v.photos} title={title} className="detail__media" small>
-          {v.photos.length > 0 ? (
-            <a href={v.photos[0]} data-photo={0} className="photo-open">
-              {mainPhoto}
-              <span className="photo-open__count notranslate" translate="no" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg> {v.photos.length}
-              </span>
-            </a>
-          ) : mainPhoto}
-          {v.photos.length > 1 && <Gallery photos={v.photos} from={1} to={GALLERY_FIRST} title={title} />}
-          {v.photos.length > GALLERY_FIRST && (
-            <details className="gallery-more">
-              <summary>{`Show all ${v.photos.length} photos`}</summary>
-              <Gallery photos={v.photos} from={GALLERY_FIRST} to={v.photos.length} title={title} />
-            </details>
+          {v.photos.length > 0
+            ? <CarPhotos photos={v.photos} title={title} first={mainPhoto} save={<SaveButton id={v.id} title={title} />} video={video} />
+            : <>{mainPhoto}{video}</>}
+          {!sample && (
+            <div className="photo-tools">
+              <ShareButtons url={url} text={v.priceUsd && v.status !== "sold" ? `${title} – ${formatUsd(v.priceUsd)} FOB Korea` : title} />
+              {v.photos.length > 0 && v.photos.every((p) => p.startsWith("/")) && <DownloadPhotos photos={v.photos} stockId={v.id} />}
+            </div>
           )}
-          {v.video && <VideoBox id={v.video} poster={v.photos[1] ?? v.photos[0]} title={title} />}
           {!sample && <p className="muted">{v.inspectionAvailable ? "More photos and the inspection report are available on request." : "More photos are available on request."}</p>}
         </PhotoViewer>
 
         <div className="detail__summary">
           {v.promo && v.status !== "sold" && <p className={`promo-tag${PROMO_CAUTION.includes(v.promo) ? " promo-tag--caution" : ""}`}>{v.promo}</p>}
+          {v.video && <a href="#video" className="video-link"><span aria-hidden="true">▶</span> <span>Check out the video</span></a>}
           <h1 className="notranslate" translate="no">{title}</h1>
           <p className="detail__sub">
             {[formatKm(v.mileageKm), v.fuel, v.engineCc ? formatEngine(v.engineCc) : null, v.transmission].filter(Boolean).join(" · ") + (sample ? "" : ` · Stock #${v.id}`)}
           </p>
+          <PrintButton />
           <BuyBox
             priceUsd={v.priceUsd}
             body={v.body}
             stockId={v.id}
             title={title}
-            url={absoluteUrl(`/vehicle/${v.slug}`)}
+            url={url}
             status={v.status}
             wasPriceUsd={v.wasPriceUsd}
             sample={sample}
@@ -237,7 +234,13 @@ export default async function VehiclePage({ params }: Props) {
         </div>
 
         <div className="detail__specs">
-          <h2>Specifications</h2>
+          <div className="specs-head">
+            <h2>Specifications</h2>
+            {v.location && <p><span>Location</span> <strong>{`${v.location}, South Korea`}</strong></p>}
+          </div>
+          <dl className="key-specs">
+            {keySpecs(v).map(([k, val]) => <div key={k}><dt>{k}</dt><dd>{val}</dd></div>)}
+          </dl>
           <dl className="specs">
             {specsOf(v, sample).map(([k, val]) => (
               <div key={k} className={k.startsWith("Chassis") ? "specs__wide" : undefined}><dt>{k}</dt><dd>{val}</dd></div>
@@ -251,10 +254,19 @@ export default async function VehiclePage({ params }: Props) {
               </dl>
             </>
           )}
-          {v.options.length > 0 && (
+          {features.length > 0 && (
             <>
-              <h2>Options</h2>
-              <ul className="options">{v.options.map((o) => <li key={o}>{o}</li>)}</ul>
+              <h2>Features</h2>
+              <ul className="features">
+                {[...FEATURES, ...features.filter((o) => !FEATURES.includes(o))].map((o) => (features.includes(o) ? <li key={o}>{o}</li> : <li key={o} className="is-off" aria-hidden="true">{o}</li>))}
+              </ul>
+              <p className="muted features__note">Grey items are not fitted or not confirmed. Ask us if you need one of them.</p>
+            </>
+          )}
+          {points.length > 0 && (
+            <>
+              <h2>Selling points</h2>
+              <ul className="features">{points.map((o) => <li key={o}>{o}</li>)}</ul>
             </>
           )}
         </div>
@@ -266,6 +278,24 @@ export default async function VehiclePage({ params }: Props) {
         </section>
       </div>
       </QuoteProvider>
+
+      <section aria-labelledby="flow-heading" className="section flow">
+        <div className="flow__head">
+          <h2 id="flow-heading">How buying works</h2>
+          <Link href="/how-it-works">See every step</Link>
+        </div>
+        <ol>
+          {FLOW.map((f, i) => (
+            <li key={f.art}>
+              <StepArt name={f.art} />
+              <div>
+                <h3><span className="notranslate" translate="no">{i + 1}</span> <span>{f.title}</span></h3>
+                <p>{f.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       {similar.length > 0 && (
         <section aria-labelledby="similar-heading" className="section">
